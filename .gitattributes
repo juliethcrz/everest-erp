@@ -1,0 +1,7 @@
+# Git guarda los finales de línea como LF aunque se trabaje en Windows,
+# así los archivos quedan iguales en el PC, en GitHub Actions y en Cloud Run.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
