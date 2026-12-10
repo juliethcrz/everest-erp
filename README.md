@@ -13,4 +13,4 @@ Sistema de gestión para Everest, comercio de textiles para el hogar en Chiscas 
 
 En construcción. Fase 1: base del repositorio.
 
-Las decisiones de arquitectura están documentadas en `docs/decisiones/`.
+Las decisiones de arquitectura están documentadas en [`docs/decisiones/`](docs/decisiones/README.md).
