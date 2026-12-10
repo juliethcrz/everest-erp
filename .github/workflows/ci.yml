@@ -37,3 +37,14 @@ jobs:
 
       - name: Ejecutar pruebas
         run: uv run pytest
+
+  imagen:
+    name: Imagen Docker
+    needs: backend
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Construir la imagen
+        run: docker build --tag everest-erp:ci .
