@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Instalar dependencias
+        run: uv sync --locked
+
+      - name: Revisar estilo
+        run: uv run ruff check .
+
+      - name: Revisar formato
+        run: uv run ruff format --check .
+
+      - name: Revisar tipos
+        run: uv run mypy
+
+      - name: Ejecutar pruebas
+        run: uv run pytest
