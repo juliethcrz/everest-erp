@@ -132,7 +132,7 @@ def renovar(sesion: Session, token_refresco: str) -> tuple[Sesion, str]:
 
     if registro.revocado_en is not None:
         # Alguien reutilizó un token ya rotado: posible robo. Se cierran todas sus sesiones.
-        _revocar_todos(sesion, registro.usuario_id, ahora)
+        revocar_sesiones(sesion, registro.usuario_id, ahora)
         sesion.commit()
         raise SesionInvalida
 
@@ -165,7 +165,7 @@ def salir(sesion: Session, token_refresco: str | None) -> None:
     sesion.commit()
 
 
-def _revocar_todos(sesion: Session, usuario_id: uuid.UUID, ahora: datetime) -> None:
+def revocar_sesiones(sesion: Session, usuario_id: uuid.UUID, ahora: datetime) -> None:
     sesion.execute(
         update(TokenRefresco)
         .where(TokenRefresco.usuario_id == usuario_id, TokenRefresco.revocado_en.is_(None))
