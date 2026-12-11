@@ -1,0 +1,31 @@
+"""Catálogo de permisos del sistema. Los roles se arman combinándolos."""
+
+PERMISOS: dict[str, str] = {
+    "usuarios.gestionar": "Crear usuarios y asignar roles",
+    "catalogo.ver": "Consultar productos y precios",
+    "catalogo.gestionar": "Crear y editar productos, variantes y precios",
+    "inventario.ver": "Consultar existencias y kardex",
+    "inventario.ajustar": "Registrar ajustes de inventario",
+    "compras.registrar": "Registrar compras a proveedores",
+    "compras.anular": "Anular compras",
+    "terceros.ver": "Consultar clientes y proveedores",
+    "terceros.gestionar": "Crear y editar clientes y proveedores",
+    "ventas.crear": "Registrar ventas",
+    "ventas.ver": "Consultar ventas",
+    "ventas.anular": "Anular ventas",
+    "cartera.ver": "Consultar cuentas por cobrar",
+    "cartera.abonar": "Registrar abonos",
+    "costos.ver": "Ver costos y márgenes",
+    "dashboard.ver": "Ver el tablero de indicadores",
+}
+
+PERMISOS_VENDEDOR = [
+    "catalogo.ver",
+    "inventario.ver",
+    "terceros.ver",
+    "terceros.gestionar",
+    "ventas.crear",
+    "ventas.ver",
+    "cartera.ver",
+    "cartera.abonar",
+]
