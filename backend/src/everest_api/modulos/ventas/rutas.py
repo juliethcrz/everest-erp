@@ -7,8 +7,15 @@ from fastapi import APIRouter, Depends, Header, Query, Response, status
 from everest_api.core.esquemas import Pagina
 from everest_api.modulos.auth.dependencias import SesionBD, requiere_permiso
 from everest_api.modulos.auth.esquemas import UsuarioActual
-from everest_api.modulos.ventas import servicio
-from everest_api.modulos.ventas.esquemas import VentaCrear, VentaResumen, VentaSalida
+from everest_api.modulos.ventas import devoluciones, servicio
+from everest_api.modulos.ventas.esquemas import (
+    DevolucionVentaCrear,
+    DevolucionVentaSalida,
+    Reintegro,
+    VentaCrear,
+    VentaResumen,
+    VentaSalida,
+)
 
 router = APIRouter(prefix="/api/ventas", tags=["ventas"])
 
@@ -62,3 +69,29 @@ def listar_ventas(
 @router.get("/{venta_id}")
 def obtener_venta(venta_id: uuid.UUID, sesion: SesionBD, usuario: PuedeVer) -> VentaSalida:
     return servicio.describir(servicio.obtener_venta(sesion, venta_id), _ve_costos(usuario))
+
+
+PuedeAnular = Annotated[UsuarioActual, Depends(requiere_permiso("ventas.anular"))]
+
+
+@router.get("/{venta_id}/devoluciones")
+def listar_devoluciones(
+    venta_id: uuid.UUID, sesion: SesionBD, _: PuedeVer
+) -> list[DevolucionVentaSalida]:
+    return [DevolucionVentaSalida.model_validate(d) for d in devoluciones.listar(sesion, venta_id)]
+
+
+@router.post("/{venta_id}/devoluciones", status_code=status.HTTP_201_CREATED)
+def devolver(
+    venta_id: uuid.UUID, datos: DevolucionVentaCrear, sesion: SesionBD, actor: PuedeAnular
+) -> DevolucionVentaSalida:
+    return DevolucionVentaSalida.model_validate(
+        devoluciones.devolver(sesion, venta_id, datos, actor)
+    )
+
+
+@router.post("/{venta_id}/anular")
+def anular(
+    venta_id: uuid.UUID, datos: Reintegro, sesion: SesionBD, actor: PuedeAnular
+) -> DevolucionVentaSalida:
+    return DevolucionVentaSalida.model_validate(devoluciones.anular(sesion, venta_id, datos, actor))

@@ -22,6 +22,8 @@ from sqlalchemy.orm import Session, selectinload
 from everest_api.core.config import obtener_configuracion
 from everest_api.core.errores import ErrorDeNegocio, NoEncontrado
 from everest_api.modulos.auth.esquemas import UsuarioActual
+from everest_api.modulos.cartera import servicio as cartera
+from everest_api.modulos.cartera.modelos import TipoMovimientoSaldoCliente
 from everest_api.modulos.catalogo.modelos import Producto, Variante
 from everest_api.modulos.inventario.modelos import Lote, Movimiento, MovimientoLote, TipoMovimiento
 from everest_api.modulos.inventario.peps import LoteDisponible, StockInsuficiente, asignar_peps
@@ -29,7 +31,7 @@ from everest_api.modulos.inventario.servicio import validar_sede
 from everest_api.modulos.nucleo import auditoria
 from everest_api.modulos.nucleo.secuencias import siguiente_numero
 from everest_api.modulos.terceros.modelos import Tercero
-from everest_api.modulos.terceros.servicio import consumidor_final
+from everest_api.modulos.terceros.servicio import CONSUMIDOR_FINAL, consumidor_final
 from everest_api.modulos.ventas.esquemas import (
     ItemVentaSalida,
     VentaCrear,
@@ -41,6 +43,8 @@ from everest_api.modulos.ventas.modelos import EstadoVenta, FormaPago, ItemVenta
 BOGOTA = ZoneInfo("America/Bogota")
 DOCUMENTO = "VENTA"
 PERMISO_SIN_TOPE = "ventas.descuento_sin_tope"
+PERMISO_EXCEDER_CUPO = "cartera.exceder_cupo"
+DEVOLUCION = "DEVOLUCION_VENTA"
 
 
 def describir(venta: Venta, ver_costos: bool) -> VentaSalida:
@@ -60,6 +64,7 @@ def describir(venta: Venta, ver_costos: bool) -> VentaSalida:
         descuento=venta.descuento,
         iva=venta.iva,
         total=venta.total,
+        saldo_aplicado=venta.saldo_aplicado,
         costo_total=venta.costo_total if ver_costos else None,
         ganancia=venta.total - venta.iva - venta.costo_total if ver_costos else None,
         observaciones=venta.observaciones,
@@ -125,10 +130,12 @@ def _buscar_por_clave(sesion: Session, clave: str) -> Venta | None:
     return None if venta_id is None else obtener_venta(sesion, venta_id)
 
 
-def _cliente(sesion: Session, cliente_id: uuid.UUID | None) -> Tercero:
+def _cliente(sesion: Session, cliente_id: uuid.UUID | None, bloquear: bool) -> Tercero:
     if cliente_id is None:
         return consumidor_final(sesion)
-    cliente = sesion.get(Tercero, cliente_id)
+    # Con crédito o saldo a favor se bloquea al cliente: dos ventas simultáneas no pueden
+    # gastar el mismo cupo ni el mismo saldo
+    cliente = sesion.get(Tercero, cliente_id, with_for_update=bloquear)
     if cliente is None or not cliente.es_cliente or not cliente.activo:
         raise ErrorDeNegocio("El cliente no existe o está inactivo")
     return cliente
@@ -174,7 +181,8 @@ def registrar_venta(
         return existente, False
 
     validar_sede(sesion, datos.sede_id)
-    cliente = _cliente(sesion, datos.cliente_id)
+    a_credito = datos.forma_pago == FormaPago.CREDITO
+    cliente = _cliente(sesion, datos.cliente_id, bloquear=a_credito or datos.saldo_aplicado > 0)
     ids = [item.variante_id for item in datos.items]
     variantes = _variantes(sesion, ids)
     tope = Decimal(obtener_configuracion().descuento_maximo_pct)
@@ -214,6 +222,10 @@ def registrar_venta(
             ) from None
         preparadas.append((pedido, variante, linea, consumos, disponibles))
 
+    por_cobrar = _validar_pago(
+        sesion, datos, cliente, sum((p[2].total for p in preparadas), Decimal(0)), actor
+    )
+
     # Segunda pasada: todo cuadra, se registra la venta
     ahora = datetime.now(UTC)
     venta = Venta(
@@ -224,8 +236,9 @@ def registrar_venta(
         fecha=ahora,
         cliente_id=cliente.id,
         sede_id=datos.sede_id,
-        forma_pago=FormaPago.CONTADO,
+        forma_pago=datos.forma_pago,
         medio_pago=datos.medio_pago,
+        saldo_aplicado=datos.saldo_aplicado,
         estado=EstadoVenta.CONFIRMADA,
         clave_idempotencia=clave,
         cliente_tipo_documento=cliente.tipo_documento,
@@ -284,6 +297,20 @@ def registrar_venta(
     venta.subtotal, venta.descuento, venta.iva = subtotal, descuento, iva
     venta.total, venta.costo_total = total, costo
     sesion.add(venta)
+    # La cuenta por cobrar apunta a la venta: la venta debe existir antes en la base
+    sesion.flush()
+    if datos.saldo_aplicado:
+        cartera.mover_saldo(
+            sesion,
+            cliente.id,
+            TipoMovimientoSaldoCliente.USO_EN_VENTA,
+            -datos.saldo_aplicado,
+            DOCUMENTO,
+            venta.id,
+            actor,
+        )
+    if a_credito:
+        cartera.abrir_cuenta(sesion, venta, por_cobrar, cliente.dias_credito)
     auditoria.registrar(
         sesion,
         entidad="Venta",
@@ -291,7 +318,12 @@ def registrar_venta(
         accion="CREAR",
         usuario_id=actor.id,
         usuario_correo=actor.correo,
-        despues={"numero": venta.numero, "total": str(total), "descuento": str(descuento)},
+        despues={
+            "numero": venta.numero,
+            "forma_pago": datos.forma_pago,
+            "total": str(total),
+            "descuento": str(descuento),
+        },
     )
 
     try:
@@ -303,6 +335,39 @@ def registrar_venta(
             return existente, False
         raise
     return obtener_venta(sesion, venta.id), True
+
+
+def _validar_pago(
+    sesion: Session, datos: VentaCrear, cliente: Tercero, total: Decimal, actor: UsuarioActual
+) -> Decimal:
+    """Revisa saldo a favor, medio de pago y cupo. Devuelve lo que queda por cobrar."""
+    if datos.saldo_aplicado > total:
+        raise ErrorDeNegocio("El saldo aplicado no puede superar el total de la venta")
+    if datos.saldo_aplicado > cartera.saldo_a_favor(sesion, cliente.id):
+        raise ErrorDeNegocio(f"{cliente.nombre} no tiene ese saldo a favor")
+    por_cobrar = total - datos.saldo_aplicado
+
+    if datos.forma_pago == FormaPago.CONTADO:
+        if datos.medio_pago is None and por_cobrar > 0:
+            raise ErrorDeNegocio("Indica el medio de pago")
+        return por_cobrar
+
+    if cliente.numero_documento == CONSUMIDOR_FINAL:
+        raise ErrorDeNegocio("Para vender a crédito, registra primero al cliente")
+    if por_cobrar == 0:
+        raise ErrorDeNegocio("El saldo a favor cubre toda la venta: regístrala de contado")
+
+    # Política de Everest: el crédito se da solo a quien el administrador le asignó cupo
+    cupo = cliente.cupo_credito or Decimal(0)
+    debe = cartera.deuda(sesion, cliente.id)
+    if debe + por_cobrar > cupo and PERMISO_EXCEDER_CUPO not in actor.permisos:
+        if cupo == 0:
+            raise ErrorDeNegocio(f"{cliente.nombre} no tiene cupo de crédito asignado")
+        raise ErrorDeNegocio(
+            f"La venta supera el cupo de {cliente.nombre}: debe {debe}, su cupo es {cupo} "
+            f"y le quedan {max(cupo - debe, Decimal(0))}. Pide autorización a un administrador"
+        )
+    return por_cobrar
 
 
 def _descripcion(variante: Variante) -> str:

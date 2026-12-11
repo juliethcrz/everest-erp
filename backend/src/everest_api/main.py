@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from everest_api.core.errores import registrar_manejadores
 from everest_api.modulos.auth.rutas import router as router_auth
+from everest_api.modulos.cartera.rutas import router as router_cartera
 from everest_api.modulos.catalogo.rutas import router as router_catalogo
 from everest_api.modulos.clientes.rutas import router as router_clientes
 from everest_api.modulos.compras.rutas import router as router_compras
@@ -24,6 +25,7 @@ for router in (
     router_compras,
     router_saldos,
     router_ventas,
+    router_cartera,
 ):
     app.include_router(router)
 

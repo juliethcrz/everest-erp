@@ -100,6 +100,7 @@ class ResumenCompras(BaseModel):
 
 class EstadoCartera(BaseModel):
     deuda: Decimal
+    saldo_a_favor: Decimal
     cupo_credito: Decimal | None
     cupo_disponible: Decimal | None
     cuentas_vencidas: int

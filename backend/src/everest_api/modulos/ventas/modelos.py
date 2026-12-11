@@ -8,6 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from everest_api.core.modelo_base import Base, ConAutor, ConFechas, ConId
 from everest_api.core.tipos import columna_enum
+from everest_api.modulos.compras.modelos import FormaReintegro
 from everest_api.modulos.terceros.modelos import TipoDocumento
 
 
@@ -36,10 +37,11 @@ class Venta(ConId, ConFechas, ConAutor, Base):
         CheckConstraint("descuento >= 0", name="descuento_no_negativo"),
         # Una venta de contado lleva medio de pago; una a crédito, no
         CheckConstraint(
-            "(forma_pago = 'CONTADO' AND medio_pago IS NOT NULL) "
+            "(forma_pago = 'CONTADO' AND (medio_pago IS NOT NULL OR saldo_aplicado = total)) "
             "OR (forma_pago = 'CREDITO' AND medio_pago IS NULL)",
             name="medio_pago_segun_forma",
         ),
+        CheckConstraint("saldo_aplicado BETWEEN 0 AND total", name="saldo_aplicado_valido"),
         Index("ix_ventas_cliente_fecha", "cliente_id", "fecha"),
     )
 
@@ -57,6 +59,10 @@ class Venta(ConId, ConFechas, ConAutor, Base):
     iva: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal("0"))
     total: Mapped[Decimal] = mapped_column(Numeric(14, 2))
     costo_total: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    # Parte del total pagada con saldo a favor del cliente (por ejemplo, en un cambio)
+    saldo_aplicado: Mapped[Decimal] = mapped_column(
+        Numeric(14, 2), default=Decimal("0"), server_default="0"
+    )
     # Un reintento con la misma clave devuelve la venta original en lugar de duplicarla
     clave_idempotencia: Mapped[str] = mapped_column(String(64), unique=True)
 
@@ -101,3 +107,54 @@ class ItemVenta(ConId, Base):
     costo_total: Mapped[Decimal] = mapped_column(Numeric(14, 2))
 
     venta: Mapped[Venta] = relationship(back_populates="items")
+
+
+class DevolucionVenta(ConId, ConFechas, ConAutor, Base):
+    """Lo que la clienta regresa de una venta. La anulación es una devolución de todo."""
+
+    __tablename__ = "devoluciones_venta"
+    __table_args__ = (
+        CheckConstraint("valor > 0", name="valor_positivo"),
+        CheckConstraint(
+            "aplicado_a_deuda >= 0 AND aplicado_a_deuda <= valor", name="aplicado_valido"
+        ),
+    )
+
+    numero: Mapped[str] = mapped_column(String(20), unique=True)
+    fecha: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    venta_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("ventas.id"), index=True)
+    cliente_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("terceros.id"), index=True)
+    motivo: Mapped[str] = mapped_column(String(300))
+    # Lo que valía lo devuelto en la venta (con su descuento) y el IVA que incluía
+    valor: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    iva: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    # Costo PEPS con que las unidades vuelven a sus lotes
+    costo: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    # Primero se descuenta de lo que todavía debía; lo demás se le reintegra
+    aplicado_a_deuda: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    forma_reintegro: Mapped[FormaReintegro | None] = mapped_column(
+        columna_enum(FormaReintegro, "forma_reintegro")
+    )
+
+    items: Mapped[list["ItemDevolucionVenta"]] = relationship(  # noqa: UP037
+        cascade="all, delete-orphan"
+    )
+
+    @property
+    def reintegro(self) -> Decimal:
+        return self.valor - self.aplicado_a_deuda
+
+
+class ItemDevolucionVenta(ConId, Base):
+    __tablename__ = "items_devolucion_venta"
+    __table_args__ = (CheckConstraint("cantidad > 0", name="cantidad_positiva"),)
+
+    devolucion_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("devoluciones_venta.id", ondelete="CASCADE"), index=True
+    )
+    item_venta_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("items_venta.id"), index=True)
+    variante_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("variantes.id"))
+    cantidad: Mapped[int]
+    valor: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    iva: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    costo: Mapped[Decimal] = mapped_column(Numeric(14, 2))

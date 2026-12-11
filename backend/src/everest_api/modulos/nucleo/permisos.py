@@ -16,6 +16,7 @@ PERMISOS: dict[str, str] = {
     "ventas.descuento_sin_tope": "Dar descuentos por encima del tope permitido",
     "cartera.ver": "Consultar cuentas por cobrar",
     "cartera.abonar": "Registrar abonos",
+    "cartera.exceder_cupo": "Vender a crédito por encima del cupo del cliente",
     "costos.ver": "Ver costos y márgenes",
     "dashboard.ver": "Ver el tablero de indicadores",
 }

@@ -39,17 +39,73 @@ class CuentaPorCobrar(ConId, ConFechas, Base):
     abonos: Mapped[list["Abono"]] = relationship(back_populates="cuenta")  # noqa: UP037
 
 
-class Abono(ConId, Base):
-    __tablename__ = "abonos"
-    __table_args__ = (CheckConstraint("valor > 0", name="valor_positivo"),)
+class ReciboPago(ConId, Base):
+    """Un pago del cliente. Se reparte entre sus deudas, de la más antigua a la más nueva."""
 
-    cuenta_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("cuentas_por_cobrar.id"), index=True)
+    __tablename__ = "recibos_pago"
+    __table_args__ = (
+        CheckConstraint("valor > 0", name="valor_positivo"),
+        Index("ix_recibos_cliente_fecha", "cliente_id", "fecha"),
+    )
+
+    numero: Mapped[str] = mapped_column(String(20), unique=True)
+    cliente_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("terceros.id"))
     fecha: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     valor: Mapped[Decimal] = mapped_column(Numeric(14, 2))
     medio_pago: Mapped[MedioPago] = mapped_column(columna_enum(MedioPago, "medio_pago"))
     referencia: Mapped[str | None] = mapped_column(String(60))
+    # Un reintento con la misma clave devuelve el recibo original: el pago no se duplica
     clave_idempotencia: Mapped[str] = mapped_column(String(64), unique=True)
     creado_por: Mapped[uuid.UUID | None]
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
+    abonos: Mapped[list["Abono"]] = relationship(  # noqa: UP037
+        back_populates="recibo", cascade="all, delete-orphan"
+    )
+
+
+class Abono(ConId, Base):
+    """La parte de un recibo que se aplicó a una cuenta."""
+
+    __tablename__ = "abonos"
+    __table_args__ = (CheckConstraint("valor > 0", name="valor_positivo"),)
+
+    recibo_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("recibos_pago.id", ondelete="CASCADE"), index=True
+    )
+    cuenta_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("cuentas_por_cobrar.id"), index=True)
+    fecha: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    valor: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+
     cuenta: Mapped[CuentaPorCobrar] = relationship(back_populates="abonos")
+    recibo: Mapped[ReciboPago] = relationship(back_populates="abonos")
+
+
+class TipoMovimientoSaldoCliente(StrEnum):
+    ABONO_DEVOLUCION = "ABONO_DEVOLUCION"
+    USO_EN_VENTA = "USO_EN_VENTA"
+    REINTEGRO_ANULACION = "REINTEGRO_ANULACION"
+
+
+class MovimientoSaldoCliente(ConId, Base):
+    """Saldo a favor del cliente: lo que queda de una devolución para usar en otra compra.
+
+    Igual que con los proveedores, el saldo es la suma de los movimientos.
+    """
+
+    __tablename__ = "movimientos_saldo_cliente"
+    __table_args__ = (
+        CheckConstraint("valor <> 0", name="valor_no_cero"),
+        Index("ix_saldo_cliente_fecha", "cliente_id", "fecha"),
+    )
+
+    cliente_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("terceros.id"))
+    fecha: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    tipo: Mapped[TipoMovimientoSaldoCliente] = mapped_column(
+        columna_enum(TipoMovimientoSaldoCliente, "tipo_movimiento_saldo_cliente")
+    )
+    valor: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    documento_tipo: Mapped[str] = mapped_column(String(20))
+    documento_id: Mapped[uuid.UUID]
+    creado_por: Mapped[uuid.UUID | None]
+    creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

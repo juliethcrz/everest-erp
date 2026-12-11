@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import Date, Row, Select, Subquery, case, cast, func, select
 from sqlalchemy.orm import Session
 
+from everest_api.modulos.cartera import servicio as cartera
 from everest_api.modulos.cartera.modelos import Abono, CuentaPorCobrar, EstadoCuenta
 from everest_api.modulos.clientes import rfm
 from everest_api.modulos.clientes.esquemas import (
@@ -26,15 +27,36 @@ from everest_api.modulos.clientes.esquemas import (
 )
 from everest_api.modulos.terceros.modelos import Tercero
 from everest_api.modulos.terceros.servicio import CONSUMIDOR_FINAL
-from everest_api.modulos.ventas.modelos import EstadoVenta, ItemVenta, Venta
+from everest_api.modulos.ventas.modelos import (
+    DevolucionVenta,
+    EstadoVenta,
+    ItemDevolucionVenta,
+    ItemVenta,
+    Venta,
+)
 
 BOGOTA = ZoneInfo("America/Bogota")
 CENTAVO = Decimal("0.01")
 CERO = Decimal("0.00")
 
-# Ganancia de una venta: lo cobrado sin IVA menos el costo PEPS de lo que salió
-GANANCIA = Venta.total - Venta.iva - Venta.costo_total
 VALIDA = Venta.estado == EstadoVenta.CONFIRMADA
+
+# Lo devuelto de cada venta. Las cifras del cliente son netas: un edredón devuelto deja de
+# contar en lo que compró y en la ganancia que dejó
+_DEVUELTO = (
+    select(
+        DevolucionVenta.venta_id,
+        func.sum(DevolucionVenta.valor).label("valor"),
+        func.sum(DevolucionVenta.valor - DevolucionVenta.iva - DevolucionVenta.costo).label(
+            "ganancia"
+        ),
+    )
+    .group_by(DevolucionVenta.venta_id)
+    .subquery()
+)
+TOTAL_NETO = Venta.total - func.coalesce(_DEVUELTO.c.valor, 0)
+# Ganancia: lo cobrado sin IVA menos el costo PEPS de lo que salió, neto de devoluciones
+GANANCIA = Venta.total - Venta.iva - Venta.costo_total - func.coalesce(_DEVUELTO.c.ganancia, 0)
 
 
 def hoy() -> date:
@@ -68,12 +90,13 @@ def _consulta_agregados() -> ConsultaAgregados:
         select(
             Venta.cliente_id,
             func.count(Venta.id).label("numero_compras"),
-            func.sum(Venta.total).label("total"),
+            func.sum(TOTAL_NETO).label("total"),
             func.sum(GANANCIA).label("ganancia"),
             func.min(Venta.fecha).label("primera"),
             func.max(Venta.fecha).label("ultima"),
             func.count(Venta.id).filter(Venta.fecha >= hace_un_anio).label("ultimo_anio"),
         )
+        .outerjoin(_DEVUELTO, _DEVUELTO.c.venta_id == Venta.id)
         .where(VALIDA)
         .group_by(Venta.cliente_id)
     )
@@ -178,6 +201,7 @@ def estado_cartera(
     moras = [(hoy() - c.fecha_vencimiento).days for c in abiertas if c.fecha_vencimiento < hoy()]
     cupo = cliente.cupo_credito
     return EstadoCartera(
+        saldo_a_favor=cartera.saldo_a_favor(sesion, cliente.id),
         deuda=deuda,
         cupo_credito=cupo,
         cupo_disponible=None if cupo is None else max(cupo - deuda, CERO),
@@ -197,7 +221,8 @@ def facturacion_mensual(
 
     mes = func.to_char(func.timezone("America/Bogota", Venta.fecha), "YYYY-MM")
     filas = sesion.execute(
-        select(mes.label("mes"), func.sum(Venta.total), func.sum(GANANCIA))
+        select(mes.label("mes"), func.sum(TOTAL_NETO), func.sum(GANANCIA))
+        .outerjoin(_DEVUELTO, _DEVUELTO.c.venta_id == Venta.id)
         .where(
             VALIDA,
             Venta.cliente_id == cliente_id,
@@ -222,12 +247,24 @@ def facturacion_mensual(
 def productos_favoritos(
     sesion: Session, cliente_id: uuid.UUID, limite: int = 5
 ) -> list[ProductoFavorito]:
-    unidades = func.sum(ItemVenta.cantidad)
+    devuelto = (
+        select(
+            ItemDevolucionVenta.item_venta_id,
+            func.sum(ItemDevolucionVenta.cantidad).label("unidades"),
+            func.sum(ItemDevolucionVenta.valor).label("valor"),
+        )
+        .group_by(ItemDevolucionVenta.item_venta_id)
+        .subquery()
+    )
+    unidades = func.sum(ItemVenta.cantidad - func.coalesce(devuelto.c.unidades, 0))
+    total = func.sum(ItemVenta.total - func.coalesce(devuelto.c.valor, 0))
     filas = sesion.execute(
-        select(ItemVenta.sku, func.max(ItemVenta.descripcion), unidades, func.sum(ItemVenta.total))
+        select(ItemVenta.sku, func.max(ItemVenta.descripcion), unidades, total)
         .join(Venta, Venta.id == ItemVenta.venta_id)
+        .outerjoin(devuelto, devuelto.c.item_venta_id == ItemVenta.id)
         .where(VALIDA, Venta.cliente_id == cliente_id)
         .group_by(ItemVenta.sku)
+        .having(unidades > 0)
         .order_by(unidades.desc(), ItemVenta.sku)
         .limit(limite)
     )
