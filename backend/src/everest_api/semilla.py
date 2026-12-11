@@ -18,7 +18,7 @@ from everest_api.modulos.catalogo.modelos import Categoria, Producto, Variante
 from everest_api.modulos.inventario.modelos import Lote, Movimiento, MovimientoLote, TipoMovimiento
 from everest_api.modulos.nucleo.modelos import Empresa, Permiso, Rol, Secuencia, Sede, Usuario
 from everest_api.modulos.nucleo.permisos import PERMISOS, PERMISOS_VENDEDOR
-from everest_api.modulos.terceros.modelos import Segmento, Tercero, TipoDocumento
+from everest_api.modulos.terceros.modelos import Tercero, TipoDocumento
 
 CATEGORIAS = [
     ("Sábanas", "SAB"),
@@ -99,10 +99,10 @@ PROVEEDORES = [
 
 # Clientes de ejemplo con datos ficticios
 CLIENTES = [
-    ("Marta Gómez", "1052345678", "3104567890", Segmento.FRECUENTE),
-    ("Luis Carreño", "1049876543", "3209876543", Segmento.REGULAR),
-    ("Rosa Pinzón", "24123456", "3112223344", Segmento.VIP),
-    ("Andrea Suárez", "1057654321", "3001112233", Segmento.NUEVO),
+    ("Marta Gómez", "1052345678", "3104567890"),
+    ("Luis Carreño", "1049876543", "3209876543"),
+    ("Rosa Pinzón", "24123456", "3112223344"),
+    ("Andrea Suárez", "1057654321", "3001112233"),
 ]
 
 
@@ -151,7 +151,7 @@ def _cargar(sesion: Session, correo_admin: str, contrasena_admin: str) -> None:
                 es_proveedor=True, tipo_documento=TipoDocumento.NIT, nombre=nombre, ciudad=ciudad
             )
         )
-    for nombre, cedula, telefono, segmento in CLIENTES:
+    for nombre, cedula, telefono in CLIENTES:
         sesion.add(
             Tercero(
                 es_cliente=True,
@@ -160,7 +160,6 @@ def _cargar(sesion: Session, correo_admin: str, contrasena_admin: str) -> None:
                 nombre=nombre,
                 telefono=telefono,
                 ciudad="Chiscas",
-                segmento=segmento,
                 canal_origen="Local",
                 autoriza_tratamiento_datos=True,
                 fecha_autorizacion=datetime.now(UTC),

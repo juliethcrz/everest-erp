@@ -18,14 +18,6 @@ class TipoDocumento(StrEnum):
     SIN_IDENTIFICAR = "SIN_IDENTIFICAR"
 
 
-class Segmento(StrEnum):
-    NUEVO = "NUEVO"
-    REGULAR = "REGULAR"
-    FRECUENTE = "FRECUENTE"
-    VIP = "VIP"
-    EN_RIESGO = "EN_RIESGO"
-
-
 class Tercero(ConId, ConFechas, ConAutor, ConBorradoLogico, Base):
     """Clientes y proveedores en una sola tabla: una misma persona puede ser ambas cosas."""
 
@@ -44,10 +36,8 @@ class Tercero(ConId, ConFechas, ConAutor, ConBorradoLogico, Base):
     direccion: Mapped[str | None] = mapped_column(String(200))
     ciudad: Mapped[str | None] = mapped_column(String(80))
 
-    # Datos de relación con el cliente (CRM)
-    segmento: Mapped[Segmento] = mapped_column(
-        columna_enum(Segmento, "segmento"), default=Segmento.NUEVO
-    )
+    # Datos de relación con el cliente (CRM). El segmento no se guarda: se calcula con
+    # RFM a partir de sus compras, así nunca queda desactualizado
     canal_origen: Mapped[str | None] = mapped_column(String(40))
     notas: Mapped[str | None] = mapped_column(String(1000))
 

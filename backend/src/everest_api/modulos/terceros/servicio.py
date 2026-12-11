@@ -13,7 +13,7 @@ from everest_api.core.errores import Conflicto, NoEncontrado
 from everest_api.modulos.auth.esquemas import UsuarioActual
 from everest_api.modulos.nucleo import auditoria
 from everest_api.modulos.terceros.esquemas import ProveedorActualizar, ProveedorCrear
-from everest_api.modulos.terceros.modelos import Tercero
+from everest_api.modulos.terceros.modelos import Tercero, TipoDocumento
 
 
 def listar_proveedores(
@@ -42,15 +42,19 @@ def obtener_proveedor(sesion: Session, proveedor_id: uuid.UUID) -> Tercero:
     return proveedor
 
 
+def buscar_por_documento(
+    sesion: Session, tipo: TipoDocumento, numero: str | None
+) -> Tercero | None:
+    """Encuentra al tercero aunque esté registrado con el otro rol (cliente o proveedor)."""
+    if numero is None:
+        return None
+    return sesion.scalars(
+        select(Tercero).where(Tercero.tipo_documento == tipo, Tercero.numero_documento == numero)
+    ).one_or_none()
+
+
 def crear_proveedor(sesion: Session, datos: ProveedorCrear, actor: UsuarioActual) -> Tercero:
-    existente = None
-    if datos.numero_documento is not None:
-        existente = sesion.scalars(
-            select(Tercero).where(
-                Tercero.tipo_documento == datos.tipo_documento,
-                Tercero.numero_documento == datos.numero_documento,
-            )
-        ).one_or_none()
+    existente = buscar_por_documento(sesion, datos.tipo_documento, datos.numero_documento)
 
     if existente is not None and existente.es_proveedor:
         raise Conflicto("Ya existe un proveedor con ese documento")
