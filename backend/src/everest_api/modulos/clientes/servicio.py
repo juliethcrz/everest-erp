@@ -21,7 +21,7 @@ from everest_api.modulos.clientes.esquemas import (
 )
 from everest_api.modulos.nucleo import auditoria
 from everest_api.modulos.terceros.modelos import Tercero
-from everest_api.modulos.terceros.servicio import buscar_por_documento
+from everest_api.modulos.terceros.servicio import CONSUMIDOR_FINAL, buscar_por_documento
 from everest_api.modulos.ventas.modelos import Venta
 
 _OBLIGATORIOS = {"nombre", "dias_credito"}
@@ -38,7 +38,11 @@ def listar_clientes(
     sesion: Session, buscar: str | None, limite: int, desplazamiento: int
 ) -> tuple[list[ClienteListado], int]:
     """Directorio ordenado por lo que ha comprado cada cliente, de mayor a menor."""
-    filtros: list[ColumnElement[bool]] = [Tercero.es_cliente.is_(True), Tercero.activo.is_(True)]
+    filtros: list[ColumnElement[bool]] = [
+        Tercero.es_cliente.is_(True),
+        Tercero.activo.is_(True),
+        Tercero.numero_documento.is_distinct_from(CONSUMIDOR_FINAL),
+    ]
     if buscar:
         patron = f"%{buscar.strip()}%"
         filtros.append(

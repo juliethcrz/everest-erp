@@ -9,6 +9,7 @@ from everest_api.modulos.compras.rutas import router_saldos
 from everest_api.modulos.inventario.rutas import router as router_inventario
 from everest_api.modulos.terceros.rutas import router as router_proveedores
 from everest_api.modulos.usuarios.rutas import router as router_usuarios
+from everest_api.modulos.ventas.rutas import router as router_ventas
 
 app = FastAPI(title="Everest ERP", version="0.1.0")
 registrar_manejadores(app)
@@ -22,6 +23,7 @@ for router in (
     router_clientes,
     router_compras,
     router_saldos,
+    router_ventas,
 ):
     app.include_router(router)
 

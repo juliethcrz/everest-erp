@@ -13,6 +13,7 @@ PERMISOS: dict[str, str] = {
     "ventas.crear": "Registrar ventas",
     "ventas.ver": "Consultar ventas",
     "ventas.anular": "Anular ventas",
+    "ventas.descuento_sin_tope": "Dar descuentos por encima del tope permitido",
     "cartera.ver": "Consultar cuentas por cobrar",
     "cartera.abonar": "Registrar abonos",
     "costos.ver": "Ver costos y márgenes",

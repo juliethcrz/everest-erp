@@ -111,7 +111,12 @@ def _cargar(sesion: Session, correo_admin: str, contrasena_admin: str) -> None:
     chiscas = Sede(nombre="Chiscas", ciudad="Chiscas")
     sesion.add(chiscas)
 
-    permisos = {codigo: Permiso(codigo=codigo, descripcion=d) for codigo, d in PERMISOS.items()}
+    # Algunas migraciones crean permisos nuevos: se reutilizan los que ya existan
+    existentes = {p.codigo: p for p in sesion.scalars(select(Permiso))}
+    permisos = {
+        codigo: existentes.get(codigo) or Permiso(codigo=codigo, descripcion=d)
+        for codigo, d in PERMISOS.items()
+    }
     sesion.add_all(permisos.values())
     administrador = Rol(
         nombre="Administrador",

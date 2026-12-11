@@ -21,6 +21,8 @@ class Configuracion(BaseSettings):
     cookie_segura: bool = True
     max_intentos_ingreso: int = 5
     minutos_bloqueo: int = 15
+    # Descuento máximo por ítem sin el permiso ventas.descuento_sin_tope
+    descuento_maximo_pct: int = Field(default=20, ge=0, le=100)
 
     @property
     def url_sqlalchemy(self) -> str:

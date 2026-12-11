@@ -25,6 +25,7 @@ from everest_api.modulos.clientes.esquemas import (
     SegmentoRFM,
 )
 from everest_api.modulos.terceros.modelos import Tercero
+from everest_api.modulos.terceros.servicio import CONSUMIDOR_FINAL
 from everest_api.modulos.ventas.modelos import EstadoVenta, ItemVenta, Venta
 
 BOGOTA = ZoneInfo("America/Bogota")
@@ -237,7 +238,10 @@ def indicadores(sesion: Session) -> IndicadoresClientes:
     clientes = list(
         sesion.execute(
             select(Tercero.id, Tercero.nombre, Tercero.creado_en).where(
-                Tercero.es_cliente.is_(True), Tercero.activo.is_(True)
+                Tercero.es_cliente.is_(True),
+                Tercero.activo.is_(True),
+                # Las ventas de mostrador no son un cliente real: no cuentan en el CRM
+                Tercero.numero_documento.is_distinct_from(CONSUMIDOR_FINAL),
             )
         )
     )

@@ -7,6 +7,7 @@ proveedor en el mismo registro en lugar de duplicarlo.
 import uuid
 
 from sqlalchemy import ColumnElement, func, or_, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from everest_api.core.errores import Conflicto, NoEncontrado
@@ -40,6 +41,35 @@ def obtener_proveedor(sesion: Session, proveedor_id: uuid.UUID) -> Tercero:
     if proveedor is None or not proveedor.es_proveedor:
         raise NoEncontrado("El proveedor no existe")
     return proveedor
+
+
+# Documento que la DIAN usa para el consumidor final que no se identifica
+CONSUMIDOR_FINAL = "222222222222"
+
+
+def consumidor_final(sesion: Session) -> Tercero:
+    """El cliente genérico de las ventas de mostrador. Se crea la primera vez que se usa.
+
+    `ON CONFLICT DO NOTHING` evita que dos ventas simultáneas lo creen dos veces.
+    """
+    sesion.execute(
+        insert(Tercero)
+        .values(
+            id=uuid.uuid4(),
+            nombre="Consumidor final",
+            tipo_documento=TipoDocumento.CC,
+            numero_documento=CONSUMIDOR_FINAL,
+            es_cliente=True,
+            es_proveedor=False,
+            activo=True,
+            autoriza_tratamiento_datos=False,
+            dias_credito=0,
+        )
+        .on_conflict_do_nothing(index_elements=["tipo_documento", "numero_documento"])
+    )
+    tercero = buscar_por_documento(sesion, TipoDocumento.CC, CONSUMIDOR_FINAL)
+    assert tercero is not None
+    return tercero
 
 
 def buscar_por_documento(
