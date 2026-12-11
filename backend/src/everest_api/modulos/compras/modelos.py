@@ -1,10 +1,10 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Numeric, String, func
+from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Index, Numeric, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from everest_api.core.modelo_base import Base, ConAutor, ConFechas, ConId
@@ -25,6 +25,18 @@ class EstadoCompra(StrEnum):
     ANULADA = "ANULADA"
 
 
+class EstadoOrden(StrEnum):
+    POR_LLEGAR = "POR_LLEGAR"
+    RECIBIDA_A_MEDIAS = "RECIBIDA_A_MEDIAS"
+    CERRADA = "CERRADA"
+    CANCELADA = "CANCELADA"
+
+
+class RepartoFlete(StrEnum):
+    POR_VALOR = "POR_VALOR"
+    POR_UNIDADES = "POR_UNIDADES"
+
+
 class FormaReintegro(StrEnum):
     SALDO_A_FAVOR = "SALDO_A_FAVOR"
     REEMBOLSO = "REEMBOLSO"
@@ -36,7 +48,55 @@ class TipoMovimientoSaldo(StrEnum):
     REINTEGRO_ANULACION = "REINTEGRO_ANULACION"
 
 
+class OrdenCompra(ConId, ConFechas, ConAutor, Base):
+    """Lo que se le pide al proveedor (RF-052). No mueve inventario: eso lo hace la recepción."""
+
+    __tablename__ = "ordenes_compra"
+
+    numero: Mapped[str] = mapped_column(String(20), unique=True)
+    fecha: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    proveedor_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("terceros.id"), index=True)
+    sede_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sedes.id"))
+    llegada_esperada: Mapped[date | None] = mapped_column(Date)
+    forma_pago: Mapped[FormaPagoCompra] = mapped_column(
+        columna_enum(FormaPagoCompra, "forma_pago_compra")
+    )
+    estado: Mapped[EstadoOrden] = mapped_column(
+        columna_enum(EstadoOrden, "estado_orden"), default=EstadoOrden.POR_LLEGAR
+    )
+    desde_sugerencias: Mapped[bool] = mapped_column(default=False)
+    observaciones: Mapped[str | None] = mapped_column(String(500))
+
+    items: Mapped[list["ItemOrdenCompra"]] = relationship(  # noqa: UP037
+        back_populates="orden", cascade="all, delete-orphan"
+    )
+    proveedor: Mapped["Tercero"] = relationship()  # noqa: UP037
+
+
+class ItemOrdenCompra(ConId, Base):
+    __tablename__ = "items_orden_compra"
+    __table_args__ = (
+        CheckConstraint("cantidad > 0", name="cantidad_positiva"),
+        CheckConstraint("cantidad_recibida >= 0", name="recibida_no_negativa"),
+        CheckConstraint("costo_acordado >= 0", name="costo_no_negativo"),
+    )
+
+    orden_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("ordenes_compra.id", ondelete="CASCADE"), index=True
+    )
+    variante_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("variantes.id"))
+    cantidad: Mapped[int]
+    # Lo que dijo el proveedor; el costo real sale al recibir, con el flete repartido
+    costo_acordado: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    cantidad_recibida: Mapped[int] = mapped_column(default=0, server_default="0")
+
+    orden: Mapped[OrdenCompra] = relationship(back_populates="items")
+    variante: Mapped["Variante"] = relationship()  # noqa: UP037
+
+
 class Compra(ConId, ConFechas, ConAutor, Base):
+    """La recepción: lo que de verdad llegó (RF-053). Crea los lotes con su costo real."""
+
     __tablename__ = "compras"
     __table_args__ = (
         CheckConstraint("transporte >= 0", name="transporte_no_negativo"),
@@ -63,6 +123,14 @@ class Compra(ConId, ConFechas, ConAutor, Base):
         Numeric(14, 2), default=Decimal("0"), server_default="0"
     )
     observaciones: Mapped[str | None] = mapped_column(String(500))
+    orden_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("ordenes_compra.id"), index=True)
+    factura_proveedor: Mapped[str | None] = mapped_column(String(40))
+    transportadora: Mapped[str | None] = mapped_column(String(80))
+    reparto_flete: Mapped[RepartoFlete] = mapped_column(
+        columna_enum(RepartoFlete, "reparto_flete"),
+        default=RepartoFlete.POR_VALOR,
+        server_default=RepartoFlete.POR_VALOR.value,
+    )
 
     items: Mapped[list["ItemCompra"]] = relationship(  # noqa: UP037
         back_populates="compra", cascade="all, delete-orphan"
@@ -85,6 +153,8 @@ class ItemCompra(ConId, Base):
     costo_unitario: Mapped[Decimal] = mapped_column(Numeric(14, 2))
     costo_unitario_final: Mapped[Decimal] = mapped_column(Numeric(14, 2))
     total: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    # Llegó sin estar en la orden: caso frecuente con los proveedores de San Victorino (RF-054)
+    es_adicional: Mapped[bool] = mapped_column(default=False, server_default="false")
 
     compra: Mapped[Compra] = relationship(back_populates="items")
     variante: Mapped["Variante"] = relationship()  # noqa: UP037

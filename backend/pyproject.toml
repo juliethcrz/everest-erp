@@ -47,3 +47,5 @@ files = ["src", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Una función obsoleta rompe las pruebas: se corrige al aparecer, no cuando ya dejó de existir
+filterwarnings = ["error::DeprecationWarning"]

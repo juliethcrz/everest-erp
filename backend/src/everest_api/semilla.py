@@ -138,7 +138,7 @@ def _cargar(sesion: Session, correo_admin: str, contrasena_admin: str) -> None:
     sesion.add_all(
         [
             Secuencia(codigo="VENTA", prefijo="VTA"),
-            Secuencia(codigo="COMPRA", prefijo="CMP"),
+            Secuencia(codigo="COMPRA", prefijo="REC"),
         ]
     )
     sesion.flush()

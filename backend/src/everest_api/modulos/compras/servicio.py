@@ -8,7 +8,7 @@ Si cualquier paso falla, no queda nada a medias.
 """
 
 import uuid
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from zoneinfo import ZoneInfo
 
@@ -25,15 +25,20 @@ from everest_api.modulos.compras.esquemas import (
     DevolucionCrear,
     ItemCompraCrear,
     ItemCompraSalida,
+    ResumenCompras,
 )
 from everest_api.modulos.compras.modelos import (
     Compra,
     DevolucionCompra,
     EstadoCompra,
+    EstadoOrden,
     FormaReintegro,
     ItemCompra,
     ItemDevolucionCompra,
+    ItemOrdenCompra,
     MovimientoSaldoProveedor,
+    OrdenCompra,
+    RepartoFlete,
     TipoMovimientoSaldo,
 )
 from everest_api.modulos.inventario.modelos import Lote, Movimiento, MovimientoLote, TipoMovimiento
@@ -48,16 +53,21 @@ DOCUMENTO = "COMPRA"
 DEVOLUCION = "DEVOLUCION_COMPRA"
 
 
-def costos_con_transporte(items: list[ItemCompraCrear], transporte: Decimal) -> list[Decimal]:
-    """Costo unitario final de cada ítem con el transporte repartido según su valor.
+def costos_con_transporte(
+    items: list[ItemCompraCrear],
+    transporte: Decimal,
+    reparto: RepartoFlete = RepartoFlete.POR_VALOR,
+) -> list[Decimal]:
+    """Costo unitario final de cada ítem con el transporte repartido (RF-037).
 
-    Un edredón de 40.000 absorbe el doble de flete que una funda de 20.000: repartir por
-    unidades inflaría el costo de lo barato y escondería el de lo caro. Si todo llegó sin
+    Por valor (lo normal): un edredón de 40.000 absorbe el doble de flete que una funda de
+    20.000; repartir por unidades inflaría el costo de lo barato y escondería el de lo caro.
+    Por unidades: cuando el flete se cobra por bulto y todo pesa parecido. Si todo llegó sin
     costo (una muestra, por ejemplo), se reparte por unidades.
     """
-    # Peso de cada ítem en el reparto: su valor, o sus unidades si la compra costó 0
+    # Peso de cada ítem en el reparto: su valor, o sus unidades
     pesos = [item.costo_unitario * item.cantidad for item in items]
-    if not any(pesos):
+    if reparto == RepartoFlete.POR_UNIDADES or not any(pesos):
         pesos = [Decimal(item.cantidad) for item in items]
     base = sum(pesos, Decimal(0))
     finales = []
@@ -65,6 +75,12 @@ def costos_con_transporte(items: list[ItemCompraCrear], transporte: Decimal) -> 
         final = item.costo_unitario + transporte * peso / base / item.cantidad
         finales.append(final.quantize(CENTAVO, rounding=ROUND_HALF_UP))
     return finales
+
+
+def porcentaje_flete(transporte: Decimal, mercancia: Decimal) -> Decimal:
+    if not mercancia:
+        return Decimal("0.0")
+    return (100 * transporte / mercancia).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
 
 
 def describir(compra: Compra) -> CompraSalida:
@@ -82,6 +98,11 @@ def describir(compra: Compra) -> CompraSalida:
         total=compra.total,
         saldo_aplicado=compra.saldo_aplicado,
         por_pagar=compra.total - compra.saldo_aplicado,
+        reparto_flete=compra.reparto_flete,
+        flete_pct=porcentaje_flete(compra.transporte, compra.subtotal),
+        orden_id=compra.orden_id,
+        factura_proveedor=compra.factura_proveedor,
+        transportadora=compra.transportadora,
         observaciones=compra.observaciones,
         items=[
             ItemCompraSalida(
@@ -91,6 +112,7 @@ def describir(compra: Compra) -> CompraSalida:
                 costo_unitario=item.costo_unitario,
                 costo_unitario_final=item.costo_unitario_final,
                 total=item.total,
+                es_adicional=item.es_adicional,
             )
             for item in compra.items
         ],
@@ -139,7 +161,7 @@ def obtener_compra(sesion: Session, compra_id: uuid.UUID) -> Compra:
     return compra
 
 
-def _validar_proveedor(sesion: Session, proveedor_id: uuid.UUID) -> None:
+def validar_proveedor(sesion: Session, proveedor_id: uuid.UUID) -> None:
     # La fila del proveedor queda bloqueada hasta el commit: dos compras simultáneas no
     # pueden gastar el mismo saldo a favor
     proveedor = sesion.get(Tercero, proveedor_id, with_for_update=True)
@@ -188,7 +210,7 @@ def _mover_saldo(
     )
 
 
-def _validar_variantes(sesion: Session, ids: list[uuid.UUID]) -> None:
+def validar_variantes(sesion: Session, ids: list[uuid.UUID]) -> None:
     activas = sesion.scalars(
         select(func.count())
         .select_from(Variante)
@@ -198,10 +220,18 @@ def _validar_variantes(sesion: Session, ids: list[uuid.UUID]) -> None:
         raise ErrorDeNegocio("Una o más variantes no existen o están inactivas")
 
 
-def registrar_compra(sesion: Session, datos: CompraCrear, actor: UsuarioActual) -> Compra:
-    _validar_proveedor(sesion, datos.proveedor_id)
+def registrar_compra(
+    sesion: Session,
+    datos: CompraCrear,
+    actor: UsuarioActual,
+    orden: OrdenCompra | None = None,
+    adicionales: frozenset[uuid.UUID] = frozenset(),
+) -> Compra:
+    """Registra una recepción. Con `orden`, queda ligada a ella; `adicionales` son las
+    variantes que llegaron sin estar pedidas."""
+    validar_proveedor(sesion, datos.proveedor_id)
     validar_sede(sesion, datos.sede_id)
-    _validar_variantes(sesion, [item.variante_id for item in datos.items])
+    validar_variantes(sesion, [item.variante_id for item in datos.items])
     if datos.saldo_aplicado > saldo_a_favor(sesion, datos.proveedor_id):
         raise ErrorDeNegocio("El saldo aplicado supera el saldo a favor con este proveedor")
 
@@ -218,13 +248,19 @@ def registrar_compra(sesion: Session, datos: CompraCrear, actor: UsuarioActual) 
         total=subtotal + datos.transporte,
         saldo_aplicado=datos.saldo_aplicado,
         observaciones=datos.observaciones,
+        factura_proveedor=datos.factura_proveedor,
+        transportadora=datos.transportadora,
+        reparto_flete=datos.reparto_flete,
+        orden_id=orden.id if orden else None,
         creado_por=actor.id,
     )
     sesion.add(compra)
     sesion.flush()
 
     for item, costo_final in zip(
-        datos.items, costos_con_transporte(datos.items, datos.transporte), strict=True
+        datos.items,
+        costos_con_transporte(datos.items, datos.transporte, datos.reparto_flete),
+        strict=True,
     ):
         costo_total = costo_final * item.cantidad
         compra.items.append(
@@ -234,6 +270,7 @@ def registrar_compra(sesion: Session, datos: CompraCrear, actor: UsuarioActual) 
                 costo_unitario=item.costo_unitario,
                 costo_unitario_final=costo_final,
                 total=costo_total,
+                es_adicional=item.variante_id in adicionales,
             )
         )
         lote = Lote(
@@ -288,8 +325,11 @@ def registrar_compra(sesion: Session, datos: CompraCrear, actor: UsuarioActual) 
         usuario_correo=actor.correo,
         despues={"numero": compra.numero, "total": str(compra.total)},
     )
-    sesion.commit()
-    return obtener_compra(sesion, compra.id)
+    if orden is None:
+        sesion.commit()
+        return obtener_compra(sesion, compra.id)
+    # Con orden, quien llama actualiza lo recibido y confirma todo junto
+    return compra
 
 
 def anular_compra(
@@ -497,3 +537,51 @@ def registrar_devolucion(
     )
     sesion.commit()
     return devolucion
+
+
+def resumen(sesion: Session) -> ResumenCompras:
+    """Los indicadores de la cabecera de Compras."""
+    ahora = datetime.now(BOGOTA)
+    inicio_mes = ahora.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    inicio_anterior = (inicio_mes - timedelta(days=1)).replace(day=1)
+    valida = Compra.estado == EstadoCompra.REGISTRADA
+
+    def comprado(desde: datetime, hasta: datetime) -> tuple[Decimal, Decimal, Decimal, int]:
+        fila = sesion.execute(
+            select(
+                func.coalesce(func.sum(Compra.total), 0),
+                func.coalesce(func.sum(Compra.subtotal), 0),
+                func.coalesce(func.sum(Compra.transporte), 0),
+                func.count(),
+            ).where(valida, Compra.fecha >= desde, Compra.fecha < hasta)
+        ).one()
+        return fila[0], fila[1], fila[2], fila[3]
+
+    total_mes, mercancia_mes, flete_mes, recepciones_mes = comprado(
+        inicio_mes, ahora + timedelta(1)
+    )
+    total_anterior, *_ = comprado(inicio_anterior, inicio_mes)
+
+    abiertas = OrdenCompra.estado.in_((EstadoOrden.POR_LLEGAR, EstadoOrden.RECIBIDA_A_MEDIAS))
+    pendiente = func.greatest(ItemOrdenCompra.cantidad - ItemOrdenCompra.cantidad_recibida, 0)
+    fila = sesion.execute(
+        select(
+            func.count(func.distinct(OrdenCompra.id)),
+            func.coalesce(func.sum(pendiente * ItemOrdenCompra.costo_acordado), 0),
+            func.min(OrdenCompra.llegada_esperada),
+        )
+        .join(ItemOrdenCompra, ItemOrdenCompra.orden_id == OrdenCompra.id)
+        .where(abiertas)
+    ).one()
+    saldo = sesion.scalar(select(func.coalesce(func.sum(MovimientoSaldoProveedor.valor), 0)))
+    return ResumenCompras(
+        comprado_mes=total_mes,
+        comprado_mes_anterior=total_anterior,
+        recepciones_mes=recepciones_mes,
+        ordenes_abiertas=fila[0],
+        pendiente_por_recibir=fila[1],
+        proxima_llegada=fila[2],
+        flete_mes=flete_mes,
+        flete_mes_pct=porcentaje_flete(flete_mes, mercancia_mes),
+        saldo_a_favor_proveedores=saldo or Decimal(0),
+    )
