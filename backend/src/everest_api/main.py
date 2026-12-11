@@ -3,12 +3,20 @@ from fastapi import FastAPI
 from everest_api.core.errores import registrar_manejadores
 from everest_api.modulos.auth.rutas import router as router_auth
 from everest_api.modulos.catalogo.rutas import router as router_catalogo
+from everest_api.modulos.inventario.rutas import router as router_inventario
+from everest_api.modulos.terceros.rutas import router as router_proveedores
 from everest_api.modulos.usuarios.rutas import router as router_usuarios
 
 app = FastAPI(title="Everest ERP", version="0.1.0")
 registrar_manejadores(app)
 
-for router in (router_auth, router_usuarios, router_catalogo):
+for router in (
+    router_auth,
+    router_usuarios,
+    router_catalogo,
+    router_inventario,
+    router_proveedores,
+):
     app.include_router(router)
 
 

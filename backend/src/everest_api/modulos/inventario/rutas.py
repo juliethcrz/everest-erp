@@ -1,0 +1,51 @@
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query
+
+from everest_api.core.esquemas import Pagina
+from everest_api.modulos.auth.dependencias import SesionBD, requiere_permiso
+from everest_api.modulos.auth.esquemas import UsuarioActual
+from everest_api.modulos.inventario import servicio
+from everest_api.modulos.inventario.esquemas import Existencia, Kardex, SedeSalida
+
+router = APIRouter(prefix="/api/inventario", tags=["inventario"])
+
+PuedeVer = Annotated[UsuarioActual, Depends(requiere_permiso("inventario.ver"))]
+
+
+def _ve_costos(usuario: UsuarioActual) -> bool:
+    # Un vendedor ve cuánto hay, pero no cuánto costó: el margen es información del negocio
+    return "costos.ver" in usuario.permisos
+
+
+@router.get("/sedes")
+def listar_sedes(sesion: SesionBD, _: PuedeVer) -> list[SedeSalida]:
+    return [SedeSalida.model_validate(s) for s in servicio.listar_sedes(sesion)]
+
+
+@router.get("/existencias")
+def listar_existencias(
+    sesion: SesionBD,
+    usuario: PuedeVer,
+    sede_id: uuid.UUID,
+    buscar: Annotated[str | None, Query(max_length=60)] = None,
+    solo_bajo_minimo: bool = False,
+    limite: Annotated[int, Query(ge=1, le=100)] = 25,
+    desplazamiento: Annotated[int, Query(ge=0)] = 0,
+) -> Pagina[Existencia]:
+    existencias, total = servicio.listar_existencias(
+        sesion, sede_id, buscar, solo_bajo_minimo, _ve_costos(usuario), limite, desplazamiento
+    )
+    return Pagina(elementos=existencias, total=total)
+
+
+@router.get("/kardex/{variante_id}")
+def obtener_kardex(
+    variante_id: uuid.UUID,
+    sesion: SesionBD,
+    usuario: PuedeVer,
+    sede_id: uuid.UUID,
+    limite: Annotated[int, Query(ge=1, le=500)] = 100,
+) -> Kardex:
+    return servicio.obtener_kardex(sesion, variante_id, sede_id, _ve_costos(usuario), limite)
