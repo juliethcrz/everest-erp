@@ -88,3 +88,21 @@ def crear_usuario(sesion: Session) -> CrearUsuario:
         return usuario
 
     return crear
+
+
+Encabezados = Callable[..., dict[str, str]]
+
+
+@pytest.fixture
+def encabezados(crear_usuario: CrearUsuario) -> Encabezados:
+    """Crea un usuario con los permisos pedidos y devuelve su cabecera de autorización."""
+    from everest_api.core.seguridad import crear_token_acceso
+
+    contador = iter(range(1, 1000))
+
+    def generar(*permisos: str) -> dict[str, str]:
+        usuario = crear_usuario(correo=f"usuario{next(contador)}@everest.test", permisos=permisos)
+        token = crear_token_acceso(usuario.id, usuario.version_token)  # type: ignore[attr-defined]
+        return {"Authorization": f"Bearer {token}"}
+
+    return generar
