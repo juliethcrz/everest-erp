@@ -58,6 +58,10 @@ class ReciboPago(ConId, Base):
     clave_idempotencia: Mapped[str] = mapped_column(String(64), unique=True)
     creado_por: Mapped[uuid.UUID | None]
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Un recibo eliminado se conserva tachado y se puede restaurar (RF-074)
+    eliminado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    eliminado_por: Mapped[uuid.UUID | None]
+    motivo_eliminacion: Mapped[str | None] = mapped_column(String(300))
 
     abonos: Mapped[list["Abono"]] = relationship(  # noqa: UP037
         back_populates="recibo", cascade="all, delete-orphan"

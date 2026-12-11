@@ -134,3 +134,71 @@ def test_sede_inexistente_responde_404(cliente: TestClient, encabezados: Encabez
     )
 
     assert respuesta.status_code == 404
+
+
+def _ajustar(cliente: TestClient, cabecera: dict[str, str], bodega: Bodega, **datos: Any) -> Any:
+    cuerpo = {"sede_id": str(bodega.sede.id), "variante_id": str(bodega.con_stock.id)} | datos
+    return cliente.post("/api/inventario/ajustes", json=cuerpo, headers=cabecera)
+
+
+def test_ajuste_de_salida_consume_por_peps(
+    cliente: TestClient, encabezados: Encabezados, bodega: Bodega
+) -> None:
+    cabecera = encabezados("inventario.ajustar")
+
+    ajuste = _ajustar(
+        cliente, cabecera, bodega, tipo="SALIDA", cantidad=12, motivo="Conteo físico"
+    ).json()
+
+    # 10 del lote de 20.000 y 2 del de 30.000
+    assert ajuste["costo_total"] == "260000.00"
+    assert ajuste["saldo"] == 8
+    assert ajuste["tipo"] == "SALIDA_AJUSTE"
+
+
+def test_ajuste_de_entrada_crea_un_lote_con_su_costo(
+    cliente: TestClient, encabezados: Encabezados, bodega: Bodega
+) -> None:
+    ajuste = _ajustar(
+        cliente,
+        encabezados("inventario.ajustar"),
+        bodega,
+        tipo="SALDO_INICIAL",
+        cantidad=5,
+        costo_unitario="25000",
+        motivo="Inventario con que arranca el sistema",
+    ).json()
+
+    assert ajuste["saldo"] == 25
+    assert ajuste["tipo"] == "ENTRADA_SALDO_INICIAL"
+
+
+@pytest.mark.parametrize(
+    ("datos", "estado"),
+    [
+        ({"tipo": "SALIDA", "cantidad": 21, "motivo": "Mercancía dañada"}, 422),
+        ({"tipo": "ENTRADA", "cantidad": 1, "motivo": "Sobrante del conteo"}, 422),
+        ({"tipo": "SALIDA", "cantidad": 1, "motivo": "x"}, 422),
+    ],
+    ids=["más de lo que hay", "entrada sin costo", "sin motivo"],
+)
+def test_ajustes_invalidos(
+    cliente: TestClient,
+    encabezados: Encabezados,
+    bodega: Bodega,
+    datos: dict[str, Any],
+    estado: int,
+) -> None:
+    respuesta = _ajustar(cliente, encabezados("inventario.ajustar"), bodega, **datos)
+
+    assert respuesta.status_code == estado
+
+
+def test_ajustar_exige_permiso(
+    cliente: TestClient, encabezados: Encabezados, bodega: Bodega
+) -> None:
+    respuesta = _ajustar(
+        cliente, encabezados("inventario.ver"), bodega, tipo="SALIDA", cantidad=1, motivo="Prueba"
+    )
+
+    assert respuesta.status_code == 403

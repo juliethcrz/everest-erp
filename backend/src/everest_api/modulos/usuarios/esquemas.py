@@ -4,6 +4,7 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, Field
 
+from everest_api.core.contrasenas import LARGO_MAXIMO, LARGO_MINIMO
 from everest_api.core.esquemas import EsquemaSalida
 
 
@@ -16,8 +17,8 @@ Correo = Annotated[
     Field(max_length=120, pattern=r"^\s*[^@\s]+@[^@\s]+\.[^@\s]+\s*$"),
     AfterValidator(_normalizar_correo),
 ]
-# Largo antes que complejo: 12 caracteres resisten más que 8 con símbolos (NIST SP 800-63B)
-Contrasena = Annotated[str, Field(min_length=12, max_length=128)]
+# La política completa (lista de las más usadas, datos personales) la aplica el servicio
+Contrasena = Annotated[str, Field(min_length=LARGO_MINIMO, max_length=LARGO_MAXIMO)]
 
 
 class PermisoSalida(EsquemaSalida):

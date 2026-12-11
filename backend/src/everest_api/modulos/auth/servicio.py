@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session, selectinload
 
+from everest_api.core import contrasenas
 from everest_api.core.config import obtener_configuracion
 from everest_api.core.seguridad import (
     crear_token_acceso,
@@ -53,6 +54,7 @@ def describir_usuario(usuario: Usuario) -> UsuarioActual:
         sede_id=usuario.sede_id,
         roles=[rol.nombre for rol in usuario.roles],
         permisos=permisos,
+        debe_cambiar_contrasena=usuario.debe_cambiar_contrasena,
     )
 
 
@@ -175,3 +177,30 @@ def revocar_sesiones(sesion: Session, usuario_id: uuid.UUID, ahora: datetime) ->
 
 def obtener_usuario_activo(sesion: Session, usuario_id: uuid.UUID) -> Usuario | None:
     return _cargar_usuario(sesion, id=usuario_id, activo=True)
+
+
+def cambiar_contrasena(
+    sesion: Session, usuario_id: uuid.UUID, actual: str, nueva: str, ip: str | None
+) -> None:
+    """Cambia la propia contraseña y cierra todas las sesiones, incluida la actual."""
+    usuario = _cargar_usuario(sesion, id=usuario_id, activo=True)
+    if usuario is None or not verificar_contrasena(actual, usuario.hash_contrasena):
+        raise CredencialesInvalidas
+    if actual == nueva:
+        raise contrasenas.ContrasenaDebil("La nueva contraseña debe ser distinta de la actual")
+    contrasenas.validar(nueva, correo=usuario.correo, nombre=usuario.nombre)
+
+    usuario.hash_contrasena = hashear_contrasena(nueva)
+    usuario.debe_cambiar_contrasena = False
+    usuario.version_token += 1
+    revocar_sesiones(sesion, usuario.id, datetime.now(UTC))
+    auditoria.registrar(
+        sesion,
+        entidad="Usuario",
+        entidad_id=usuario.id,
+        accion="CAMBIAR_CONTRASENA",
+        usuario_id=usuario.id,
+        usuario_correo=usuario.correo,
+        ip=ip,
+    )
+    sesion.commit()

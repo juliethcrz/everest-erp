@@ -16,6 +16,7 @@ from everest_api.modulos.ventas.esquemas import (
     VentaResumen,
     VentaSalida,
 )
+from everest_api.modulos.ventas.modelos import EstadoVenta, MedioPago
 
 router = APIRouter(prefix="/api/ventas", tags=["ventas"])
 
@@ -54,14 +55,16 @@ def listar_ventas(
     cliente_id: uuid.UUID | None = None,
     desde: date | None = None,
     hasta: date | None = None,
+    estado: EstadoVenta | None = None,
+    medio_pago: MedioPago | None = None,
     limite: Annotated[int, Query(ge=1, le=100)] = 25,
     desplazamiento: Annotated[int, Query(ge=0)] = 0,
 ) -> Pagina[VentaResumen]:
     ventas, total = servicio.listar_ventas(
-        sesion, sede_id, cliente_id, desde, hasta, limite, desplazamiento
+        sesion, sede_id, cliente_id, desde, hasta, estado, medio_pago, limite, desplazamiento
     )
     return Pagina(
-        elementos=[VentaResumen.model_validate(v, from_attributes=True) for v in ventas],
+        elementos=[servicio.resumir(v) for v in ventas],
         total=total,
     )
 

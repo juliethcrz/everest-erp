@@ -8,6 +8,7 @@ from everest_api.modulos.auth.dependencias import SesionBD, requiere_permiso
 from everest_api.modulos.auth.esquemas import UsuarioActual
 from everest_api.modulos.catalogo import servicio
 from everest_api.modulos.catalogo.esquemas import (
+    CambioPrecio,
     CategoriaCrear,
     CategoriaSalida,
     ProductoActualizar,
@@ -84,3 +85,8 @@ def actualizar_variante(
 ) -> VarianteSalida:
     variante = servicio.actualizar_variante(sesion, variante_id, datos, usuario)
     return VarianteSalida.model_validate(variante)
+
+
+@router.get("/variantes/{variante_id}/precios")
+def historial_precios(variante_id: uuid.UUID, sesion: SesionBD, _: PuedeVer) -> list[CambioPrecio]:
+    return [CambioPrecio.model_validate(c) for c in servicio.historial_precios(sesion, variante_id)]

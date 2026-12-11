@@ -25,12 +25,26 @@ class Linea:
 
 
 def liquidar(
-    precio: Decimal, cantidad: int, descuento_pct: Decimal, global_pct: Decimal, iva_pct: Decimal
+    precio: Decimal,
+    cantidad: int,
+    descuento_pct: Decimal,
+    global_pct: Decimal,
+    iva_pct: Decimal,
+    descuento_valor: Decimal = Decimal(0),
 ) -> Linea:
-    """El descuento global se aplica después del de la línea: 10 % y luego 10 % es 19 %, no 20 %."""
+    """El descuento global se aplica después del de la línea: 10 % y luego 10 % es 19 %, no 20 %.
+
+    El descuento de la línea puede venir en porcentaje o en pesos; en pesos se descuenta del
+    valor de toda la línea, no de cada unidad.
+    """
     bruto = precio * cantidad
-    factor = (1 - descuento_pct / CIEN) * (1 - global_pct / CIEN)
-    total = _redondear(bruto * factor)
+    if descuento_valor > bruto:
+        raise ValueError("El descuento no puede ser mayor que el valor de la línea")
+    con_descuento = (
+        bruto - descuento_valor if descuento_valor else bruto * (1 - descuento_pct / CIEN)
+    )
+    total = _redondear(con_descuento * (1 - global_pct / CIEN))
+    factor = total / bruto if bruto else Decimal(1)
     return Linea(
         bruto=bruto,
         descuento=bruto - total,

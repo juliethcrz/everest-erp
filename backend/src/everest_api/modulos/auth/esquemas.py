@@ -15,6 +15,13 @@ class UsuarioActual(BaseModel):
     sede_id: uuid.UUID | None
     roles: list[str]
     permisos: list[str]
+    # Mientras sea verdadero, el usuario solo puede cambiar su contraseña (RF-010)
+    debe_cambiar_contrasena: bool = False
+
+
+class CambioContrasena(BaseModel):
+    actual: str = Field(min_length=1, max_length=200)
+    nueva: str = Field(min_length=1, max_length=200)
 
 
 class Sesion(BaseModel):

@@ -36,11 +36,6 @@ class Venta(ConId, ConFechas, ConAutor, Base):
         CheckConstraint("total >= 0", name="total_no_negativo"),
         CheckConstraint("descuento >= 0", name="descuento_no_negativo"),
         # Una venta de contado lleva medio de pago; una a crédito, no
-        CheckConstraint(
-            "(forma_pago = 'CONTADO' AND (medio_pago IS NOT NULL OR saldo_aplicado = total)) "
-            "OR (forma_pago = 'CREDITO' AND medio_pago IS NULL)",
-            name="medio_pago_segun_forma",
-        ),
         CheckConstraint("saldo_aplicado BETWEEN 0 AND total", name="saldo_aplicado_valido"),
         Index("ix_ventas_cliente_fecha", "cliente_id", "fecha"),
     )
@@ -50,7 +45,6 @@ class Venta(ConId, ConFechas, ConAutor, Base):
     cliente_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("terceros.id"))
     sede_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sedes.id"))
     forma_pago: Mapped[FormaPago] = mapped_column(columna_enum(FormaPago, "forma_pago"))
-    medio_pago: Mapped[MedioPago | None] = mapped_column(columna_enum(MedioPago, "medio_pago"))
     estado: Mapped[EstadoVenta] = mapped_column(
         columna_enum(EstadoVenta, "estado_venta"), default=EstadoVenta.CONFIRMADA
     )
@@ -80,6 +74,10 @@ class Venta(ConId, ConFechas, ConAutor, Base):
 
     items: Mapped[list["ItemVenta"]] = relationship(  # noqa: UP037
         back_populates="venta", cascade="all, delete-orphan"
+    )
+    # Cómo se pagó una venta de contado; puede repartirse entre dos medios (RF-049)
+    pagos: Mapped[list["PagoVenta"]] = relationship(  # noqa: UP037
+        cascade="all, delete-orphan", order_by="PagoVenta.valor.desc()"
     )
 
 
@@ -158,3 +156,14 @@ class ItemDevolucionVenta(ConId, Base):
     valor: Mapped[Decimal] = mapped_column(Numeric(14, 2))
     iva: Mapped[Decimal] = mapped_column(Numeric(14, 2))
     costo: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+
+
+class PagoVenta(ConId, Base):
+    __tablename__ = "pagos_venta"
+    __table_args__ = (CheckConstraint("valor > 0", name="valor_positivo"),)
+
+    venta_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("ventas.id", ondelete="CASCADE"), index=True
+    )
+    medio_pago: Mapped[MedioPago] = mapped_column(columna_enum(MedioPago, "medio_pago"))
+    valor: Mapped[Decimal] = mapped_column(Numeric(14, 2))

@@ -1,8 +1,9 @@
 import uuid
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import CheckConstraint, ForeignKey, Numeric, String
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Numeric, String, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -50,3 +51,21 @@ class Variante(ConId, ConFechas, ConAutor, ConBorradoLogico, Base):
     stock_minimo: Mapped[int] = mapped_column(default=0)
 
     producto: Mapped[Producto] = relationship(back_populates="variantes")
+
+
+class HistorialPrecio(ConId, Base):
+    """Cada cambio del precio de lista, en su propia tabla (RF-032)."""
+
+    __tablename__ = "historial_precios"
+    __table_args__ = (Index("ix_historial_precios_variante", "variante_id", "fecha"),)
+
+    variante_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("variantes.id"))
+    precio_anterior: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
+    precio_nuevo: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    responsable_id: Mapped[uuid.UUID | None]
+    responsable_nombre: Mapped[str] = mapped_column(String(120))
+    # La hora la pone la aplicación: now() de PostgreSQL es la misma en toda una transacción,
+    # y dos cambios seguidos quedarían empatados al ordenar
+    fecha: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), server_default=func.now()
+    )

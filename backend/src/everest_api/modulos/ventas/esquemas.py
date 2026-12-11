@@ -18,8 +18,20 @@ class ItemVentaCrear(BaseModel):
     variante_id: uuid.UUID
     cantidad: int = Field(gt=0, le=1_000)
     # El precio no viaja desde la pantalla: sale del catálogo, así nadie lo altera en el
-    # camino. Lo que se negocia con la clienta es el descuento
+    # camino. Lo que se negocia con la clienta es el descuento, en porcentaje o en pesos
     descuento_pct: Porcentaje = Decimal(0)
+    descuento_valor: Precio = Decimal("0.00")
+
+    @model_validator(mode="after")
+    def _un_solo_descuento(self) -> Self:
+        if self.descuento_pct and self.descuento_valor:
+            raise ValueError("El descuento va en porcentaje o en pesos, no en ambos")
+        return self
+
+
+class PagoCrear(BaseModel):
+    medio_pago: MedioPago
+    valor: Precio = Field(gt=0)
 
 
 class VentaCrear(BaseModel):
@@ -28,7 +40,12 @@ class VentaCrear(BaseModel):
     cliente_id: uuid.UUID
     forma_pago: FormaPago = FormaPago.CONTADO
     medio_pago: MedioPago | None = Field(
-        default=None, description="Obligatorio de contado, salvo que el saldo a favor cubra todo"
+        default=None, description="Un solo medio para todo lo que se paga de contado"
+    )
+    pagos: list[PagoCrear] | None = Field(
+        default=None,
+        max_length=3,
+        description="O el pago repartido: mitad en efectivo y mitad por Nequi (RF-049)",
     )
     saldo_aplicado: Precio = Field(
         default=Decimal("0.00"), description="Saldo a favor del cliente que se usa en la venta"
@@ -42,8 +59,12 @@ class VentaCrear(BaseModel):
         variantes = [item.variante_id for item in self.items]
         if len(variantes) != len(set(variantes)):
             raise ValueError("Cada variante va una sola vez; suma las cantidades")
-        if self.forma_pago == FormaPago.CREDITO and self.medio_pago is not None:
+        if self.forma_pago == FormaPago.CREDITO and (self.medio_pago or self.pagos):
             raise ValueError("Una venta a crédito no lleva medio de pago: se paga con abonos")
+        if self.medio_pago and self.pagos:
+            raise ValueError("Indica un solo medio de pago o el pago repartido, no ambos")
+        if self.pagos and len({p.medio_pago for p in self.pagos}) != len(self.pagos):
+            raise ValueError("Cada medio de pago va una sola vez")
         return self
 
 
@@ -113,7 +134,7 @@ class VentaSalida(BaseModel):
     cliente_tipo_documento: TipoDocumento
     cliente_numero_documento: str | None
     forma_pago: FormaPago
-    medio_pago: MedioPago | None
+    pagos: list[PagoCrear]
     estado: EstadoVenta
     subtotal: Decimal
     descuento: Decimal
@@ -133,6 +154,6 @@ class VentaResumen(BaseModel):
     fecha: datetime
     cliente_nombre: str
     forma_pago: FormaPago
-    medio_pago: MedioPago | None
+    medios_pago: list[MedioPago]
     estado: EstadoVenta
     total: Decimal

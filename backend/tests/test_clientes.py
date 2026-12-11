@@ -17,6 +17,7 @@ from everest_api.modulos.ventas.modelos import (
     FormaPago,
     ItemVenta,
     MedioPago,
+    PagoVenta,
     Venta,
 )
 from tests.conftest import Encabezados
@@ -58,7 +59,7 @@ class Tienda:
             cliente_id=cliente.id,
             sede_id=self.sede.id,
             forma_pago=FormaPago.CREDITO if credito else FormaPago.CONTADO,
-            medio_pago=None if credito else MedioPago.EFECTIVO,
+            pagos=[] if credito else [PagoVenta(medio_pago=MedioPago.EFECTIVO, valor=total)],
             estado=estado,
             subtotal=Decimal(total),
             total=Decimal(total),

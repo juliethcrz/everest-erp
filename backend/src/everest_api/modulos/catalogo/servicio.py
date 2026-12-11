@@ -14,7 +14,7 @@ from everest_api.modulos.catalogo.esquemas import (
     VarianteActualizar,
     VarianteCrear,
 )
-from everest_api.modulos.catalogo.modelos import Categoria, Producto, Variante
+from everest_api.modulos.catalogo.modelos import Categoria, HistorialPrecio, Producto, Variante
 from everest_api.modulos.nucleo import auditoria
 
 
@@ -125,9 +125,11 @@ def crear_producto(sesion: Session, datos: ProductoCrear, usuario: UsuarioActual
     )
     sesion.add(producto)
     sesion.flush()
-    for numero, variante in enumerate(datos.variantes, start=1):
-        sesion.add(_nueva_variante(sesion, producto, variante, numero, usuario.id))
+    for numero, datos_variante in enumerate(datos.variantes, start=1):
+        variante = _nueva_variante(sesion, producto, datos_variante, numero, usuario.id)
+        sesion.add(variante)
         sesion.flush()
+        _registrar_precio(sesion, variante, None, usuario)
 
     auditoria.registrar(
         sesion,
@@ -172,7 +174,10 @@ def agregar_variante(
     sesion: Session, producto_id: uuid.UUID, datos: VarianteCrear, usuario: UsuarioActual
 ) -> Producto:
     producto = obtener_producto(sesion, producto_id)
-    sesion.add(_nueva_variante(sesion, producto, datos, len(producto.variantes) + 1, usuario.id))
+    variante = _nueva_variante(sesion, producto, datos, len(producto.variantes) + 1, usuario.id)
+    sesion.add(variante)
+    sesion.flush()
+    _registrar_precio(sesion, variante, None, usuario)
     sesion.commit()
     sesion.expire(producto)
     return obtener_producto(sesion, producto.id)
@@ -186,8 +191,11 @@ def actualizar_variante(
         raise NoEncontrado("Variante no encontrada")
     cambios = datos.model_dump(exclude_unset=True, mode="json")
     antes = {campo: _valor_json(getattr(variante, campo)) for campo in cambios}
+    precio_anterior = variante.precio_venta
     for campo, valor in datos.model_dump(exclude_unset=True).items():
         setattr(variante, campo, valor)
+    if variante.precio_venta != precio_anterior:
+        _registrar_precio(sesion, variante, precio_anterior, usuario)
 
     # Los cambios de precio quedan auditados: quién, cuándo, de cuánto a cuánto
     auditoria.registrar(
@@ -203,6 +211,32 @@ def actualizar_variante(
     sesion.commit()
     sesion.refresh(variante)
     return variante
+
+
+def _registrar_precio(
+    sesion: Session, variante: Variante, anterior: Decimal | None, usuario: UsuarioActual
+) -> None:
+    sesion.add(
+        HistorialPrecio(
+            variante_id=variante.id,
+            precio_anterior=anterior,
+            precio_nuevo=variante.precio_venta,
+            responsable_id=usuario.id,
+            responsable_nombre=usuario.nombre,
+        )
+    )
+
+
+def historial_precios(sesion: Session, variante_id: uuid.UUID) -> list[HistorialPrecio]:
+    if sesion.get(Variante, variante_id) is None:
+        raise NoEncontrado("Variante no encontrada")
+    return list(
+        sesion.scalars(
+            select(HistorialPrecio)
+            .where(HistorialPrecio.variante_id == variante_id)
+            .order_by(HistorialPrecio.fecha.desc(), HistorialPrecio.id)
+        )
+    )
 
 
 def _valor_json(valor: object) -> object:

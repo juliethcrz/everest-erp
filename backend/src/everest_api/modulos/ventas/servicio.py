@@ -19,12 +19,12 @@ from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from everest_api.core.config import obtener_configuracion
 from everest_api.core.errores import ErrorDeNegocio, NoEncontrado
 from everest_api.modulos.auth.esquemas import UsuarioActual
 from everest_api.modulos.cartera import servicio as cartera
 from everest_api.modulos.cartera.modelos import TipoMovimientoSaldoCliente
 from everest_api.modulos.catalogo.modelos import Producto, Variante
+from everest_api.modulos.configuracion.servicio import obtener_empresa
 from everest_api.modulos.inventario.modelos import Lote, Movimiento, MovimientoLote, TipoMovimiento
 from everest_api.modulos.inventario.peps import LoteDisponible, StockInsuficiente, asignar_peps
 from everest_api.modulos.inventario.servicio import validar_sede
@@ -33,11 +33,20 @@ from everest_api.modulos.nucleo.secuencias import siguiente_numero
 from everest_api.modulos.terceros.modelos import Tercero
 from everest_api.modulos.ventas.esquemas import (
     ItemVentaSalida,
+    PagoCrear,
     VentaCrear,
+    VentaResumen,
     VentaSalida,
 )
 from everest_api.modulos.ventas.liquidacion import liquidar
-from everest_api.modulos.ventas.modelos import EstadoVenta, FormaPago, ItemVenta, Venta
+from everest_api.modulos.ventas.modelos import (
+    EstadoVenta,
+    FormaPago,
+    ItemVenta,
+    MedioPago,
+    PagoVenta,
+    Venta,
+)
 
 BOGOTA = ZoneInfo("America/Bogota")
 DOCUMENTO = "VENTA"
@@ -57,7 +66,7 @@ def describir(venta: Venta, ver_costos: bool) -> VentaSalida:
         cliente_tipo_documento=venta.cliente_tipo_documento,
         cliente_numero_documento=venta.cliente_numero_documento,
         forma_pago=venta.forma_pago,
-        medio_pago=venta.medio_pago,
+        pagos=[PagoCrear(medio_pago=p.medio_pago, valor=p.valor) for p in venta.pagos],
         estado=venta.estado,
         subtotal=venta.subtotal,
         descuento=venta.descuento,
@@ -85,9 +94,24 @@ def describir(venta: Venta, ver_costos: bool) -> VentaSalida:
     )
 
 
+def resumir(venta: Venta) -> VentaResumen:
+    return VentaResumen(
+        id=venta.id,
+        numero=venta.numero,
+        fecha=venta.fecha,
+        cliente_nombre=venta.cliente_nombre,
+        forma_pago=venta.forma_pago,
+        medios_pago=[p.medio_pago for p in venta.pagos],
+        estado=venta.estado,
+        total=venta.total,
+    )
+
+
 def obtener_venta(sesion: Session, venta_id: uuid.UUID) -> Venta:
     venta = sesion.scalars(
-        select(Venta).options(selectinload(Venta.items)).where(Venta.id == venta_id)
+        select(Venta)
+        .options(selectinload(Venta.items), selectinload(Venta.pagos))
+        .where(Venta.id == venta_id)
     ).one_or_none()
     if venta is None:
         raise NoEncontrado("La venta no existe")
@@ -100,10 +124,17 @@ def listar_ventas(
     cliente_id: uuid.UUID | None,
     desde: date | None,
     hasta: date | None,
+    estado: EstadoVenta | None,
+    medio_pago: MedioPago | None,
     limite: int,
     desplazamiento: int,
 ) -> tuple[list[Venta], int]:
+    """Filtros de RF-048: fechas, cliente, estado y medio de pago."""
     filtros: list[ColumnElement[bool]] = []
+    if estado:
+        filtros.append(Venta.estado == estado)
+    if medio_pago:
+        filtros.append(Venta.pagos.any(PagoVenta.medio_pago == medio_pago))
     if sede_id:
         filtros.append(Venta.sede_id == sede_id)
     if cliente_id:
@@ -116,6 +147,7 @@ def listar_ventas(
     total = sesion.scalar(select(func.count()).select_from(Venta).where(*filtros)) or 0
     ventas = sesion.scalars(
         select(Venta)
+        .options(selectinload(Venta.pagos))
         .where(*filtros)
         .order_by(Venta.fecha.desc(), Venta.numero.desc())
         .limit(limite)
@@ -182,7 +214,7 @@ def registrar_venta(
     cliente = _cliente(sesion, datos.cliente_id, bloquear=a_credito or datos.saldo_aplicado > 0)
     ids = [item.variante_id for item in datos.items]
     variantes = _variantes(sesion, ids)
-    tope = Decimal(obtener_configuracion().descuento_maximo_pct)
+    tope = obtener_empresa(sesion).descuento_maximo_pct
     puede_sin_tope = PERMISO_SIN_TOPE in actor.permisos
 
     # Primera pasada: se valida todo sin tocar nada. Si un ítem falla, el inventario sigue
@@ -191,13 +223,17 @@ def registrar_venta(
     preparadas = []
     for pedido in datos.items:
         variante = variantes[pedido.variante_id]
-        linea = liquidar(
-            variante.precio_venta,
-            pedido.cantidad,
-            pedido.descuento_pct,
-            datos.descuento_global_pct,
-            variante.producto.iva_pct,
-        )
+        try:
+            linea = liquidar(
+                variante.precio_venta,
+                pedido.cantidad,
+                pedido.descuento_pct,
+                datos.descuento_global_pct,
+                variante.producto.iva_pct,
+                pedido.descuento_valor,
+            )
+        except ValueError as error:
+            raise ErrorDeNegocio(f"{variante.sku}: {error}") from None
         if linea.descuento_efectivo_pct > tope and not puede_sin_tope:
             raise ErrorDeNegocio(
                 f"El descuento de {variante.sku} ({linea.descuento_efectivo_pct} %) supera el "
@@ -219,7 +255,7 @@ def registrar_venta(
             ) from None
         preparadas.append((pedido, variante, linea, consumos, disponibles))
 
-    por_cobrar = _validar_pago(
+    por_cobrar, pagos = _validar_pago(
         sesion, datos, cliente, sum((p[2].total for p in preparadas), Decimal(0)), actor
     )
 
@@ -234,8 +270,8 @@ def registrar_venta(
         cliente_id=cliente.id,
         sede_id=datos.sede_id,
         forma_pago=datos.forma_pago,
-        medio_pago=datos.medio_pago,
         saldo_aplicado=datos.saldo_aplicado,
+        pagos=[PagoVenta(medio_pago=p.medio_pago, valor=p.valor) for p in pagos],
         estado=EstadoVenta.CONFIRMADA,
         clave_idempotencia=clave,
         cliente_tipo_documento=cliente.tipo_documento,
@@ -336,8 +372,8 @@ def registrar_venta(
 
 def _validar_pago(
     sesion: Session, datos: VentaCrear, cliente: Tercero, total: Decimal, actor: UsuarioActual
-) -> Decimal:
-    """Revisa saldo a favor, medio de pago y cupo. Devuelve lo que queda por cobrar."""
+) -> tuple[Decimal, list[PagoCrear]]:
+    """Revisa saldo a favor, pagos y cupo. Devuelve lo que queda por cobrar y los pagos."""
     if datos.saldo_aplicado > total:
         raise ErrorDeNegocio("El saldo aplicado no puede superar el total de la venta")
     if datos.saldo_aplicado > cartera.saldo_a_favor(sesion, cliente.id):
@@ -345,9 +381,18 @@ def _validar_pago(
     por_cobrar = total - datos.saldo_aplicado
 
     if datos.forma_pago == FormaPago.CONTADO:
-        if datos.medio_pago is None and por_cobrar > 0:
+        if datos.pagos:
+            pagado = sum((p.valor for p in datos.pagos), Decimal(0))
+            if pagado != por_cobrar:
+                raise ErrorDeNegocio(
+                    f"Los pagos suman {pagado} y la venta es por {por_cobrar}: deben coincidir"
+                )
+            return por_cobrar, datos.pagos
+        if por_cobrar == 0:
+            return por_cobrar, []
+        if datos.medio_pago is None:
             raise ErrorDeNegocio("Indica el medio de pago")
-        return por_cobrar
+        return por_cobrar, [PagoCrear(medio_pago=datos.medio_pago, valor=por_cobrar)]
 
     if por_cobrar == 0:
         raise ErrorDeNegocio("El saldo a favor cubre toda la venta: regístrala de contado")
@@ -362,7 +407,7 @@ def _validar_pago(
             f"La venta supera el cupo de {cliente.nombre}: debe {debe}, su cupo es {cupo} "
             f"y le quedan {max(cupo - debe, Decimal(0))}. Pide autorización a un administrador"
         )
-    return por_cobrar
+    return por_cobrar, []
 
 
 def _descripcion(variante: Variante) -> str:

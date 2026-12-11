@@ -1,13 +1,19 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, status
 
 from everest_api.core.esquemas import Pagina
 from everest_api.modulos.auth.dependencias import SesionBD, requiere_permiso
 from everest_api.modulos.auth.esquemas import UsuarioActual
-from everest_api.modulos.inventario import servicio
-from everest_api.modulos.inventario.esquemas import Existencia, Kardex, SedeSalida
+from everest_api.modulos.inventario import ajustes, servicio
+from everest_api.modulos.inventario.esquemas import (
+    AjusteCrear,
+    AjusteSalida,
+    Existencia,
+    Kardex,
+    SedeSalida,
+)
 
 router = APIRouter(prefix="/api/inventario", tags=["inventario"])
 
@@ -49,3 +55,11 @@ def obtener_kardex(
     limite: Annotated[int, Query(ge=1, le=500)] = 100,
 ) -> Kardex:
     return servicio.obtener_kardex(sesion, variante_id, sede_id, _ve_costos(usuario), limite)
+
+
+PuedeAjustar = Annotated[UsuarioActual, Depends(requiere_permiso("inventario.ajustar"))]
+
+
+@router.post("/ajustes", status_code=status.HTTP_201_CREATED)
+def registrar_ajuste(datos: AjusteCrear, sesion: SesionBD, actor: PuedeAjustar) -> AjusteSalida:
+    return ajustes.registrar_ajuste(sesion, datos, actor)

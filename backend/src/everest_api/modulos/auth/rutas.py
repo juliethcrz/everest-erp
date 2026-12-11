@@ -3,9 +3,10 @@ from typing import Annotated
 from fastapi import APIRouter, Cookie, HTTPException, Request, Response, status
 
 from everest_api.core.config import obtener_configuracion
+from everest_api.core.contrasenas import ContrasenaDebil
 from everest_api.modulos.auth import servicio
 from everest_api.modulos.auth.dependencias import SesionBD, UsuarioAutenticado
-from everest_api.modulos.auth.esquemas import Credenciales, Sesion, UsuarioActual
+from everest_api.modulos.auth.esquemas import CambioContrasena, Credenciales, Sesion, UsuarioActual
 
 router = APIRouter(prefix="/api/auth", tags=["autenticación"])
 
@@ -79,3 +80,24 @@ def salir(
 @router.get("/yo")
 def yo(usuario: UsuarioAutenticado) -> UsuarioActual:
     return usuario
+
+
+@router.post("/contrasena", status_code=status.HTTP_204_NO_CONTENT)
+def cambiar_contrasena(
+    datos: CambioContrasena, usuario: UsuarioAutenticado, sesion: SesionBD, request: Request
+) -> Response:
+    ip = request.client.host if request.client else None
+    try:
+        servicio.cambiar_contrasena(sesion, usuario.id, datos.actual, datos.nueva, ip)
+    except servicio.CredencialesInvalidas:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="La contraseña actual no es correcta"
+        ) from None
+    except ContrasenaDebil as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(error)
+        ) from None
+    # Todas las sesiones quedaron cerradas: también se borra la cookie de este navegador
+    respuesta = Response(status_code=status.HTTP_204_NO_CONTENT)
+    respuesta.delete_cookie(COOKIE_REFRESCO, path="/api/auth")
+    return respuesta

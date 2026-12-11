@@ -1,8 +1,9 @@
 import uuid
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import BigInteger, Column, DateTime, ForeignKey, String, Table, func
+from sqlalchemy import BigInteger, Column, DateTime, ForeignKey, Numeric, String, Table, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -22,6 +23,18 @@ class Empresa(ConId, ConFechas, Base):
     correo: Mapped[str | None] = mapped_column(String(120))
     moneda: Mapped[str] = mapped_column(String(3), default="COP")
     zona_horaria: Mapped[str] = mapped_column(String(40), default="America/Bogota")
+
+    # Parámetros del negocio (RF-002): los usa el tablero y se cambian desde Configuración
+    meta_ventas_mensual: Mapped[Decimal] = mapped_column(
+        Numeric(14, 2), default=Decimal(7_000_000), server_default="7000000"
+    )
+    margen_objetivo_pct: Mapped[Decimal] = mapped_column(
+        Numeric(5, 2), default=Decimal(40), server_default="40"
+    )
+    ticket_objetivo: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
+    descuento_maximo_pct: Mapped[Decimal] = mapped_column(
+        Numeric(5, 2), default=Decimal(20), server_default="20"
+    )
 
 
 class Sede(ConId, ConFechas, ConBorradoLogico, Base):

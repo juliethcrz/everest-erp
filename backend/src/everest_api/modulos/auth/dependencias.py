@@ -46,6 +46,11 @@ def requiere_permiso(codigo: str) -> Callable[[UsuarioActual], UsuarioActual]:
     """Uso: `usuario: Annotated[UsuarioActual, Depends(requiere_permiso("ventas.crear"))]`."""
 
     def verificar(usuario: UsuarioAutenticado) -> UsuarioActual:
+        if usuario.debe_cambiar_contrasena:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Debes cambiar tu contraseña antes de continuar",
+            )
         if codigo not in usuario.permisos:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

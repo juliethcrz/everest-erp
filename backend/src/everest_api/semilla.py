@@ -12,6 +12,7 @@ from getpass import getpass
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from everest_api.core import contrasenas
 from everest_api.core.base_datos import SesionLocal
 from everest_api.core.seguridad import hashear_contrasena
 from everest_api.modulos.catalogo.modelos import Categoria, Producto, Variante
@@ -232,8 +233,10 @@ def main() -> None:
     contrasena = getpass("Contraseña (no se muestra al escribir): ")
     if getpass("Repite la contraseña: ") != contrasena:
         sys.exit("Las contraseñas no coinciden.")
-    if len(contrasena) < 12:
-        sys.exit("La contraseña del administrador debe tener al menos 12 caracteres.")
+    try:
+        contrasenas.validar(contrasena, correo=correo, nombre="Administradora")
+    except contrasenas.ContrasenaDebil as error:
+        sys.exit(str(error))
 
     with SesionLocal.begin() as sesion:
         if sesion.scalar(select(Empresa)) is not None:

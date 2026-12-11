@@ -12,6 +12,7 @@ from typing import Any
 from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from everest_api.core import contrasenas
 from everest_api.core.busqueda import contiene
 from everest_api.core.errores import Conflicto, ErrorDeNegocio, NoEncontrado
 from everest_api.core.seguridad import hashear_contrasena
@@ -101,6 +102,13 @@ def _validar_sede(sesion: Session, sede_id: uuid.UUID | None) -> None:
         raise ErrorDeNegocio("La sede no existe")
 
 
+def _validar_contrasena(contrasena: str, correo: str, nombre: str) -> None:
+    try:
+        contrasenas.validar(contrasena, correo=correo, nombre=nombre)
+    except contrasenas.ContrasenaDebil as error:
+        raise ErrorDeNegocio(str(error)) from None
+
+
 def _cerrar_sesiones(sesion: Session, usuario: Usuario) -> None:
     usuario.version_token += 1
     revocar_sesiones(sesion, usuario.id, datetime.now(UTC))
@@ -137,10 +145,13 @@ def crear_usuario(sesion: Session, datos: UsuarioCrear, actor: UsuarioActual) ->
         raise Conflicto("Ya existe un usuario con ese correo")
     _validar_sede(sesion, datos.sede_id)
 
+    _validar_contrasena(datos.contrasena, datos.correo, datos.nombre)
     usuario = Usuario(
         correo=datos.correo,
         nombre=datos.nombre,
         hash_contrasena=hashear_contrasena(datos.contrasena),
+        # No hay registro público: el administrador entrega una clave temporal (RF-010)
+        debe_cambiar_contrasena=True,
         sede_id=datos.sede_id,
         roles=_cargar_roles(sesion, datos.roles),
         creado_por=actor.id,
@@ -199,7 +210,9 @@ def restablecer_contrasena(
     sesion: Session, usuario_id: uuid.UUID, datos: NuevaContrasena, actor: UsuarioActual
 ) -> None:
     usuario = obtener_usuario(sesion, usuario_id)
+    _validar_contrasena(datos.contrasena, usuario.correo, usuario.nombre)
     usuario.hash_contrasena = hashear_contrasena(datos.contrasena)
+    usuario.debe_cambiar_contrasena = True
     usuario.intentos_fallidos = 0
     usuario.bloqueado_hasta = None
     _cerrar_sesiones(sesion, usuario)

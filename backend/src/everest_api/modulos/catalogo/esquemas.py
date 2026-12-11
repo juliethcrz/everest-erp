@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 from decimal import Decimal
 from typing import Annotated
 
@@ -82,3 +83,10 @@ class ProductoSalida(EsquemaSalida):
     activo: bool
     categoria: CategoriaSalida
     variantes: list[VarianteSalida]
+
+
+class CambioPrecio(EsquemaSalida):
+    precio_anterior: Decimal | None
+    precio_nuevo: Decimal
+    responsable_nombre: str
+    fecha: datetime

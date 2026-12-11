@@ -10,7 +10,9 @@ from everest_api.modulos.cartera import servicio
 from everest_api.modulos.cartera.esquemas import (
     AbonoCrear,
     DeudorSalida,
+    Eliminacion,
     EstadoCuentaCliente,
+    ReciboResumen,
     ReciboSalida,
     ResumenCartera,
 )
@@ -62,3 +64,33 @@ def registrar_abono(
 @router.get("/recibos/{recibo_id}")
 def obtener_recibo(recibo_id: uuid.UUID, sesion: SesionBD, _: PuedeVer) -> ReciboSalida:
     return servicio.obtener_recibo(sesion, recibo_id)
+
+
+PuedeEliminar = Annotated[UsuarioActual, Depends(requiere_permiso("cartera.eliminar_abono"))]
+
+
+@router.get("/recibos")
+def listar_recibos(
+    sesion: SesionBD,
+    _: PuedeVer,
+    cliente_id: uuid.UUID | None = None,
+    incluir_eliminados: bool = False,
+    limite: Annotated[int, Query(ge=1, le=100)] = 25,
+    desplazamiento: Annotated[int, Query(ge=0)] = 0,
+) -> Pagina[ReciboResumen]:
+    recibos, total = servicio.listar_recibos(
+        sesion, cliente_id, incluir_eliminados, limite, desplazamiento
+    )
+    return Pagina(elementos=recibos, total=total)
+
+
+@router.post("/recibos/{recibo_id}/eliminar")
+def eliminar_recibo(
+    recibo_id: uuid.UUID, datos: Eliminacion, sesion: SesionBD, actor: PuedeEliminar
+) -> ReciboSalida:
+    return servicio.eliminar_recibo(sesion, recibo_id, datos.motivo, actor)
+
+
+@router.post("/recibos/{recibo_id}/restaurar")
+def restaurar_recibo(recibo_id: uuid.UUID, sesion: SesionBD, actor: PuedeEliminar) -> ReciboSalida:
+    return servicio.restaurar_recibo(sesion, recibo_id, actor)

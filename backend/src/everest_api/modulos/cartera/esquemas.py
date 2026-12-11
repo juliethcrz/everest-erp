@@ -31,6 +31,7 @@ class ReciboSalida(BaseModel):
     valor: Decimal
     medio_pago: MedioPago
     referencia: str | None
+    eliminado_en: datetime | None
     deuda_restante: Decimal
     # A qué facturas se aplicó: queda guardado aunque el formulario no lo muestre
     aplicado_a: list[AplicacionSalida]
@@ -69,3 +70,20 @@ class EstadoCuentaCliente(BaseModel):
     deuda: Decimal
     saldo_a_favor: Decimal
     cuentas: list[CuentaSalida]
+
+
+class Eliminacion(BaseModel):
+    motivo: str = Field(min_length=5, max_length=300)
+
+
+class ReciboResumen(BaseModel):
+    id: uuid.UUID
+    numero: str
+    fecha: datetime
+    cliente_id: uuid.UUID
+    cliente_nombre: str
+    valor: Decimal
+    medio_pago: MedioPago
+    referencia: str | None
+    eliminado_en: datetime | None
+    motivo_eliminacion: str | None

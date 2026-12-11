@@ -14,7 +14,7 @@ from sqlalchemy import Date, Row, Select, Subquery, case, cast, func, select
 from sqlalchemy.orm import Session
 
 from everest_api.modulos.cartera import servicio as cartera
-from everest_api.modulos.cartera.modelos import Abono, CuentaPorCobrar, EstadoCuenta
+from everest_api.modulos.cartera.modelos import Abono, CuentaPorCobrar, EstadoCuenta, ReciboPago
 from everest_api.modulos.clientes import rfm
 from everest_api.modulos.clientes.esquemas import (
     ClienteDestacado,
@@ -131,6 +131,8 @@ def puntualidad(sesion: Session, ids: list[uuid.UUID] | None = None) -> dict[uui
     """
     ultimo_abono = (
         select(Abono.cuenta_id, func.max(Abono.fecha).label("fecha"))
+        .join(ReciboPago, ReciboPago.id == Abono.recibo_id)
+        .where(ReciboPago.eliminado_en.is_(None))
         .group_by(Abono.cuenta_id)
         .subquery()
     )

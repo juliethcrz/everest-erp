@@ -212,3 +212,43 @@ def test_exige_clave_de_idempotencia(
     )
 
     assert respuesta.status_code == 422
+
+
+def test_descuento_en_pesos(cliente: TestClient, encabezados: Encabezados, local: Local) -> None:
+    datos = _venta(local, (local.edredon, 2, 0))
+    datos["items"][0] = datos["items"][0] | {"descuento_pct": "0", "descuento_valor": "30000"}
+
+    venta = _vender(cliente, encabezados(*VENDEDOR), datos).json()
+
+    assert venta["total"] == "370000.00"
+    assert venta["descuento"] == "30000.00"
+
+
+def test_el_pago_se_puede_dividir_entre_dos_medios(
+    cliente: TestClient, encabezados: Encabezados, local: Local
+) -> None:
+    pagos = [
+        {"medio_pago": "EFECTIVO", "valor": "100000"},
+        {"medio_pago": "NEQUI", "valor": "100000"},
+    ]
+    datos = _venta(local, (local.edredon, 1, 0), medio_pago=None, pagos=pagos)
+    cabecera = encabezados(*VENDEDOR)
+
+    venta = _vender(cliente, cabecera, datos).json()
+    con_nequi = cliente.get("/api/ventas?medio_pago=NEQUI", headers=cabecera).json()
+
+    assert {p["medio_pago"] for p in venta["pagos"]} == {"EFECTIVO", "NEQUI"}
+    assert con_nequi["total"] == 1
+    assert set(con_nequi["elementos"][0]["medios_pago"]) == {"EFECTIVO", "NEQUI"}
+
+
+def test_los_pagos_deben_sumar_el_total(
+    cliente: TestClient, encabezados: Encabezados, local: Local
+) -> None:
+    pagos = [{"medio_pago": "EFECTIVO", "valor": "100000"}]
+    datos = _venta(local, (local.edredon, 1, 0), medio_pago=None, pagos=pagos)
+
+    respuesta = _vender(cliente, encabezados(*VENDEDOR), datos)
+
+    assert respuesta.status_code == 422
+    assert "deben coincidir" in respuesta.json()["detail"]

@@ -18,6 +18,7 @@ from everest_api.modulos.cartera.esquemas import (
     CuentaSalida,
     DeudorSalida,
     EstadoCuentaCliente,
+    ReciboResumen,
     ReciboSalida,
     ResumenCartera,
 )
@@ -145,6 +146,7 @@ def _describir_recibo(sesion: Session, recibo: ReciboPago) -> ReciboSalida:
         valor=recibo.valor,
         medio_pago=recibo.medio_pago,
         referencia=recibo.referencia,
+        eliminado_en=recibo.eliminado_en,
         deuda_restante=deuda(sesion, recibo.cliente_id),
         aplicado_a=[
             AplicacionSalida(venta_numero=numero, valor=valor, saldo_restante=saldo)
@@ -337,3 +339,131 @@ def obtener_recibo(sesion: Session, recibo_id: uuid.UUID) -> ReciboSalida:
     if recibo is None:
         raise NoEncontrado("El recibo no existe")
     return _describir_recibo(sesion, recibo)
+
+
+# --- Eliminar y restaurar abonos (RF-074) ----------------------------------------------
+
+
+def _recibo_bloqueado(sesion: Session, recibo_id: uuid.UUID) -> ReciboPago:
+    recibo = sesion.scalars(
+        select(ReciboPago)
+        .options(selectinload(ReciboPago.abonos))
+        .where(ReciboPago.id == recibo_id)
+        .with_for_update(of=ReciboPago)
+    ).one_or_none()
+    if recibo is None:
+        raise NoEncontrado("El recibo no existe")
+    return recibo
+
+
+def _cuentas_del_recibo(sesion: Session, recibo: ReciboPago) -> dict[uuid.UUID, CuentaPorCobrar]:
+    ids = [abono.cuenta_id for abono in recibo.abonos]
+    return {
+        c.id: c
+        for c in sesion.scalars(
+            select(CuentaPorCobrar).where(CuentaPorCobrar.id.in_(ids)).with_for_update()
+        )
+    }
+
+
+def eliminar_recibo(
+    sesion: Session, recibo_id: uuid.UUID, motivo: str, actor: UsuarioActual
+) -> ReciboSalida:
+    """Deshace un pago: la deuda vuelve a como estaba. El recibo queda tachado, no se borra.
+
+    Todo en una transacción: o se revierten todas las cuentas del recibo o ninguna (RF-067).
+    """
+    recibo = _recibo_bloqueado(sesion, recibo_id)
+    if recibo.eliminado_en is not None:
+        raise ErrorDeNegocio("El recibo ya está eliminado")
+    cuentas = _cuentas_del_recibo(sesion, recibo)
+    if any(c.estado == EstadoCuenta.ANULADA for c in cuentas.values()):
+        raise ErrorDeNegocio("No se puede eliminar: una de las ventas que pagó ya fue anulada")
+
+    for abono in recibo.abonos:
+        cuenta = cuentas[abono.cuenta_id]
+        cuenta.saldo += abono.valor
+        cuenta.estado = EstadoCuenta.PENDIENTE
+    recibo.eliminado_en = datetime.now(UTC)
+    recibo.eliminado_por = actor.id
+    recibo.motivo_eliminacion = motivo
+    auditoria.registrar(
+        sesion,
+        entidad="ReciboPago",
+        entidad_id=recibo.id,
+        accion="ELIMINAR",
+        usuario_id=actor.id,
+        usuario_correo=actor.correo,
+        despues={"numero": recibo.numero, "valor": str(recibo.valor), "motivo": motivo},
+    )
+    sesion.commit()
+    return _describir_recibo(sesion, recibo)
+
+
+def restaurar_recibo(sesion: Session, recibo_id: uuid.UUID, actor: UsuarioActual) -> ReciboSalida:
+    recibo = _recibo_bloqueado(sesion, recibo_id)
+    if recibo.eliminado_en is None:
+        raise ErrorDeNegocio("El recibo no está eliminado")
+    cuentas = _cuentas_del_recibo(sesion, recibo)
+    for abono in recibo.abonos:
+        cuenta = cuentas[abono.cuenta_id]
+        if cuenta.estado != EstadoCuenta.PENDIENTE or cuenta.saldo < abono.valor:
+            raise ErrorDeNegocio(
+                "No se puede restaurar: esa deuda ya se pagó con otro abono. "
+                "Registra un abono nuevo si el cliente pagó de más"
+            )
+    for abono in recibo.abonos:
+        cuenta = cuentas[abono.cuenta_id]
+        cuenta.saldo -= abono.valor
+        if cuenta.saldo == 0:
+            cuenta.estado = EstadoCuenta.PAGADA
+    recibo.eliminado_en = recibo.eliminado_por = recibo.motivo_eliminacion = None
+    auditoria.registrar(
+        sesion,
+        entidad="ReciboPago",
+        entidad_id=recibo.id,
+        accion="RESTAURAR",
+        usuario_id=actor.id,
+        usuario_correo=actor.correo,
+        despues={"numero": recibo.numero, "valor": str(recibo.valor)},
+    )
+    sesion.commit()
+    return _describir_recibo(sesion, recibo)
+
+
+def listar_recibos(
+    sesion: Session,
+    cliente_id: uuid.UUID | None,
+    incluir_eliminados: bool,
+    limite: int,
+    desplazamiento: int,
+) -> tuple[list[ReciboResumen], int]:
+    filtros: list[ColumnElement[bool]] = []
+    if cliente_id:
+        filtros.append(ReciboPago.cliente_id == cliente_id)
+    if not incluir_eliminados:
+        filtros.append(ReciboPago.eliminado_en.is_(None))
+    total = sesion.scalar(select(func.count()).select_from(ReciboPago).where(*filtros)) or 0
+    filas = sesion.execute(
+        select(ReciboPago, Tercero.nombre)
+        .join(Tercero, Tercero.id == ReciboPago.cliente_id)
+        .where(*filtros)
+        .order_by(ReciboPago.fecha.desc(), ReciboPago.numero.desc())
+        .limit(limite)
+        .offset(desplazamiento)
+    )
+    return [
+        ReciboResumen(
+            id=r.id,
+            numero=r.numero,
+            fecha=r.fecha,
+            cliente_id=r.cliente_id,
+            cliente_nombre=nombre,
+            valor=r.valor,
+            medio_pago=r.medio_pago,
+            referencia=r.referencia,
+            eliminado_en=r.eliminado_en,
+            motivo_eliminacion=r.motivo_eliminacion,
+        )
+        for r, nombre in filas
+    ], total

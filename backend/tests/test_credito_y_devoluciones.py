@@ -284,3 +284,66 @@ def test_devolver_exige_permiso(
     respuesta = _devolver(cliente, encabezados(*VENDEDOR), venta, local, 1, "REEMBOLSO")
 
     assert respuesta.status_code == 403
+
+
+# --- Eliminar y restaurar abonos -------------------------------------------------------
+
+TESORERA = (*CAJERA, "cartera.eliminar_abono")
+
+
+def test_eliminar_un_abono_devuelve_la_deuda_y_se_puede_restaurar(
+    cliente: TestClient, encabezados: Encabezados, local: Local, marta: Tercero
+) -> None:
+    cabecera = encabezados(*TESORERA)
+    _vender(cliente, cabecera, _a_credito(local, marta))
+    recibo = _abonar(cliente, cabecera, marta, "150000").json()
+    motivo = {"motivo": "Se registró a la clienta equivocada"}
+
+    eliminado = cliente.post(
+        f"/api/cartera/recibos/{recibo['id']}/eliminar", json=motivo, headers=cabecera
+    ).json()
+    vigentes = cliente.get("/api/cartera/recibos", headers=cabecera).json()
+    todos = cliente.get("/api/cartera/recibos?incluir_eliminados=true", headers=cabecera).json()
+    restaurado = cliente.post(
+        f"/api/cartera/recibos/{recibo['id']}/restaurar", headers=cabecera
+    ).json()
+
+    assert eliminado["deuda_restante"] == "400000.00"
+    assert (vigentes["total"], todos["total"]) == (0, 1)
+    assert todos["elementos"][0]["motivo_eliminacion"] == motivo["motivo"]
+    assert restaurado["deuda_restante"] == "250000.00"
+    assert restaurado["eliminado_en"] is None
+
+
+def test_no_se_restaura_si_la_deuda_ya_se_pago_con_otro_abono(
+    cliente: TestClient, encabezados: Encabezados, local: Local, marta: Tercero
+) -> None:
+    cabecera = encabezados(*TESORERA)
+    _vender(cliente, cabecera, _a_credito(local, marta))
+    recibo = _abonar(cliente, cabecera, marta, "150000").json()
+    cliente.post(
+        f"/api/cartera/recibos/{recibo['id']}/eliminar",
+        json={"motivo": "Se registró dos veces"},
+        headers=cabecera,
+    )
+    _abonar(cliente, cabecera, marta, "400000")  # pagó todo
+
+    respuesta = cliente.post(f"/api/cartera/recibos/{recibo['id']}/restaurar", headers=cabecera)
+
+    assert respuesta.status_code == 422
+
+
+def test_eliminar_abonos_exige_su_permiso(
+    cliente: TestClient, encabezados: Encabezados, local: Local, marta: Tercero
+) -> None:
+    cabecera = encabezados(*CAJERA)
+    _vender(cliente, cabecera, _a_credito(local, marta))
+    recibo = _abonar(cliente, cabecera, marta, "100000").json()
+
+    respuesta = cliente.post(
+        f"/api/cartera/recibos/{recibo['id']}/eliminar",
+        json={"motivo": "Prueba de permiso"},
+        headers=cabecera,
+    )
+
+    assert respuesta.status_code == 403

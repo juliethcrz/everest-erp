@@ -71,7 +71,7 @@ def ultima_unidad(motor: Engine) -> Iterator[tuple[uuid.UUID, uuid.UUID, uuid.UU
         yield ids
     finally:
         # El catálogo DANE se conserva: las demás pruebas lo necesitan
-        catalogo = {"departamentos", "municipios"}
+        catalogo = {"departamentos", "municipios", "empresa"}
         tablas = ", ".join(t.name for t in Base.metadata.sorted_tables if t.name not in catalogo)
         with motor.begin() as conexion:
             conexion.execute(text(f"TRUNCATE {tablas} CASCADE"))

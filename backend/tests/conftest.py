@@ -36,6 +36,12 @@ def motor() -> Iterator[Engine]:
     with motor.begin() as conexion:
         conexion.execute(insert(Departamento), catalogo.departamentos())
         conexion.execute(insert(Municipio), catalogo.municipios())
+    # La empresa existe siempre: la crea la carga inicial y de ella salen los parámetros
+    from everest_api.modulos.nucleo.modelos import Empresa
+
+    with Session(motor) as sesion:
+        sesion.add(Empresa(nombre="Everest D'Home"))
+        sesion.commit()
     yield motor
     motor.dispose()
 

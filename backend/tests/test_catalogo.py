@@ -126,3 +126,30 @@ def test_producto_inexistente_responde_404(cliente: TestClient, encabezados: Enc
     )
 
     assert respuesta.status_code == 404
+
+
+def test_cada_cambio_de_precio_queda_en_el_historial(
+    cliente: TestClient, encabezados: Encabezados, categoria: dict[str, Any]
+) -> None:
+    cabecera = encabezados(*GESTOR)
+    producto = cliente.post(
+        "/api/catalogo/productos", json=_producto(categoria["id"]), headers=cabecera
+    ).json()
+    variante_id = producto["variantes"][0]["id"]
+    for precio in ("95000", "99000"):
+        cliente.patch(
+            f"/api/catalogo/variantes/{variante_id}",
+            json={"precio_venta": precio},
+            headers=cabecera,
+        )
+
+    historial = cliente.get(
+        f"/api/catalogo/variantes/{variante_id}/precios", headers=cabecera
+    ).json()
+
+    assert [(h["precio_anterior"], h["precio_nuevo"]) for h in historial] == [
+        ("95000.00", "99000.00"),
+        ("89000.00", "95000.00"),
+        (None, "89000.00"),
+    ]
+    assert historial[0]["responsable_nombre"] == "Usuaria de prueba"
