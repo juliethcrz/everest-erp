@@ -1,7 +1,12 @@
 """Reúne todos los modelos para que Alembic los encuentre al generar migraciones."""
 
 from everest_api.core.modelo_base import Base
+from everest_api.modulos.cartera import modelos as cartera
 from everest_api.modulos.catalogo import modelos as catalogo
+from everest_api.modulos.compras import modelos as compras
+from everest_api.modulos.inventario import modelos as inventario
 from everest_api.modulos.nucleo import modelos as nucleo
+from everest_api.modulos.terceros import modelos as terceros
+from everest_api.modulos.ventas import modelos as ventas
 
-__all__ = ["Base", "catalogo", "nucleo"]
+__all__ = ["Base", "cartera", "catalogo", "compras", "inventario", "nucleo", "terceros", "ventas"]
