@@ -18,6 +18,8 @@ PERMISOS: dict[str, str] = {
     "cartera.abonar": "Registrar abonos",
     "cartera.exceder_cupo": "Vender a crédito por encima del cupo del cliente",
     "costos.ver": "Ver costos y márgenes",
+    "gastos.ver": "Consultar gastos, presupuesto y utilidad",
+    "gastos.registrar": "Registrar y anular gastos, gastos fijos y presupuesto",
     "cartera.eliminar_abono": "Eliminar y restaurar abonos",
     "configuracion.gestionar": "Cambiar los datos y parámetros de la empresa",
     "dashboard.ver": "Ver el tablero de indicadores",

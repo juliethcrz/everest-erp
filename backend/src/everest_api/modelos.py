@@ -4,6 +4,7 @@ from everest_api.core.modelo_base import Base
 from everest_api.modulos.cartera import modelos as cartera
 from everest_api.modulos.catalogo import modelos as catalogo
 from everest_api.modulos.compras import modelos as compras
+from everest_api.modulos.gastos import modelos as gastos
 from everest_api.modulos.inventario import modelos as inventario
 from everest_api.modulos.nucleo import modelos as nucleo
 from everest_api.modulos.terceros import modelos as terceros
@@ -15,6 +16,7 @@ __all__ = [
     "cartera",
     "catalogo",
     "compras",
+    "gastos",
     "inventario",
     "nucleo",
     "terceros",

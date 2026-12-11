@@ -9,6 +9,7 @@ from everest_api.modulos.compras.rutas import router as router_compras
 from everest_api.modulos.compras.rutas import router_saldos
 from everest_api.modulos.compras.rutas_ordenes import router as router_ordenes
 from everest_api.modulos.configuracion.rutas import router as router_configuracion
+from everest_api.modulos.gastos.rutas import router as router_gastos
 from everest_api.modulos.inventario.rutas import router as router_inventario
 from everest_api.modulos.terceros.rutas import router as router_proveedores
 from everest_api.modulos.territorio.rutas import router as router_territorio
@@ -32,6 +33,7 @@ for router in (
     router_cartera,
     router_territorio,
     router_configuracion,
+    router_gastos,
 ):
     app.include_router(router)
 
