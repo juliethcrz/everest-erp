@@ -2,13 +2,13 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
-from typing import Self
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field
 
-from everest_api.core.esquemas import EsquemaSalida
 from everest_api.modulos.catalogo.esquemas import Precio
+from everest_api.modulos.terceros.esquemas import Celular, CodigoMunicipio, DocumentoCoherente
 from everest_api.modulos.terceros.modelos import TipoDocumento
+from everest_api.modulos.territorio.esquemas import Ubicacion
 from everest_api.modulos.ventas.modelos import EstadoVenta, FormaPago
 
 
@@ -22,47 +22,43 @@ class SegmentoRFM(StrEnum):
 
 
 class _DatosCliente(BaseModel):
-    telefono: str | None = Field(default=None, max_length=30)
     correo: str | None = Field(default=None, max_length=120)
     direccion: str | None = Field(default=None, max_length=200)
-    ciudad: str | None = Field(default=None, max_length=80)
-    canal_origen: str | None = Field(default=None, max_length=40)
-    notas: str | None = Field(default=None, max_length=1000)
+    canal_origen: str | None = Field(
+        default=None, max_length=40, examples=["Instagram", "WhatsApp", "Referido", "Local"]
+    )
     cupo_credito: Precio | None = None
 
 
-class ClienteCrear(_DatosCliente):
+class ClienteCrear(_DatosCliente, DocumentoCoherente):
+    """Obligatorios sin excepción: nombre, celular con WhatsApp y municipio (RF-016)."""
+
     nombre: str = Field(min_length=2, max_length=150)
+    celular: Celular
+    municipio_codigo: CodigoMunicipio
     tipo_documento: TipoDocumento = TipoDocumento.CC
-    numero_documento: str | None = Field(default=None, pattern=r"^[0-9A-Za-z-]{3,20}$")
     dias_credito: int = Field(default=30, ge=0, le=180)
     autoriza_tratamiento_datos: bool = False
-
-    @model_validator(mode="after")
-    def _documento_coherente(self) -> Self:
-        sin_numero = self.numero_documento is None
-        if sin_numero != (self.tipo_documento == TipoDocumento.SIN_IDENTIFICAR):
-            raise ValueError("El número de documento va solo si el tipo no es SIN_IDENTIFICAR")
-        return self
 
 
 class ClienteActualizar(_DatosCliente):
     nombre: str | None = Field(default=None, min_length=2, max_length=150)
+    celular: Celular | None = None
+    municipio_codigo: CodigoMunicipio | None = None
     dias_credito: int | None = Field(default=None, ge=0, le=180)
     autoriza_tratamiento_datos: bool | None = None
 
 
-class ClienteSalida(EsquemaSalida):
+class ClienteSalida(BaseModel):
     id: uuid.UUID
     nombre: str
     tipo_documento: TipoDocumento
     numero_documento: str | None
-    telefono: str | None
+    celular: str | None
     correo: str | None
     direccion: str | None
-    ciudad: str | None
+    ubicacion: Ubicacion | None
     canal_origen: str | None
-    notas: str | None
     cupo_credito: Decimal | None
     dias_credito: int
     autoriza_tratamiento_datos: bool
@@ -76,8 +72,8 @@ class ClienteListado(BaseModel):
 
     id: uuid.UUID
     nombre: str
-    ciudad: str | None
-    telefono: str | None
+    celular: str | None
+    ubicacion: Ubicacion | None
     total_comprado: Decimal
     numero_compras: int
     ultima_compra: datetime | None

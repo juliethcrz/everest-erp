@@ -4,6 +4,7 @@ from decimal import Decimal
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from everest_api.core.busqueda import contiene
 from everest_api.core.errores import Conflicto, NoEncontrado
 from everest_api.modulos.auth.esquemas import UsuarioActual
 from everest_api.modulos.catalogo.esquemas import (
@@ -52,13 +53,12 @@ def listar_productos(
 ) -> tuple[list[Producto], int]:
     filtros = []
     if buscar:
-        patron = f"%{buscar.strip()}%"
         filtros.append(
             or_(
-                Producto.nombre.ilike(patron),
-                Producto.codigo.ilike(patron),
-                Producto.marca.ilike(patron),
-                Producto.variantes.any(Variante.sku.ilike(patron)),
+                contiene(Producto.nombre, buscar),
+                contiene(Producto.codigo, buscar),
+                contiene(Producto.marca, buscar),
+                Producto.variantes.any(contiene(Variante.sku, buscar)),
             )
         )
     if categoria_id:

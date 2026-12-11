@@ -24,6 +24,7 @@ from tests.conftest import Encabezados
 GESTOR = ("terceros.ver", "terceros.gestionar")
 DUENA = ("terceros.ver", "costos.ver")
 _consecutivo = itertools.count(1)
+MARTA = {"nombre": "Marta Gómez", "celular": "310 456 7890", "municipio_codigo": "15180"}
 
 
 @dataclass
@@ -102,7 +103,7 @@ def test_crear_cliente_guarda_cuando_autorizo_sus_datos(
     cliente: TestClient, encabezados: Encabezados
 ) -> None:
     cabecera = encabezados(*GESTOR)
-    datos = {"nombre": "Marta Gómez", "numero_documento": "1052345678"}
+    datos = MARTA | {"numero_documento": "1052345678"}
 
     creado = cliente.post(
         "/api/clientes", json=datos | {"autoriza_tratamiento_datos": True}, headers=cabecera
@@ -128,7 +129,11 @@ def test_un_proveedor_que_compra_se_marca_como_cliente(
     )
     tienda.sesion.add(proveedor)
     tienda.sesion.flush()
-    datos = {"nombre": "Samytex", "tipo_documento": "NIT", "numero_documento": "900123456-1"}
+    datos = MARTA | {
+        "nombre": "Samytex",
+        "tipo_documento": "NIT",
+        "numero_documento": "900123456-1",
+    }
 
     primero = cliente.post("/api/clientes", json=datos, headers=encabezados(*GESTOR))
     repetido = cliente.post("/api/clientes", json=datos, headers=encabezados(*GESTOR))
@@ -231,8 +236,82 @@ def test_directorio_e_indicadores(
 
 
 def test_sin_permiso_no_se_crean_clientes(cliente: TestClient, encabezados: Encabezados) -> None:
-    respuesta = cliente.post(
-        "/api/clientes", json={"nombre": "Marta Gómez"}, headers=encabezados("terceros.ver")
-    )
+    respuesta = cliente.post("/api/clientes", json=MARTA, headers=encabezados("terceros.ver"))
 
     assert respuesta.status_code == 403
+
+
+@pytest.mark.parametrize(
+    "falta", ["celular", "municipio_codigo"], ids=["sin celular", "sin municipio"]
+)
+def test_celular_y_municipio_son_obligatorios(
+    cliente: TestClient, encabezados: Encabezados, falta: str
+) -> None:
+    datos = {k: v for k, v in MARTA.items() if k != falta}
+
+    respuesta = cliente.post("/api/clientes", json=datos, headers=encabezados(*GESTOR))
+
+    assert respuesta.status_code == 422
+
+
+def test_normaliza_el_celular_y_muestra_la_ubicacion(
+    cliente: TestClient, encabezados: Encabezados
+) -> None:
+    datos = MARTA | {"celular": "+57 310-456-7890"}
+
+    creado = cliente.post("/api/clientes", json=datos, headers=encabezados(*GESTOR)).json()
+
+    assert creado["celular"] == "3104567890"
+    assert creado["ubicacion"] == {
+        "municipio_codigo": "15180",
+        "municipio": "Chiscas",
+        "departamento_codigo": "15",
+        "departamento": "Boyacá",
+    }
+
+
+def test_rechaza_municipios_que_no_existen(cliente: TestClient, encabezados: Encabezados) -> None:
+    datos = MARTA | {"municipio_codigo": "99999"}
+
+    assert (
+        cliente.post("/api/clientes", json=datos, headers=encabezados(*GESTOR)).status_code == 422
+    )
+
+
+def test_el_celular_puede_repetirse(cliente: TestClient, encabezados: Encabezados) -> None:
+    cabecera = encabezados(*GESTOR)
+    cliente.post("/api/clientes", json=MARTA, headers=cabecera)
+
+    hija = cliente.post("/api/clientes", json=MARTA | {"nombre": "Laura Gómez"}, headers=cabecera)
+
+    assert hija.status_code == 201
+
+
+def test_la_busqueda_ignora_tildes(
+    cliente: TestClient, encabezados: Encabezados, tienda: Tienda
+) -> None:
+    tienda.cliente("Rosa Pinzón")
+
+    encontrados = cliente.get(
+        "/api/clientes?buscar=PINZON", headers=encabezados("terceros.ver")
+    ).json()
+
+    assert [c["nombre"] for c in encontrados["elementos"]] == ["Rosa Pinzón"]
+
+
+def test_las_notas_guardan_fecha_y_autor(
+    cliente: TestClient, encabezados: Encabezados, tienda: Tienda
+) -> None:
+    marta = tienda.cliente()
+    cabecera = encabezados(*GESTOR)
+
+    cliente.post(
+        f"/api/clientes/{marta.id}/notas",
+        json={"texto": "Prefiere colores claros"},
+        headers=cabecera,
+    )
+    notas = cliente.get(f"/api/clientes/{marta.id}/notas", headers=cabecera).json()
+
+    assert notas[0]["texto"] == "Prefiere colores claros"
+    assert notas[0]["autor_nombre"] == "Usuaria de prueba"
+    assert notas[0]["creado_en"]

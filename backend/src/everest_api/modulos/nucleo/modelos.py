@@ -75,6 +75,8 @@ class Usuario(ConId, ConFechas, ConAutor, ConBorradoLogico, Base):
     sede_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("sedes.id"))
     # Cambiarlo invalida de inmediato todos los tokens emitidos (ADR 007)
     version_token: Mapped[int] = mapped_column(default=1)
+    # La contraseña que asigna el administrador es temporal: se cambia en el primer ingreso
+    debe_cambiar_contrasena: Mapped[bool] = mapped_column(default=False, server_default="false")
     intentos_fallidos: Mapped[int] = mapped_column(default=0)
     bloqueado_hasta: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     ultimo_acceso: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterator
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, insert
 from sqlalchemy.orm import Session
 
 from everest_api.core.config import Configuracion, obtener_configuracion
@@ -29,6 +29,13 @@ def motor() -> Iterator[Engine]:
     motor = create_engine(obtener_configuracion().url_sqlalchemy)
     Base.metadata.drop_all(motor)
     Base.metadata.create_all(motor)
+    # El catálogo DANE es parte de la base, como en producción, donde lo carga la migración
+    from everest_api.modulos.territorio import catalogo
+    from everest_api.modulos.territorio.modelos import Departamento, Municipio
+
+    with motor.begin() as conexion:
+        conexion.execute(insert(Departamento), catalogo.departamentos())
+        conexion.execute(insert(Municipio), catalogo.municipios())
     yield motor
     motor.dispose()
 

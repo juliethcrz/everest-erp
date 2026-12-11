@@ -14,7 +14,7 @@ def _samytex(**extra: Any) -> dict[str, Any]:
         "nombre": "Samytex",
         "tipo_documento": "NIT",
         "numero_documento": "900123456-1",
-        "ciudad": "Bogotá",
+        "municipio_codigo": "11001",
         "dias_credito": 15,
     } | extra
 

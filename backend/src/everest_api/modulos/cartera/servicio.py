@@ -9,6 +9,7 @@ from sqlalchemy import ColumnElement, Subquery, case, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
+from everest_api.core.busqueda import contiene
 from everest_api.core.errores import ErrorDeNegocio, NoEncontrado
 from everest_api.modulos.auth.esquemas import UsuarioActual
 from everest_api.modulos.cartera.esquemas import (
@@ -253,11 +254,11 @@ def listar_deudores(
     deudores = _por_deudor()
     filtros: list[ColumnElement[bool]] = []
     if buscar:
-        filtros.append(Tercero.nombre.ilike(f"%{buscar.strip()}%"))
+        filtros.append(contiene(Tercero.nombre, buscar))
     if solo_en_mora:
         filtros.append(deudores.c.vencido > 0)
     consulta = (
-        select(Tercero.id, Tercero.nombre, Tercero.telefono, deudores)
+        select(Tercero.id, Tercero.nombre, Tercero.celular, deudores)
         .join(deudores, deudores.c.cliente_id == Tercero.id)
         .where(*filtros)
     )
@@ -273,7 +274,7 @@ def listar_deudores(
         DeudorSalida(
             cliente_id=f.id,
             nombre=f.nombre,
-            telefono=f.telefono,
+            celular=f.celular,
             deuda=f.deuda,
             vencido=f.vencido,
             deuda_desde=f.desde,

@@ -10,6 +10,7 @@ from decimal import Decimal
 from sqlalchemy import ColumnElement, and_, case, func, or_, select
 from sqlalchemy.orm import Session
 
+from everest_api.core.busqueda import contiene
 from everest_api.core.errores import NoEncontrado
 from everest_api.modulos.catalogo.modelos import Producto, Variante
 from everest_api.modulos.inventario.esquemas import Existencia, Kardex, LineaKardex
@@ -45,8 +46,7 @@ def listar_existencias(
 
     filtros: list[ColumnElement[bool]] = [Variante.activo.is_(True), Producto.activo.is_(True)]
     if buscar:
-        patron = f"%{buscar.strip()}%"
-        filtros.append(or_(Producto.nombre.ilike(patron), Variante.sku.ilike(patron)))
+        filtros.append(or_(contiene(Producto.nombre, buscar), contiene(Variante.sku, buscar)))
 
     consulta = (
         select(

@@ -41,7 +41,7 @@ class DeudorSalida(BaseModel):
 
     cliente_id: uuid.UUID
     nombre: str
-    telefono: str | None
+    celular: str | None
     deuda: Decimal
     vencido: Decimal
     deuda_desde: datetime = Field(description="Fecha de la compra más antigua sin pagar")

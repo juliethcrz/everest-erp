@@ -7,6 +7,7 @@ from decimal import Decimal
 from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session
 
+from everest_api.core.busqueda import contiene
 from everest_api.core.errores import Conflicto, NoEncontrado
 from everest_api.modulos.auth.esquemas import UsuarioActual
 from everest_api.modulos.cartera.modelos import CuentaPorCobrar
@@ -21,10 +22,31 @@ from everest_api.modulos.clientes.esquemas import (
 )
 from everest_api.modulos.nucleo import auditoria
 from everest_api.modulos.terceros.modelos import Tercero
-from everest_api.modulos.terceros.servicio import CONSUMIDOR_FINAL, buscar_por_documento
+from everest_api.modulos.terceros.servicio import aplicar_cambios, buscar_por_documento
+from everest_api.modulos.territorio.servicio import ubicacion, validar_municipio
 from everest_api.modulos.ventas.modelos import Venta
 
-_OBLIGATORIOS = {"nombre", "dias_credito"}
+OBLIGATORIOS_CLIENTE = frozenset({"nombre", "dias_credito", "celular", "municipio_codigo"})
+
+
+def describir_cliente(cliente: Tercero) -> ClienteSalida:
+    return ClienteSalida(
+        id=cliente.id,
+        nombre=cliente.nombre,
+        tipo_documento=cliente.tipo_documento,
+        numero_documento=cliente.numero_documento,
+        celular=cliente.celular,
+        correo=cliente.correo,
+        direccion=cliente.direccion,
+        ubicacion=ubicacion(cliente.municipio),
+        canal_origen=cliente.canal_origen,
+        cupo_credito=cliente.cupo_credito,
+        dias_credito=cliente.dias_credito,
+        autoriza_tratamiento_datos=cliente.autoriza_tratamiento_datos,
+        fecha_autorizacion=cliente.fecha_autorizacion,
+        activo=cliente.activo,
+        creado_en=cliente.creado_en,
+    )
 
 
 def obtener_cliente(sesion: Session, cliente_id: uuid.UUID) -> Tercero:
@@ -38,18 +60,14 @@ def listar_clientes(
     sesion: Session, buscar: str | None, limite: int, desplazamiento: int
 ) -> tuple[list[ClienteListado], int]:
     """Directorio ordenado por lo que ha comprado cada cliente, de mayor a menor."""
-    filtros: list[ColumnElement[bool]] = [
-        Tercero.es_cliente.is_(True),
-        Tercero.activo.is_(True),
-        Tercero.numero_documento.is_distinct_from(CONSUMIDOR_FINAL),
-    ]
+    filtros: list[ColumnElement[bool]] = [Tercero.es_cliente.is_(True), Tercero.activo.is_(True)]
     if buscar:
-        patron = f"%{buscar.strip()}%"
+        # Por nombre, documento o celular, sin importar tildes ni mayúsculas (RF-020)
         filtros.append(
             or_(
-                Tercero.nombre.ilike(patron),
-                Tercero.numero_documento.ilike(patron),
-                Tercero.telefono.ilike(patron),
+                contiene(Tercero.nombre, buscar),
+                contiene(Tercero.numero_documento, buscar),
+                contiene(Tercero.celular, buscar),
             )
         )
 
@@ -78,8 +96,8 @@ def listar_clientes(
             ClienteListado(
                 id=cliente.id,
                 nombre=cliente.nombre,
-                ciudad=cliente.ciudad,
-                telefono=cliente.telefono,
+                celular=cliente.celular,
+                ubicacion=ubicacion(cliente.municipio),
                 total_comprado=agregado.total,
                 numero_compras=agregado.numero_compras,
                 ultima_compra=agregado.ultima,
@@ -96,7 +114,7 @@ def ficha(sesion: Session, cliente_id: uuid.UUID, ver_costos: bool) -> FichaClie
     pagos = metricas.puntualidad(sesion, [cliente.id]).get(cliente.id)
     segmento, puntaje = metricas.segmento_y_puntaje(agregado, pagos)
     return FichaCliente(
-        cliente=ClienteSalida.model_validate(cliente),
+        cliente=describir_cliente(cliente),
         segmento=segmento,
         puntaje_fidelidad=puntaje,
         compras=metricas.resumen_compras(agregado, ver_costos),
@@ -148,6 +166,7 @@ def _aplicar_autorizacion(cliente: Tercero, autoriza: bool) -> None:
 
 
 def crear_cliente(sesion: Session, datos: ClienteCrear, actor: UsuarioActual) -> Tercero:
+    validar_municipio(sesion, datos.municipio_codigo)
     existente = buscar_por_documento(sesion, datos.tipo_documento, datos.numero_documento)
     if existente is not None and existente.es_cliente:
         raise Conflicto("Ya existe un cliente con ese documento")
@@ -156,6 +175,8 @@ def crear_cliente(sesion: Session, datos: ClienteCrear, actor: UsuarioActual) ->
         # Un proveedor que empieza a comprarle a Everest: mismo registro, dos roles
         cliente, accion = existente, "MARCAR_CLIENTE"
         cliente.es_cliente = True
+        cliente.celular = datos.celular
+        cliente.municipio_codigo = datos.municipio_codigo
         cliente.cupo_credito = datos.cupo_credito
         cliente.dias_credito = datos.dias_credito
     else:
@@ -184,16 +205,12 @@ def actualizar_cliente(
 ) -> Tercero:
     cliente = obtener_cliente(sesion, cliente_id)
     cambios = datos.model_dump(exclude_unset=True)
-    antes = {campo: getattr(cliente, campo) for campo in cambios}
-
+    if "municipio_codigo" in cambios:
+        validar_municipio(sesion, datos.municipio_codigo)
     autoriza = cambios.pop("autoriza_tratamiento_datos", None)
     if autoriza is not None:
         _aplicar_autorizacion(cliente, autoriza)
-    for campo, valor in cambios.items():
-        # Enviar null borra un dato opcional, pero nunca el nombre ni el plazo
-        if valor is None and campo in _OBLIGATORIOS:
-            continue
-        setattr(cliente, campo, valor)
+    antes = aplicar_cambios(cliente, cambios, OBLIGATORIOS_CLIENTE)
 
     auditoria.registrar(
         sesion,
@@ -202,7 +219,7 @@ def actualizar_cliente(
         accion="ACTUALIZAR",
         usuario_id=actor.id,
         usuario_correo=actor.correo,
-        antes={k: str(v) if isinstance(v, Decimal) else v for k, v in antes.items()},
+        antes=antes,
         despues=datos.model_dump(mode="json", exclude_unset=True),
     )
     sesion.commit()

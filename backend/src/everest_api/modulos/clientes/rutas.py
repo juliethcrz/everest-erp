@@ -16,6 +16,8 @@ from everest_api.modulos.clientes.esquemas import (
     FichaCliente,
     IndicadoresClientes,
 )
+from everest_api.modulos.terceros import servicio as terceros
+from everest_api.modulos.terceros.esquemas import NotaCrear, NotaSalida
 
 router = APIRouter(prefix="/api/clientes", tags=["clientes"])
 
@@ -44,7 +46,7 @@ def listar_clientes(
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 def crear_cliente(datos: ClienteCrear, sesion: SesionBD, actor: PuedeGestionar) -> ClienteSalida:
-    return ClienteSalida.model_validate(servicio.crear_cliente(sesion, datos, actor))
+    return servicio.describir_cliente(servicio.crear_cliente(sesion, datos, actor))
 
 
 @router.get("/{cliente_id}")
@@ -69,6 +71,18 @@ def historial_de_compras(
 def actualizar_cliente(
     cliente_id: uuid.UUID, datos: ClienteActualizar, sesion: SesionBD, actor: PuedeGestionar
 ) -> ClienteSalida:
-    return ClienteSalida.model_validate(
-        servicio.actualizar_cliente(sesion, cliente_id, datos, actor)
-    )
+    return servicio.describir_cliente(servicio.actualizar_cliente(sesion, cliente_id, datos, actor))
+
+
+@router.get("/{cliente_id}/notas")
+def listar_notas(cliente_id: uuid.UUID, sesion: SesionBD, _: PuedeVer) -> list[NotaSalida]:
+    cliente = servicio.obtener_cliente(sesion, cliente_id)
+    return [NotaSalida.model_validate(n) for n in terceros.listar_notas(sesion, cliente)]
+
+
+@router.post("/{cliente_id}/notas", status_code=status.HTTP_201_CREATED)
+def agregar_nota(
+    cliente_id: uuid.UUID, datos: NotaCrear, sesion: SesionBD, actor: PuedeGestionar
+) -> NotaSalida:
+    cliente = servicio.obtener_cliente(sesion, cliente_id)
+    return NotaSalida.model_validate(terceros.agregar_nota(sesion, cliente, datos, actor))

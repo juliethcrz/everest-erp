@@ -26,7 +26,6 @@ from everest_api.modulos.compras.modelos import FormaReintegro
 from everest_api.modulos.inventario.modelos import Lote, Movimiento, MovimientoLote, TipoMovimiento
 from everest_api.modulos.nucleo import auditoria
 from everest_api.modulos.nucleo.secuencias import siguiente_numero
-from everest_api.modulos.terceros.servicio import CONSUMIDOR_FINAL
 from everest_api.modulos.ventas.esquemas import (
     DevolucionVentaCrear,
     ItemDevolucionVentaCrear,
@@ -232,13 +231,6 @@ def _registrar(
     devolucion.aplicado_a_deuda = cartera.descontar_de_la_deuda(sesion, venta.id, valor, anular)
     reintegro = valor - devolucion.aplicado_a_deuda
     if reintegro > 0:
-        if (
-            datos.forma_reintegro == FormaReintegro.SALDO_A_FAVOR
-            and venta.cliente_numero_documento == CONSUMIDOR_FINAL
-        ):
-            raise ErrorDeNegocio(
-                "Una venta a Consumidor final no puede dejar saldo a favor: elige reembolso"
-            )
         devolucion.forma_reintegro = datos.forma_reintegro
         if datos.forma_reintegro == FormaReintegro.SALDO_A_FAVOR:
             cartera.mover_saldo(

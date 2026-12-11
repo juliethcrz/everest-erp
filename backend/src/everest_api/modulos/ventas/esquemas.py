@@ -24,9 +24,8 @@ class ItemVentaCrear(BaseModel):
 
 class VentaCrear(BaseModel):
     sede_id: uuid.UUID
-    cliente_id: uuid.UUID | None = Field(
-        default=None, description="Si no llega, la venta queda a nombre de Consumidor final"
-    )
+    # Toda venta queda ligada a un cliente con celular: no hay cliente «Mostrador» (RF-016)
+    cliente_id: uuid.UUID
     forma_pago: FormaPago = FormaPago.CONTADO
     medio_pago: MedioPago | None = Field(
         default=None, description="Obligatorio de contado, salvo que el saldo a favor cubra todo"

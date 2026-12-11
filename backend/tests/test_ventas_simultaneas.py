@@ -21,6 +21,7 @@ from everest_api.modulos.auth.esquemas import UsuarioActual
 from everest_api.modulos.catalogo.modelos import Categoria, Producto, Variante
 from everest_api.modulos.inventario.modelos import Lote
 from everest_api.modulos.nucleo.modelos import Secuencia, Sede
+from everest_api.modulos.terceros.modelos import Tercero
 from everest_api.modulos.ventas.esquemas import ItemVentaCrear, VentaCrear
 from everest_api.modulos.ventas.modelos import MedioPago
 from everest_api.modulos.ventas.servicio import registrar_venta
@@ -36,7 +37,7 @@ VENDEDORA = UsuarioActual(
 
 
 @pytest.fixture
-def ultima_unidad(motor: Engine) -> Iterator[tuple[uuid.UUID, uuid.UUID]]:
+def ultima_unidad(motor: Engine) -> Iterator[tuple[uuid.UUID, uuid.UUID, uuid.UUID]]:
     with Session(motor) as sesion:
         sede = Sede(nombre="Chiscas", ciudad="Chiscas")
         variante = Variante(
@@ -48,7 +49,10 @@ def ultima_unidad(motor: Engine) -> Iterator[tuple[uuid.UUID, uuid.UUID]]:
             sku="EDR-001-01",
             precio_venta=Decimal(200000),
         )
-        sesion.add_all([sede, variante, Secuencia(codigo="VENTA", prefijo="VTA")])
+        cliente = Tercero(
+            nombre="Ana Rodríguez", es_cliente=True, celular="3001112233", municipio_codigo="15180"
+        )
+        sesion.add_all([sede, cliente, variante, Secuencia(codigo="VENTA", prefijo="VTA")])
         sesion.flush()
         sesion.add(
             Lote(
@@ -62,21 +66,24 @@ def ultima_unidad(motor: Engine) -> Iterator[tuple[uuid.UUID, uuid.UUID]]:
             )
         )
         sesion.commit()
-        ids = (sede.id, variante.id)
+        ids = (sede.id, variante.id, cliente.id)
     try:
         yield ids
     finally:
-        tablas = ", ".join(t.name for t in Base.metadata.sorted_tables)
+        # El catálogo DANE se conserva: las demás pruebas lo necesitan
+        catalogo = {"departamentos", "municipios"}
+        tablas = ", ".join(t.name for t in Base.metadata.sorted_tables if t.name not in catalogo)
         with motor.begin() as conexion:
             conexion.execute(text(f"TRUNCATE {tablas} CASCADE"))
 
 
 def test_solo_una_venta_se_lleva_la_ultima_unidad(
-    motor: Engine, ultima_unidad: tuple[uuid.UUID, uuid.UUID]
+    motor: Engine, ultima_unidad: tuple[uuid.UUID, uuid.UUID, uuid.UUID]
 ) -> None:
-    sede_id, variante_id = ultima_unidad
+    sede_id, variante_id, cliente_id = ultima_unidad
     datos = VentaCrear(
         sede_id=sede_id,
+        cliente_id=cliente_id,
         medio_pago=MedioPago.EFECTIVO,
         items=[ItemVentaCrear(variante_id=variante_id, cantidad=1)],
     )

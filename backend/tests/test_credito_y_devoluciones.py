@@ -105,14 +105,6 @@ def test_sin_cupo_asignado_solo_se_vende_de_contado(
     assert "no tiene cupo" in respuesta.json()["detail"]
 
 
-def test_a_consumidor_final_no_se_le_fia(
-    cliente: TestClient, encabezados: Encabezados, local: Local, marta: Tercero
-) -> None:
-    datos = _venta(local, (local.edredon, 1, 0), forma_pago="CREDITO")
-
-    assert _vender(cliente, encabezados(*CAJERA), datos).status_code == 422
-
-
 def test_superar_el_cupo_exige_al_administrador(
     cliente: TestClient, encabezados: Encabezados, local: Local, marta: Tercero
 ) -> None:
@@ -264,16 +256,6 @@ def test_no_se_devuelve_mas_de_lo_vendido(
 
     assert respuesta.status_code == 422
     assert "máximo 1" in respuesta.json()["detail"]
-
-
-def test_consumidor_final_solo_recibe_reembolso(
-    cliente: TestClient, encabezados: Encabezados, local: Local, marta: Tercero
-) -> None:
-    cabecera = encabezados(*CAJERA)
-    venta = _vender(cliente, cabecera, _venta(local, (local.edredon, 2, 0))).json()
-
-    assert _devolver(cliente, cabecera, venta, local, 1, "SALDO_A_FAVOR").status_code == 422
-    assert _devolver(cliente, cabecera, venta, local, 1, "REEMBOLSO").status_code == 201
 
 
 def test_anular_devuelve_todo_y_cierra_la_venta(

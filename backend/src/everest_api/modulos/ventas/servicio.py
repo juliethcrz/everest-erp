@@ -31,7 +31,6 @@ from everest_api.modulos.inventario.servicio import validar_sede
 from everest_api.modulos.nucleo import auditoria
 from everest_api.modulos.nucleo.secuencias import siguiente_numero
 from everest_api.modulos.terceros.modelos import Tercero
-from everest_api.modulos.terceros.servicio import CONSUMIDOR_FINAL, consumidor_final
 from everest_api.modulos.ventas.esquemas import (
     ItemVentaSalida,
     VentaCrear,
@@ -130,9 +129,7 @@ def _buscar_por_clave(sesion: Session, clave: str) -> Venta | None:
     return None if venta_id is None else obtener_venta(sesion, venta_id)
 
 
-def _cliente(sesion: Session, cliente_id: uuid.UUID | None, bloquear: bool) -> Tercero:
-    if cliente_id is None:
-        return consumidor_final(sesion)
+def _cliente(sesion: Session, cliente_id: uuid.UUID, bloquear: bool) -> Tercero:
     # Con crédito o saldo a favor se bloquea al cliente: dos ventas simultáneas no pueden
     # gastar el mismo cupo ni el mismo saldo
     cliente = sesion.get(Tercero, cliente_id, with_for_update=bloquear)
@@ -352,8 +349,6 @@ def _validar_pago(
             raise ErrorDeNegocio("Indica el medio de pago")
         return por_cobrar
 
-    if cliente.numero_documento == CONSUMIDOR_FINAL:
-        raise ErrorDeNegocio("Para vender a crédito, registra primero al cliente")
     if por_cobrar == 0:
         raise ErrorDeNegocio("El saldo a favor cubre toda la venta: regístrala de contado")
 

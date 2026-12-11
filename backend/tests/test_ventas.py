@@ -23,6 +23,7 @@ DUENA = (*VENDEDOR, "costos.ver", "ventas.descuento_sin_tope")
 @dataclass
 class Local:
     sede: Sede
+    cliente: Tercero
     edredon: Variante
     sabana: Variante
 
@@ -44,7 +45,10 @@ def local(sesion: Session) -> Local:
         sku="SAB-001-01",
         precio_venta=Decimal(80000),
     )
-    sesion.add_all([sede, edredon, sabana, Secuencia(codigo="VENTA", prefijo="VTA")])
+    ana = Tercero(
+        nombre="Ana Rodríguez", es_cliente=True, celular="3001112233", municipio_codigo="15180"
+    )
+    sesion.add_all([sede, ana, edredon, sabana, Secuencia(codigo="VENTA", prefijo="VTA")])
     sesion.flush()
 
     hace_un_mes = datetime.now(UTC) - timedelta(days=30)
@@ -65,12 +69,13 @@ def local(sesion: Session) -> Local:
             )
         )
     sesion.flush()
-    return Local(sede, edredon, sabana)
+    return Local(sede, ana, edredon, sabana)
 
 
 def _venta(local: Local, *items: tuple[Variante, int, int], **extra: Any) -> dict[str, Any]:
     return {
         "sede_id": str(local.sede.id),
+        "cliente_id": str(local.cliente.id),
         "medio_pago": "NEQUI",
         "items": [
             {"variante_id": str(v.id), "cantidad": cantidad, "descuento_pct": str(descuento)}
@@ -103,7 +108,7 @@ def test_venta_de_contado_sale_por_peps(
     venta = respuesta.json()
     assert respuesta.status_code == 201
     assert venta["numero"] == "VTA-000001"
-    assert venta["cliente_nombre"] == "Consumidor final"
+    assert venta["cliente_nombre"] == "Ana Rodríguez"
     assert venta["total"] == "600000.00"
     # 2 del lote viejo a 100.000 y 1 del nuevo a 120.000
     assert venta["costo_total"] == "320000.00"

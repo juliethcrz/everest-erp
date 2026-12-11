@@ -91,18 +91,20 @@ PRODUCTOS = [
     ),
 ]
 
+# (nombre, dirección, municipio DIVIPOLA)
 PROVEEDORES = [
-    ("Samytex", "San Victorino, Bogotá"),
-    ("Edredona", "Normandía, Bogotá"),
-    ("Cannon", "Bogotá"),
+    ("Samytex", "San Victorino", "11001"),
+    ("Edredona", "Normandía", "11001"),
+    ("Cannon", None, "11001"),
 ]
 
 # Clientes de ejemplo con datos ficticios
+# (nombre, cédula, celular, municipio DIVIPOLA): Chiscas, Tunja y Bogotá para ver el mapa
 CLIENTES = [
-    ("Marta Gómez", "1052345678", "3104567890"),
-    ("Luis Carreño", "1049876543", "3209876543"),
-    ("Rosa Pinzón", "24123456", "3112223344"),
-    ("Andrea Suárez", "1057654321", "3001112233"),
+    ("Marta Gómez", "1052345678", "3104567890", "15180"),
+    ("Luis Carreño", "1049876543", "3209876543", "15180"),
+    ("Rosa Pinzón", "24123456", "3112223344", "15001"),
+    ("Andrea Suárez", "1057654321", "3001112233", "11001"),
 ]
 
 
@@ -150,21 +152,25 @@ def _cargar(sesion: Session, correo_admin: str, contrasena_admin: str) -> None:
         )
     )
 
-    for nombre, ciudad in PROVEEDORES:
+    for nombre, direccion, municipio in PROVEEDORES:
         sesion.add(
             Tercero(
-                es_proveedor=True, tipo_documento=TipoDocumento.NIT, nombre=nombre, ciudad=ciudad
+                es_proveedor=True,
+                tipo_documento=TipoDocumento.SIN_IDENTIFICAR,
+                nombre=nombre,
+                direccion=direccion,
+                municipio_codigo=municipio,
             )
         )
-    for nombre, cedula, telefono in CLIENTES:
+    for nombre, cedula, celular, municipio in CLIENTES:
         sesion.add(
             Tercero(
                 es_cliente=True,
                 tipo_documento=TipoDocumento.CC,
                 numero_documento=cedula,
                 nombre=nombre,
-                telefono=telefono,
-                ciudad="Chiscas",
+                celular=celular,
+                municipio_codigo=municipio,
                 canal_origen="Local",
                 autoriza_tratamiento_datos=True,
                 fecha_autorizacion=datetime.now(UTC),

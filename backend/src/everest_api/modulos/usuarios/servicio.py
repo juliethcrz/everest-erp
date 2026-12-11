@@ -12,6 +12,7 @@ from typing import Any
 from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from everest_api.core.busqueda import contiene
 from everest_api.core.errores import Conflicto, ErrorDeNegocio, NoEncontrado
 from everest_api.core.seguridad import hashear_contrasena
 from everest_api.modulos.auth.esquemas import UsuarioActual
@@ -62,8 +63,7 @@ def listar_usuarios(
 ) -> tuple[list[Usuario], int]:
     filtros: list[ColumnElement[bool]] = []
     if buscar:
-        patron = f"%{buscar.strip()}%"
-        filtros.append(or_(Usuario.nombre.ilike(patron), Usuario.correo.ilike(patron)))
+        filtros.append(or_(contiene(Usuario.nombre, buscar), contiene(Usuario.correo, buscar)))
     if solo_activos:
         filtros.append(Usuario.activo.is_(True))
 
