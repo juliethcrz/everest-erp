@@ -34,6 +34,8 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "N"]
+# N818 pide el sufijo inglés "Error"; las excepciones se nombran en español (ADR 013)
+ignore = ["N818"]
 
 [tool.ruff.lint.per-file-ignores]
 # Las migraciones las genera Alembic: una restricción CHECK larga no se puede partir

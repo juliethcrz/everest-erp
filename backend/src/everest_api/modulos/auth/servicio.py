@@ -1,0 +1,177 @@
+import secrets
+import uuid
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import select, update
+from sqlalchemy.orm import Session, selectinload
+
+from everest_api.core.config import obtener_configuracion
+from everest_api.core.seguridad import (
+    crear_token_acceso,
+    generar_token_refresco,
+    hashear_contrasena,
+    hashear_token_refresco,
+    verificar_contrasena,
+)
+from everest_api.modulos.auth.esquemas import Sesion, UsuarioActual
+from everest_api.modulos.nucleo import auditoria
+from everest_api.modulos.nucleo.modelos import Rol, TokenRefresco, Usuario
+
+# Se verifica contra este hash aunque el correo no exista, para que el tiempo
+# de respuesta no revele qué correos están registrados
+_HASH_SENUELO = hashear_contrasena(secrets.token_urlsafe(32))
+
+
+class CredencialesInvalidas(Exception):
+    pass
+
+
+class UsuarioBloqueado(Exception):
+    def __init__(self, hasta: datetime) -> None:
+        self.hasta = hasta
+
+
+class SesionInvalida(Exception):
+    pass
+
+
+def _cargar_usuario(sesion: Session, **filtro: object) -> Usuario | None:
+    consulta = (
+        select(Usuario)
+        .options(selectinload(Usuario.roles).selectinload(Rol.permisos))
+        .filter_by(**filtro)
+    )
+    return sesion.scalars(consulta).one_or_none()
+
+
+def describir_usuario(usuario: Usuario) -> UsuarioActual:
+    permisos = sorted({p.codigo for rol in usuario.roles for p in rol.permisos})
+    return UsuarioActual(
+        id=usuario.id,
+        nombre=usuario.nombre,
+        correo=usuario.correo,
+        sede_id=usuario.sede_id,
+        roles=[rol.nombre for rol in usuario.roles],
+        permisos=permisos,
+    )
+
+
+def _emitir(sesion: Session, usuario: Usuario) -> tuple[Sesion, str]:
+    config = obtener_configuracion()
+    token_refresco, hash_refresco = generar_token_refresco()
+    registro = TokenRefresco(
+        usuario_id=usuario.id,
+        hash_token=hash_refresco,
+        expira_en=datetime.now(UTC) + timedelta(days=config.dias_token_refresco),
+    )
+    sesion.add(registro)
+    sesion.flush()
+    respuesta = Sesion(
+        token_acceso=crear_token_acceso(usuario.id, usuario.version_token),
+        expira_en_segundos=config.minutos_token_acceso * 60,
+        usuario=describir_usuario(usuario),
+    )
+    return respuesta, token_refresco
+
+
+def ingresar(sesion: Session, correo: str, contrasena: str, ip: str | None) -> tuple[Sesion, str]:
+    config = obtener_configuracion()
+    ahora = datetime.now(UTC)
+    usuario = _cargar_usuario(sesion, correo=correo.strip().lower(), activo=True)
+
+    if usuario is None:
+        verificar_contrasena(contrasena, _HASH_SENUELO)
+        raise CredencialesInvalidas
+
+    if usuario.bloqueado_hasta and usuario.bloqueado_hasta > ahora:
+        raise UsuarioBloqueado(usuario.bloqueado_hasta)
+
+    if not verificar_contrasena(contrasena, usuario.hash_contrasena):
+        usuario.intentos_fallidos += 1
+        if usuario.intentos_fallidos >= config.max_intentos_ingreso:
+            usuario.bloqueado_hasta = ahora + timedelta(minutes=config.minutos_bloqueo)
+            usuario.intentos_fallidos = 0
+        auditoria.registrar(
+            sesion,
+            entidad="Usuario",
+            entidad_id=usuario.id,
+            accion="INGRESO_FALLIDO",
+            usuario_correo=usuario.correo,
+            ip=ip,
+        )
+        sesion.commit()
+        raise CredencialesInvalidas
+
+    usuario.intentos_fallidos = 0
+    usuario.bloqueado_hasta = None
+    usuario.ultimo_acceso = ahora
+    respuesta, token_refresco = _emitir(sesion, usuario)
+    auditoria.registrar(
+        sesion,
+        entidad="Usuario",
+        entidad_id=usuario.id,
+        accion="INGRESO",
+        usuario_id=usuario.id,
+        usuario_correo=usuario.correo,
+        ip=ip,
+    )
+    sesion.commit()
+    return respuesta, token_refresco
+
+
+def renovar(sesion: Session, token_refresco: str) -> tuple[Sesion, str]:
+    """Rota el token: el usado se revoca y se entrega uno nuevo."""
+    ahora = datetime.now(UTC)
+    registro = sesion.scalars(
+        select(TokenRefresco)
+        .where(TokenRefresco.hash_token == hashear_token_refresco(token_refresco))
+        .with_for_update()
+    ).one_or_none()
+    if registro is None:
+        raise SesionInvalida
+
+    if registro.revocado_en is not None:
+        # Alguien reutilizó un token ya rotado: posible robo. Se cierran todas sus sesiones.
+        _revocar_todos(sesion, registro.usuario_id, ahora)
+        sesion.commit()
+        raise SesionInvalida
+
+    usuario = _cargar_usuario(sesion, id=registro.usuario_id, activo=True)
+    if registro.expira_en <= ahora or usuario is None:
+        raise SesionInvalida
+
+    respuesta, nuevo_token = _emitir(sesion, usuario)
+    registro.revocado_en = ahora
+    registro.reemplazado_por = sesion.scalars(
+        select(TokenRefresco.id).where(
+            TokenRefresco.hash_token == hashear_token_refresco(nuevo_token)
+        )
+    ).one()
+    sesion.commit()
+    return respuesta, nuevo_token
+
+
+def salir(sesion: Session, token_refresco: str | None) -> None:
+    if token_refresco is None:
+        return
+    sesion.execute(
+        update(TokenRefresco)
+        .where(
+            TokenRefresco.hash_token == hashear_token_refresco(token_refresco),
+            TokenRefresco.revocado_en.is_(None),
+        )
+        .values(revocado_en=datetime.now(UTC))
+    )
+    sesion.commit()
+
+
+def _revocar_todos(sesion: Session, usuario_id: uuid.UUID, ahora: datetime) -> None:
+    sesion.execute(
+        update(TokenRefresco)
+        .where(TokenRefresco.usuario_id == usuario_id, TokenRefresco.revocado_en.is_(None))
+        .values(revocado_en=ahora)
+    )
+
+
+def obtener_usuario_activo(sesion: Session, usuario_id: uuid.UUID) -> Usuario | None:
+    return _cargar_usuario(sesion, id=usuario_id, activo=True)

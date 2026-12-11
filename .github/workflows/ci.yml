@@ -16,6 +16,22 @@ jobs:
       run:
         working-directory: backend
 
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: everest_pruebas
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      DATABASE_URL_PRUEBAS: postgresql://postgres:postgres@localhost:5432/everest_pruebas
+      JWT_SECRETO: secreto-exclusivo-del-ci-no-sirve-en-ningun-otro-lugar
+      COOKIE_SEGURA: "false"
+
     steps:
       - uses: actions/checkout@v6
 
@@ -34,6 +50,10 @@ jobs:
 
       - name: Revisar tipos
         run: uv run mypy
+
+      - name: Verificar migraciones
+        # Aplica todas las migraciones y falla si los modelos tienen cambios sin migración
+        run: uv run alembic upgrade head && uv run alembic check
 
       - name: Ejecutar pruebas
         run: uv run pytest

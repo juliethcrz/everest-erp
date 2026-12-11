@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,7 +10,17 @@ class Configuracion(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     database_url: str
+    database_url_pruebas: str | None = None
     entorno: str = "desarrollo"
+
+    # HS256 exige una clave de al menos 32 bytes (RFC 7518)
+    jwt_secreto: str = Field(min_length=32)
+    minutos_token_acceso: int = 15
+    dias_token_refresco: int = 7
+    # En producción la cookie solo viaja por HTTPS; las pruebas locales usan HTTP
+    cookie_segura: bool = True
+    max_intentos_ingreso: int = 5
+    minutos_bloqueo: int = 15
 
     @property
     def url_sqlalchemy(self) -> str:
