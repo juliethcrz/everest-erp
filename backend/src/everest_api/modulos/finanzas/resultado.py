@@ -13,14 +13,22 @@ Reglas:
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from decimal import ROUND_HALF_UP, Decimal
+from typing import Any
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from everest_api.modulos.cartera.modelos import CuentaPorCobrar, EstadoCuenta
+from everest_api.modulos.cartera.modelos import CuentaPorCobrar, EstadoCuenta, ReciboPago
+from everest_api.modulos.compras.modelos import (
+    Compra,
+    DevolucionCompra,
+    EstadoCompra,
+    FormaPagoCompra,
+    FormaReintegro,
+)
 from everest_api.modulos.gastos.modelos import EstadoGasto, Gasto
-from everest_api.modulos.ventas.modelos import DevolucionVenta, EstadoVenta, Venta
+from everest_api.modulos.ventas.modelos import DevolucionVenta, EstadoVenta, PagoVenta, Venta
 
 BOGOTA = ZoneInfo("America/Bogota")
 CERO = Decimal("0.00")
@@ -142,3 +150,60 @@ def punto_de_equilibrio(gastos_fijos: Decimal, margen_bruto_pct: Decimal) -> Dec
     if margen_bruto_pct <= 0:
         return None
     return (gastos_fijos * 100 / margen_bruto_pct).quantize(Decimal(1), ROUND_HALF_UP)
+
+
+@dataclass(frozen=True)
+class FlujoDeCaja:
+    """Plata que de verdad entró y salió: no lo vendido, que puede estar fiado."""
+
+    entro: Decimal
+    salio: Decimal
+
+    @property
+    def neto(self) -> Decimal:
+        return self.entro - self.salio
+
+
+def flujo_de_caja(sesion: Session, periodo: Periodo) -> FlujoDeCaja:
+    def suma(consulta: Any) -> Decimal:
+        return sesion.scalar(consulta) or CERO
+
+    inicio, fin = periodo.inicio, periodo.fin
+    # Entra: lo cobrado de contado, los abonos y lo que un proveedor devolvió en efectivo
+    contado = suma(
+        select(func.sum(PagoVenta.valor))
+        .join(Venta, Venta.id == PagoVenta.venta_id)
+        .where(Venta.estado == EstadoVenta.CONFIRMADA, Venta.fecha >= inicio, Venta.fecha < fin)
+    )
+    abonos = suma(
+        select(func.sum(ReciboPago.valor)).where(
+            ReciboPago.eliminado_en.is_(None), ReciboPago.fecha >= inicio, ReciboPago.fecha < fin
+        )
+    )
+    reembolsos_proveedor = suma(
+        select(func.sum(DevolucionCompra.valor)).where(
+            DevolucionCompra.forma_reintegro == FormaReintegro.REEMBOLSO,
+            DevolucionCompra.fecha >= inicio,
+            DevolucionCompra.fecha < fin,
+        )
+    )
+    # Sale: los gastos, las compras de contado y lo que se le reembolsó a una clienta
+    compras = suma(
+        select(func.sum(Compra.total - Compra.saldo_aplicado)).where(
+            Compra.estado == EstadoCompra.REGISTRADA,
+            Compra.forma_pago == FormaPagoCompra.CONTADO,
+            Compra.fecha >= inicio,
+            Compra.fecha < fin,
+        )
+    )
+    reembolsos_clientes = suma(
+        select(func.sum(DevolucionVenta.valor - DevolucionVenta.aplicado_a_deuda)).where(
+            DevolucionVenta.forma_reintegro == FormaReintegro.REEMBOLSO,
+            DevolucionVenta.fecha >= inicio,
+            DevolucionVenta.fecha < fin,
+        )
+    )
+    return FlujoDeCaja(
+        entro=contado + abonos + reembolsos_proveedor,
+        salio=gastos(sesion, periodo) + compras + reembolsos_clientes,
+    )
