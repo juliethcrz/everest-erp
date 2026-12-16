@@ -23,6 +23,7 @@ PERMISOS: dict[str, str] = {
     "cartera.eliminar_abono": "Eliminar y restaurar abonos",
     "configuracion.gestionar": "Cambiar los datos y parámetros de la empresa",
     "dashboard.ver": "Ver el tablero de indicadores",
+    "estadisticas.ver": "Ver las estadísticas del negocio",
 }
 
 PERMISOS_VENDEDOR = [
