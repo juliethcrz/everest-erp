@@ -64,3 +64,33 @@ def generar_token_refresco() -> tuple[str, str]:
 
 def hashear_token_refresco(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+DIAS_ENLACE_DOCUMENTO = 30
+
+
+def crear_enlace_documento(tipo: str, documento_id: uuid.UUID) -> str:
+    """Token para abrir un PDF sin iniciar sesión: el que recibe la clienta por WhatsApp.
+
+    Sirve para un solo documento y vence en 30 días. Lleva `tipo="documento"`, así que no se
+    puede usar como token de acceso a la API, ni uno de acceso para abrir documentos.
+    """
+    ahora = datetime.now(UTC)
+    contenido = {
+        "tipo": "documento",
+        "doc": tipo,
+        "sub": str(documento_id),
+        "iat": ahora,
+        "exp": ahora + timedelta(days=DIAS_ENLACE_DOCUMENTO),
+    }
+    return jwt.encode(contenido, obtener_configuracion().jwt_secreto, algorithm=_ALGORITMO)
+
+
+def leer_enlace_documento(token: str) -> tuple[str, uuid.UUID]:
+    try:
+        contenido = jwt.decode(token, obtener_configuracion().jwt_secreto, algorithms=[_ALGORITMO])
+        if contenido.get("tipo") != "documento":
+            raise TokenInvalido
+        return str(contenido["doc"]), uuid.UUID(contenido["sub"])
+    except jwt.PyJWTError, KeyError, ValueError:
+        raise TokenInvalido from None
