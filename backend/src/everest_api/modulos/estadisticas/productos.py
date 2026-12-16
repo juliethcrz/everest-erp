@@ -117,11 +117,11 @@ def productos(sesion: Session, rango: Rango, orden: OrdenProductos, limite: int)
         periodo=describir(rango),
         productos=lista[:limite],
         categorias=resumen_categorias,
-        margen=_margen_contra_catalogo(sesion, rango),
+        margen=margen_contra_catalogo(sesion, rango),
     )
 
 
-def _margen_contra_catalogo(sesion: Session, rango: Rango) -> MargenRealContraCatalogo:
+def margen_contra_catalogo(sesion: Session, rango: Rango) -> MargenRealContraCatalogo:
     """Cuánto margen se va en descuentos.
 
     El margen de catálogo es el que habría quedado si cada unidad se hubiera cobrado al
