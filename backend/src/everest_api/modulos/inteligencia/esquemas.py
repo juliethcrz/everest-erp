@@ -5,6 +5,7 @@ que la dueña mueve en la pantalla y devuelve el resultado.
 """
 
 import uuid
+from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 
@@ -171,3 +172,82 @@ class PedirPrestado(BaseModel):
         description="Interés mensual con el que la ganancia apenas paga los intereses"
     )
     veredicto: Veredicto
+
+
+# --- Qué hacer esta semana (RF-109 a RF-114, RF-119 y RF-120) ------------------------
+
+
+class Prioridad(StrEnum):
+    ALTA = "ALTA"
+    MEDIA = "MEDIA"
+    BAJA = "BAJA"
+
+
+class TipoRecomendacion(StrEnum):
+    COBRAR = "COBRAR"
+    CLIENTAS_POR_RECUPERAR = "CLIENTAS_POR_RECUPERAR"
+    PEDIR_ANTES_DEL_PICO = "PEDIR_ANTES_DEL_PICO"
+    PRODUCTO_ESTANCADO = "PRODUCTO_ESTANCADO"
+    CAIDA_DE_MARGEN = "CAIDA_DE_MARGEN"
+    AJUSTE_DE_PRECIO = "AJUSTE_DE_PRECIO"
+    ESPACIO_PARA_SUBIR = "ESPACIO_PARA_SUBIR"
+    PRECIO_DEMASIADO_ALTO = "PRECIO_DEMASIADO_ALTO"
+    REVISAR_CUPO = "REVISAR_CUPO"
+    CONCENTRACION = "CONCENTRACION"
+    DATOS_INCOMPLETOS = "DATOS_INCOMPLETOS"
+
+
+class Recomendacion(BaseModel):
+    tipo: TipoRecomendacion
+    prioridad: Prioridad
+    titulo: str
+    dato: str = Field(description="El dato que la sustenta")
+    impacto: Decimal | None = Field(description="Pesos en juego, si se pueden estimar")
+    accion: str = Field(description="Texto del botón")
+    enlace: str = Field(description="Ruta de la pantalla donde se resuelve")
+
+
+class ClientaPorRecuperar(BaseModel):
+    cliente_id: uuid.UUID
+    nombre: str
+    segmento: str
+    dias_sin_comprar: int
+    suele_volver_cada: int
+    ha_comprado: Decimal
+    compra_mensual: Decimal
+    autoriza_contacto: bool
+    url_whatsapp: str | None = Field(description="Nulo si no tiene celular")
+    mensaje: str | None
+
+
+class ClientaPorCobrar(BaseModel):
+    cliente_id: uuid.UUID
+    nombre: str
+    saldo: Decimal
+    vencido: Decimal
+    dias_de_mora: int
+    probabilidad_de_pago: Decimal = Field(description="De 0 a 1, según cómo ha pagado antes")
+    puntaje: Decimal = Field(description="Saldo por mora por probabilidad: el orden de cobro")
+    url_whatsapp: str | None
+
+
+class EfectoPrecio(StrEnum):
+    PODIAS_SUBIR_MAS = "PODIAS_SUBIR_MAS"
+    NEUTRO = "NEUTRO"
+    TE_PASASTE = "TE_PASASTE"
+    BAJASTE_Y_FUNCIONO = "BAJASTE_Y_FUNCIONO"
+    BAJASTE_SIN_EFECTO = "BAJASTE_SIN_EFECTO"
+
+
+class CambioDePrecio(BaseModel):
+    variante_id: uuid.UUID
+    sku: str
+    nombre: str
+    fecha: date
+    precio_anterior: Decimal
+    precio_nuevo: Decimal
+    cambio_pct: Decimal
+    unidades_mes_antes: Decimal
+    unidades_mes_despues: Decimal
+    volumen_pct: Decimal | None
+    efecto: EfectoPrecio

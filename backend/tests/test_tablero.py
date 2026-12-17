@@ -1,10 +1,11 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
 from fastapi.testclient import TestClient
 
 from everest_api.modulos.cartera.modelos import CuentaPorCobrar
+from everest_api.modulos.finanzas.resultado import BOGOTA
 from everest_api.modulos.tablero.esquemas import TipoPeriodo
 from everest_api.modulos.tablero.servicio import periodo_de
 from tests.conftest import Encabezados
@@ -98,7 +99,7 @@ def test_alertas_inteligentes(
             cliente_id=morosa.id,
             valor_inicial=Decimal(300000),
             saldo=Decimal(300000),
-            fecha_vencimiento=date.today() - timedelta(days=20),
+            fecha_vencimiento=datetime.now(BOGOTA).date() - timedelta(days=20),
         )
     )
     tienda.sesion.flush()

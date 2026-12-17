@@ -9,8 +9,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 
 from everest_api.modulos.auth.dependencias import SesionBD, requiere_permiso
+from everest_api.modulos.inteligencia import recomendaciones as panel
 from everest_api.modulos.inteligencia import servicio
 from everest_api.modulos.inteligencia.esquemas import (
+    CambioDePrecio,
+    ClientaPorCobrar,
+    ClientaPorRecuperar,
     ClientasNecesarias,
     CompararProveedor,
     CostoDeAgotarse,
@@ -19,6 +23,7 @@ from everest_api.modulos.inteligencia.esquemas import (
     PedirPrestado,
     Prudencia,
     PuntoDePartida,
+    Recomendacion,
     RecuperarDormidas,
     SubenLosCostos,
 )
@@ -99,3 +104,26 @@ def prestamo(
     vueltas: Annotated[int, Query(ge=1, le=24, description="Veces que se vende esa mercancía")] = 1,
 ) -> PedirPrestado:
     return servicio.pedir_prestado(sesion, monto, interes_mensual_pct, meses, vueltas)
+
+
+# --- Qué hacer esta semana --------------------------------------------------------
+
+
+@router.get("/recomendaciones")
+def recomendaciones(sesion: SesionBD) -> list[Recomendacion]:
+    return panel.recomendaciones(sesion)
+
+
+@router.get("/cobrar-hoy")
+def cobrar_hoy(sesion: SesionBD) -> list[ClientaPorCobrar]:
+    return panel.cobrar_hoy(sesion)
+
+
+@router.get("/clientas-por-recuperar")
+def clientas_por_recuperar(sesion: SesionBD) -> list[ClientaPorRecuperar]:
+    return panel.clientas_por_recuperar(sesion)
+
+
+@router.get("/cambios-de-precio")
+def cambios_de_precio(sesion: SesionBD) -> list[CambioDePrecio]:
+    return panel.cambios_de_precio(sesion)

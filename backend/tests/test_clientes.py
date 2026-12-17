@@ -1,6 +1,6 @@
 import itertools
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from everest_api.modulos.cartera.modelos import CuentaPorCobrar
 from everest_api.modulos.catalogo.modelos import Categoria, Producto, Variante
+from everest_api.modulos.finanzas.resultado import BOGOTA
 from everest_api.modulos.nucleo.modelos import Sede
 from everest_api.modulos.terceros.modelos import Tercero, TipoDocumento
 from everest_api.modulos.ventas.modelos import (
@@ -192,7 +193,7 @@ def test_cartera_muestra_deuda_cupo_y_mora(
             cliente_id=marta.id,
             valor_inicial=Decimal(150000),
             saldo=Decimal(150000),
-            fecha_vencimiento=date.today() - timedelta(days=5),
+            fecha_vencimiento=datetime.now(BOGOTA).date() - timedelta(days=5),
         )
     )
     tienda.sesion.flush()

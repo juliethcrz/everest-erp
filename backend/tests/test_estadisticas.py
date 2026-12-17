@@ -93,7 +93,7 @@ class Negocio:
             cliente_id=venta.cliente_id,
             valor_inicial=venta.total,
             saldo=venta.total - abono,
-            fecha_vencimiento=date.today() + timedelta(days=30),
+            fecha_vencimiento=datetime.now(BOGOTA).date() + timedelta(days=30),
         )
         n = next(_numero)
         fecha = venta.fecha + timedelta(days=dias_despues)

@@ -231,3 +231,15 @@ def whatsapp_cobro(sesion: Session, cliente_id: uuid.UUID) -> MensajeWhatsApp:
         "Si ya hiciste el pago, por favor envíanos el comprobante. ¡Gracias!"
     )
     return _whatsapp(cliente, mensaje, None, None)
+
+
+def whatsapp_reactivacion(sesion: Session, cliente_id: uuid.UUID) -> MensajeWhatsApp:
+    """Para una clienta que dejó de venir (RF-111): cercano, sin hablar de plata."""
+    cliente = _cliente(sesion, cliente_id)
+    empresa = obtener_empresa(sesion)
+    mensaje = (
+        f"Hola {_primer_nombre(cliente)}, te saluda {empresa.nombre}. Hace un tiempo no "
+        "sabemos de ti y nos acordamos. Nos llegó mercancía nueva y quería mostrártela "
+        "antes que a nadie. ¿Te mando unas fotos?"
+    )
+    return _whatsapp(cliente, mensaje, None, None)

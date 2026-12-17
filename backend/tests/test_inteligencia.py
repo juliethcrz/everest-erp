@@ -5,11 +5,14 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from everest_api.modulos.cartera.modelos import CuentaPorCobrar
+from everest_api.modulos.catalogo.modelos import HistorialPrecio
 from everest_api.modulos.estadisticas.periodo import sumar_meses
 from everest_api.modulos.finanzas.resultado import BOGOTA
 from everest_api.modulos.inteligencia import simuladores as sim
 from everest_api.modulos.inteligencia.esquemas import Veredicto
-from everest_api.modulos.inventario.modelos import Movimiento, TipoMovimiento
+from everest_api.modulos.inteligencia.recomendaciones import probabilidad_de_pago
+from everest_api.modulos.inventario.modelos import Lote, Movimiento, TipoMovimiento
 from everest_api.modulos.proyecciones.modelo import INDICES_TEXTILES
 from tests.conftest import Encabezados
 from tests.test_clientes import tienda as tienda  # noqa: F401  (fixture)
@@ -278,3 +281,150 @@ def test_retiro_sin_caja_contada(cliente: TestClient, encabezados: Encabezados) 
     assert datos["falta_contar_caja"] is True
     assert datos["caja_al_cerrar"] is None
     assert datos["meses_que_no_alcanzan"] == 12
+
+
+# --- Qué hacer esta semana -------------------------------------------------------
+
+
+def _deuda(negocio: Negocio, nombre: str, valor: int, vencida_hace: int, **extra: Any) -> None:
+    tienda = negocio.tienda
+    clienta = tienda.cliente(nombre, **extra)
+    venta = negocio.vender(
+        clienta, [Linea(negocio.cobija, valor, valor // 3)], vencida_hace + 30, True
+    )
+    tienda.sesion.add(
+        CuentaPorCobrar(
+            venta_id=venta.id,
+            cliente_id=clienta.id,
+            valor_inicial=Decimal(valor),
+            saldo=Decimal(valor),
+            fecha_vencimiento=datetime.now(BOGOTA).date() - timedelta(days=vencida_hace),
+        )
+    )
+    tienda.sesion.flush()
+
+
+def test_a_quien_cobrar_primero(
+    cliente: TestClient, encabezados: Encabezados, negocio: Negocio
+) -> None:
+    _deuda(negocio, "Poca y reciente", 100000, 5, celular="3001112233")
+    _deuda(negocio, "Mucha y vieja", 400000, 60)
+    cabecera = encabezados(*DUENA)
+
+    lista = _get(cliente, cabecera, "/api/inteligencia/cobrar-hoy")
+    panel = _get(cliente, cabecera, "/api/inteligencia/recomendaciones")
+
+    assert [c["nombre"] for c in lista] == ["Mucha y vieja", "Poca y reciente"]
+    assert lista[0]["dias_de_mora"] == 60
+    assert lista[0]["url_whatsapp"] is None  # sin celular no hay botón
+    assert lista[1]["url_whatsapp"].startswith("https://wa.me/573001112233")
+    cobrar = panel[0]
+    assert (cobrar["tipo"], cobrar["prioridad"]) == ("COBRAR", "ALTA")
+    assert cobrar["titulo"] == "Cobrar hoy a 2 clientas con deuda vencida"
+    assert cobrar["impacto"] == "500000.00"
+
+
+def test_clienta_que_se_enfria_con_mensaje_listo(
+    cliente: TestClient, encabezados: Encabezados, negocio: Negocio
+) -> None:
+    fiel = negocio.tienda.cliente("Yolanda Ramírez", celular="3105556677")
+    for dias in (100, 80, 60):  # volvía cada 20 días y lleva 60 sin venir
+        negocio.vender(fiel, [Linea(negocio.cobija, 95000, 30000)], dias)
+    puntual = negocio.tienda.cliente("Susana Rincón")
+    for dias in (40, 20, 5):
+        negocio.vender(puntual, [Linea(negocio.cobija, 95000, 30000)], dias)
+
+    lista = _get(cliente, encabezados(*DUENA), "/api/inteligencia/clientas-por-recuperar")
+
+    assert [c["nombre"] for c in lista] == ["Yolanda Ramírez"]
+    yolanda = lista[0]
+    assert (yolanda["suele_volver_cada"], yolanda["dias_sin_comprar"]) == (20, 60)
+    assert yolanda["mensaje"].startswith("Hola Yolanda")
+    assert yolanda["url_whatsapp"].startswith("https://wa.me/573105556677?text=Hola%20Yolanda")
+
+
+def test_efecto_de_un_cambio_de_precio(
+    cliente: TestClient, encabezados: Encabezados, negocio: Negocio
+) -> None:
+    ahora = datetime.now(UTC)
+    negocio.tienda.sesion.add(
+        HistorialPrecio(
+            variante_id=negocio.cobija.id,
+            precio_anterior=Decimal(92000),
+            precio_nuevo=Decimal(95000),
+            responsable_nombre="Lidia",
+            fecha=ahora - timedelta(days=90),
+        )
+    )
+    marta = negocio.tienda.cliente()
+    negocio.vender(marta, [Linea(negocio.cobija, 184000, 60000, cantidad=2)], 120)
+    negocio.vender(marta, [Linea(negocio.cobija, 380000, 120000, cantidad=4)], 60)
+    cabecera = encabezados(*DUENA)
+
+    cambios = _get(cliente, cabecera, "/api/inteligencia/cambios-de-precio")
+    panel = _get(cliente, cabecera, "/api/inteligencia/recomendaciones")
+
+    cambio = cambios[0]
+    assert cambio["cambio_pct"] == "3.3"
+    assert (cambio["unidades_mes_antes"], cambio["unidades_mes_despues"]) == ("1", "2")
+    assert cambio["efecto"] == "PODIAS_SUBIR_MAS"
+    assert "ESPACIO_PARA_SUBIR" in {r["tipo"] for r in panel}
+
+
+def test_precio_que_quedo_bajo_el_objetivo_y_plata_quieta(
+    cliente: TestClient, encabezados: Encabezados, negocio: Negocio
+) -> None:
+    negocio.tienda.sesion.add(
+        Lote(
+            variante_id=negocio.cobija.id,
+            sede_id=negocio.tienda.sede.id,
+            fecha_entrada=datetime.now(UTC) - timedelta(days=120),
+            costo_unitario=Decimal(80000),
+            cantidad_inicial=4,
+            cantidad_disponible=4,
+            origen_tipo="COMPRA",
+        )
+    )
+    negocio.tienda.sesion.flush()
+
+    panel = {
+        r["tipo"]: r
+        for r in _get(cliente, encabezados(*DUENA), "/api/inteligencia/recomendaciones")
+    }
+
+    # $95.000 con costo de $80.000 deja 15,8 %; para el 40 % debe valer 80.000 / 0,6
+    assert "15.8 %" in panel["AJUSTE_DE_PRECIO"]["dato"]
+    assert "$134.000" in panel["AJUSTE_DE_PRECIO"]["dato"]
+    assert panel["PRODUCTO_ESTANCADO"]["impacto"] == "320000.00"
+    assert panel["PRODUCTO_ESTANCADO"]["titulo"] == "Liquidar Cobija Burbuja"
+
+
+def test_datos_incompletos_y_orden_del_panel(
+    cliente: TestClient, encabezados: Encabezados, negocio: Negocio
+) -> None:
+    negocio.tienda.cliente("Sin municipio")
+    _deuda(negocio, "Morosa", 100000, 10, municipio_codigo="15180")
+
+    panel = _get(cliente, encabezados(*DUENA), "/api/inteligencia/recomendaciones")
+
+    titulos = [r["titulo"] for r in panel if r["tipo"] == "DATOS_INCOMPLETOS"]
+    assert "Completar 1 clientas sin municipio" in titulos
+    assert any(t.endswith("productos sin stock mínimo") for t in titulos)
+    prioridades = [r["prioridad"] for r in panel]
+    orden = {"ALTA": 0, "MEDIA": 1, "BAJA": 2}
+    assert prioridades == sorted(prioridades, key=orden.__getitem__)
+
+
+def test_la_probabilidad_sale_de_lo_que_ya_pago(
+    cliente: TestClient, encabezados: Encabezados, negocio: Negocio
+) -> None:
+    cumplida = negocio.tienda.cliente("Cumplida")
+    # Pagó completa a los 10 días una deuda que vencía a los 30
+    negocio.fiar(
+        negocio.vender(cumplida, [Linea(negocio.cobija, 95000, 30000)], 100, True), 95000, 10
+    )
+
+    probabilidad = probabilidad_de_pago(negocio.tienda.sesion, [cumplida.id])
+
+    # (1 a tiempo + 1,4 de prueba) / (1 pagada + 2 de prueba)
+    assert probabilidad[cumplida.id] == Decimal("0.80")
