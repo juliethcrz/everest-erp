@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
 from everest_api.core.errores import registrar_manejadores
 from everest_api.modulos.adjuntos.rutas import router as router_adjuntos
@@ -19,6 +19,9 @@ from everest_api.modulos.inteligencia.rutas import router as router_inteligencia
 from everest_api.modulos.inventario.rutas import router as router_inventario
 from everest_api.modulos.proyecciones.rutas import router as router_proyecciones
 from everest_api.modulos.reportes.rutas import router as router_reportes
+from everest_api.modulos.sistema.modelos import CodigoModulo
+from everest_api.modulos.sistema.modulos import requiere_modulo
+from everest_api.modulos.sistema.rutas import router as router_sistema
 from everest_api.modulos.tablero.rutas import router as router_tablero
 from everest_api.modulos.terceros.rutas import router as router_proveedores
 from everest_api.modulos.territorio.rutas import router as router_territorio
@@ -40,21 +43,28 @@ for router in (
     router_compras,
     router_saldos,
     router_ventas,
-    router_cartera,
     router_territorio,
     router_configuracion,
     router_gastos,
     router_tablero,
-    router_documentos,
-    router_estadisticas,
-    router_proyecciones,
-    router_inteligencia,
     router_reportes,
     router_bitacora,
     router_importacion,
     router_adjuntos,
+    router_sistema,
 ):
     app.include_router(router)
+
+# Routers de los módulos activables (RF-004): si el módulo está apagado, responden 403
+MODULOS = {
+    CodigoModulo.CARTERA: router_cartera,
+    CodigoModulo.ANALITICA: router_estadisticas,
+    CodigoModulo.PLANEACION: router_proyecciones,
+    CodigoModulo.DOCUMENTOS: router_documentos,
+    CodigoModulo.INTELIGENCIA: router_inteligencia,
+}
+for codigo, router in MODULOS.items():
+    app.include_router(router, dependencies=[Depends(requiere_modulo(codigo))])
 
 
 @app.get("/salud", tags=["sistema"])

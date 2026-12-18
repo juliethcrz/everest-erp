@@ -30,6 +30,8 @@ PERMISOS: dict[str, str] = {
     "reportes.generar": "Generar y descargar los informes del mes",
     "bitacora.ver": "Consultar la bitácora y revertir desde ella",
     "datos.importar": "Importar productos, clientes y ventas desde Excel",
+    "modulos.gestionar": "Activar y desactivar módulos del sistema",
+    "sistema.reiniciar": "Reiniciar el sistema y descargar sus respaldos",
 }
 
 PERMISOS_VENDEDOR = [

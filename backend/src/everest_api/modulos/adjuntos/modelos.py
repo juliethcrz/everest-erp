@@ -12,6 +12,8 @@ class EntidadAdjunto(StrEnum):
     COMPRA = "COMPRA"
     GASTO = "GASTO"
     EMPRESA = "EMPRESA"
+    # Copia de los datos que se borraron al reiniciar el sistema (RF-068)
+    RESPALDO = "RESPALDO"
 
 
 class Adjunto(ConId, ConFechas, ConAutor, ConBorradoLogico, Base):

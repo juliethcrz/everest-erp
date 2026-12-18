@@ -36,6 +36,8 @@ REGLAS = {
     EntidadAdjunto.GASTO: Reglas(ver="gastos.ver", gestionar="gastos.registrar"),
     # El logo lo ve cualquiera que haya iniciado sesión: sale en pantallas y documentos
     EntidadAdjunto.EMPRESA: Reglas(ver=None, gestionar="configuracion.gestionar"),
+    # Un respaldo trae todos los datos del negocio: solo quien puede reiniciar lo descarga
+    EntidadAdjunto.RESPALDO: Reglas(ver="sistema.reiniciar", gestionar="sistema.reiniciar"),
 }
 
 
@@ -61,7 +63,7 @@ def _nombre_seguro(nombre: str | None, extension: str) -> str:
 def _id_del_registro(
     sesion: Session, entidad: EntidadAdjunto, entidad_id: uuid.UUID | None
 ) -> uuid.UUID:
-    if entidad is EntidadAdjunto.EMPRESA:
+    if entidad in (EntidadAdjunto.EMPRESA, EntidadAdjunto.RESPALDO):
         empresa_id: uuid.UUID | None = sesion.scalar(select(Empresa.id))
         if empresa_id is None:
             raise NoEncontrado("La empresa aún no está configurada")
@@ -107,6 +109,8 @@ def subir(
     datos: bytes,
     actor: UsuarioActual,
 ) -> Adjunto:
+    if entidad is EntidadAdjunto.RESPALDO:
+        raise ErrorDeNegocio("Los respaldos solo los crea el sistema al reiniciar")
     exigir(actor, REGLAS[entidad].gestionar)
     registro_id = _id_del_registro(sesion, entidad, entidad_id)
     es_logo = entidad is EntidadAdjunto.EMPRESA
@@ -204,7 +208,7 @@ def _cambiar_estado(
         if adjunto.entidad is EntidadAdjunto.EMPRESA:
             for otro in _activos(sesion, adjunto.entidad, adjunto.entidad_id):
                 otro.activo = False
-        else:
+        elif adjunto.entidad is not EntidadAdjunto.RESPALDO:
             cuantos = sesion.scalar(
                 select(func.count()).where(
                     Adjunto.entidad == adjunto.entidad,

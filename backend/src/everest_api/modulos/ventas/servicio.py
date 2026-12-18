@@ -30,6 +30,8 @@ from everest_api.modulos.inventario.peps import LoteDisponible, StockInsuficient
 from everest_api.modulos.inventario.servicio import validar_sede
 from everest_api.modulos.nucleo import auditoria
 from everest_api.modulos.nucleo.secuencias import siguiente_numero
+from everest_api.modulos.sistema import modulos
+from everest_api.modulos.sistema.modelos import CodigoModulo
 from everest_api.modulos.terceros.modelos import Tercero
 from everest_api.modulos.ventas.esquemas import (
     ItemVentaSalida,
@@ -211,6 +213,8 @@ def registrar_venta(
 
     validar_sede(sesion, datos.sede_id)
     a_credito = datos.forma_pago == FormaPago.CREDITO
+    if a_credito and not modulos.esta_activo(sesion, CodigoModulo.CARTERA):
+        raise ErrorDeNegocio("Para vender a crédito hay que activar el módulo de Cartera")
     cliente = _cliente(sesion, datos.cliente_id, bloquear=a_credito or datos.saldo_aplicado > 0)
     ids = [item.variante_id for item in datos.items]
     variantes = _variantes(sesion, ids)
