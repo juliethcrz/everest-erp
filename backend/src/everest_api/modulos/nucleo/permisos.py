@@ -27,6 +27,8 @@ PERMISOS: dict[str, str] = {
     "estadisticas.ver": "Ver las estadísticas del negocio",
     "proyecciones.ver": "Ver proyecciones y cambiar sus supuestos",
     "inteligencia.simular": "Usar los simuladores y recomendaciones",
+    "reportes.generar": "Generar y descargar los informes del mes",
+    "bitacora.ver": "Consultar la bitácora y revertir desde ella",
 }
 
 PERMISOS_VENDEDOR = [

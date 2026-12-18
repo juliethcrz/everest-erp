@@ -42,8 +42,10 @@ def fecha_hora(momento: datetime) -> str:
 
 
 class DocumentoPDF(FPDF):
-    def __init__(self, empresa: Empresa, titulo: str, numero: str) -> None:
-        super().__init__(format="Letter", unit="mm")
+    def __init__(
+        self, empresa: Empresa, titulo: str, numero: str, horizontal: bool = False
+    ) -> None:
+        super().__init__(orientation="L" if horizontal else "P", format="Letter", unit="mm")
         self.empresa = empresa
         self.titulo = titulo
         self.numero = numero
@@ -104,21 +106,59 @@ class DocumentoPDF(FPDF):
         self.set_xy(x + ancho, y)
 
     def tabla(
-        self, encabezados: list[str], filas: list[list[str]], anchos: list[float], derecha: set[int]
+        self,
+        encabezados: list[str],
+        filas: list[list[str]],
+        anchos: list[float],
+        derecha: set[int],
+        destacar_ultima: bool = False,
     ) -> None:
-        self.set_font("Lato", "B", 8)
-        self.set_fill_color(*AZUL_NOCHE)
-        self.set_text_color(255, 255, 255)
-        for i, texto in enumerate(encabezados):
-            self.cell(anchos[i], 8, texto.upper(), fill=True, align="R" if i in derecha else "L")
-        self.ln()
-        self.set_font("Lato", "", 9)
-        self.set_text_color(*AZUL_NOCHE)
-        for n, fila in enumerate(filas):
-            self.set_fill_color(*(GRIS_CLARO if n % 2 else (255, 255, 255)))
-            for i, texto in enumerate(fila):
-                self.cell(anchos[i], 7, texto, fill=True, align="R" if i in derecha else "L")
+        """Tabla con el encabezado repetido en cada página y textos recortados a su celda."""
+        self.c_margin = 2  # aire entre columnas: un número a la derecha no se pega al texto
+
+        def encabezado() -> None:
+            self.set_font("Lato", "B", 8)
+            self.set_fill_color(*AZUL_NOCHE)
+            self.set_text_color(255, 255, 255)
+            for i, texto in enumerate(encabezados):
+                self.cell(
+                    anchos[i],
+                    8,
+                    self._cabe(texto.upper(), anchos[i]),
+                    fill=True,
+                    align="R" if i in derecha else "L",
+                )
             self.ln()
+            self.set_font("Lato", "", 9)
+            self.set_text_color(*AZUL_NOCHE)
+
+        encabezado()
+        for n, fila in enumerate(filas):
+            if self.will_page_break(7):
+                self.add_page()
+                encabezado()
+            self.set_fill_color(*(GRIS_CLARO if n % 2 else (255, 255, 255)))
+            if destacar_ultima and n == len(filas) - 1:
+                self.set_font("Lato", "B", 9)
+                self.set_fill_color(*GRIS_CLARO)
+            for i, texto in enumerate(fila):
+                self.cell(
+                    anchos[i],
+                    7,
+                    self._cabe(texto, anchos[i]),
+                    fill=True,
+                    align="R" if i in derecha else "L",
+                )
+            self.ln()
+
+    def _cabe(self, texto: str, ancho: float) -> str:
+        """Recorta con puntos suspensivos lo que no cabe en la celda."""
+        disponible = ancho - 2 * self.c_margin
+        if self.get_string_width(texto) <= disponible:
+            return texto
+        while texto and self.get_string_width(texto + "…") > disponible:
+            texto = texto[:-1]
+        return texto + "…"
 
     def totales(self, lineas: list[tuple[str, str, bool]]) -> None:
         """Bloque de totales alineado a la derecha; las líneas marcadas van destacadas."""

@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from everest_api.core.errores import registrar_manejadores
 from everest_api.modulos.auth.rutas import router as router_auth
+from everest_api.modulos.bitacora.rutas import router as router_bitacora
 from everest_api.modulos.cartera.rutas import router as router_cartera
 from everest_api.modulos.catalogo.rutas import router as router_catalogo
 from everest_api.modulos.clientes.rutas import router as router_clientes
@@ -15,6 +16,7 @@ from everest_api.modulos.gastos.rutas import router as router_gastos
 from everest_api.modulos.inteligencia.rutas import router as router_inteligencia
 from everest_api.modulos.inventario.rutas import router as router_inventario
 from everest_api.modulos.proyecciones.rutas import router as router_proyecciones
+from everest_api.modulos.reportes.rutas import router as router_reportes
 from everest_api.modulos.tablero.rutas import router as router_tablero
 from everest_api.modulos.terceros.rutas import router as router_proveedores
 from everest_api.modulos.territorio.rutas import router as router_territorio
@@ -45,6 +47,8 @@ for router in (
     router_estadisticas,
     router_proyecciones,
     router_inteligencia,
+    router_reportes,
+    router_bitacora,
 ):
     app.include_router(router)
 

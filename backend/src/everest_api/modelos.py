@@ -8,6 +8,7 @@ from everest_api.modulos.gastos import modelos as gastos
 from everest_api.modulos.inventario import modelos as inventario
 from everest_api.modulos.nucleo import modelos as nucleo
 from everest_api.modulos.proyecciones import modelos as proyecciones
+from everest_api.modulos.reportes import modelos as reportes
 from everest_api.modulos.terceros import modelos as terceros
 from everest_api.modulos.territorio import modelos as territorio
 from everest_api.modulos.ventas import modelos as ventas
@@ -21,6 +22,7 @@ __all__ = [
     "inventario",
     "nucleo",
     "proyecciones",
+    "reportes",
     "terceros",
     "territorio",
     "ventas",
