@@ -1,12 +1,20 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, HTTPException, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Cookie, HTTPException, Request, Response, status
 
 from everest_api.core.config import obtener_configuracion
 from everest_api.core.contrasenas import ContrasenaDebil
+from everest_api.core.correo import enviar
 from everest_api.modulos.auth import servicio
 from everest_api.modulos.auth.dependencias import SesionBD, UsuarioAutenticado
-from everest_api.modulos.auth.esquemas import CambioContrasena, Credenciales, Sesion, UsuarioActual
+from everest_api.modulos.auth.esquemas import (
+    CambioContrasena,
+    Credenciales,
+    Restablecimiento,
+    Sesion,
+    SolicitudRecuperacion,
+    UsuarioActual,
+)
 
 router = APIRouter(prefix="/api/auth", tags=["autenticación"])
 
@@ -101,3 +109,36 @@ def cambiar_contrasena(
     respuesta = Response(status_code=status.HTTP_204_NO_CONTENT)
     respuesta.delete_cookie(COOKIE_REFRESCO, path="/api/auth")
     return respuesta
+
+
+@router.post("/recuperar", status_code=status.HTTP_202_ACCEPTED)
+def recuperar(
+    datos: SolicitudRecuperacion, sesion: SesionBD, request: Request, tareas: BackgroundTasks
+) -> dict[str, str]:
+    ip = request.client.host if request.client else None
+    correo = servicio.solicitar_recuperacion(sesion, datos.correo, ip)
+    if correo is not None:
+        # El envío va después de responder: la respuesta tarda lo mismo exista o no la
+        # cuenta, y no se puede deducir por el tiempo
+        tareas.add_task(enviar, correo)
+    return {
+        "detail": "Si el correo está registrado, te llegará un enlace para restablecer la "
+        "contraseña. Revisa también la carpeta de spam."
+    }
+
+
+@router.post("/restablecer", status_code=status.HTTP_204_NO_CONTENT)
+def restablecer(datos: Restablecimiento, sesion: SesionBD, request: Request) -> Response:
+    ip = request.client.host if request.client else None
+    try:
+        servicio.restablecer_contrasena(sesion, datos.token, datos.nueva, ip)
+    except servicio.EnlaceInvalido:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El enlace no es válido o ya venció. Pide uno nuevo.",
+        ) from None
+    except ContrasenaDebil as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(error)
+        ) from None
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

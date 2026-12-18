@@ -97,6 +97,22 @@ class Usuario(ConId, ConFechas, ConAutor, ConBorradoLogico, Base):
     roles: Mapped[list[Rol]] = relationship(secondary=usuarios_roles)
 
 
+class TokenRecuperacion(ConId, Base):
+    """Enlace para restablecer la contraseña (RF-007). Se guarda solo su huella SHA-256:
+    quien lea la base no puede usar los enlaces."""
+
+    __tablename__ = "tokens_recuperacion"
+
+    usuario_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("usuarios.id", ondelete="CASCADE"), index=True
+    )
+    hash_token: Mapped[str] = mapped_column(String(64), unique=True)
+    expira_en: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    usado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ip: Mapped[str | None] = mapped_column(String(45))
+    creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class TokenRefresco(ConId, Base):
     """Se guarda solo el hash: si alguien lee la tabla, no puede usar los tokens."""
 

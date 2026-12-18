@@ -1,6 +1,7 @@
 from functools import lru_cache
+from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,6 +22,21 @@ class Configuracion(BaseSettings):
     cookie_segura: bool = True
     max_intentos_ingreso: int = 5
     minutos_bloqueo: int = 15
+
+    # Recuperación de contraseña (RF-007): el enlace sirve una vez y vence pronto
+    minutos_enlace_recuperacion: int = 15
+    max_recuperaciones_por_hora: int = 3
+    # Dónde vive la pantalla que abre el enlace del correo
+    url_frontend: str = "http://localhost:5173"
+
+    # Correo: en desarrollo y pruebas solo se registra; en la nube sale por Brevo (SMTP)
+    correo_modo: Literal["registro", "smtp"] = "registro"
+    smtp_servidor: str = "smtp-relay.brevo.com"
+    smtp_puerto: int = 587
+    smtp_usuario: str | None = None
+    smtp_clave: SecretStr | None = None
+    correo_remitente: str = "no-responder@everest.local"
+    nombre_remitente: str = "Everest ERP"
 
     @property
     def url_sqlalchemy(self) -> str:

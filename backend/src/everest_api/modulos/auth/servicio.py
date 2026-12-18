@@ -1,12 +1,14 @@
 import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
+from html import escape
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
 
 from everest_api.core import contrasenas
 from everest_api.core.config import obtener_configuracion
+from everest_api.core.correo import Correo
 from everest_api.core.seguridad import (
     crear_token_acceso,
     generar_token_refresco,
@@ -16,7 +18,7 @@ from everest_api.core.seguridad import (
 )
 from everest_api.modulos.auth.esquemas import Sesion, UsuarioActual
 from everest_api.modulos.nucleo import auditoria
-from everest_api.modulos.nucleo.modelos import Rol, TokenRefresco, Usuario
+from everest_api.modulos.nucleo.modelos import Rol, TokenRecuperacion, TokenRefresco, Usuario
 
 # Se verifica contra este hash aunque el correo no exista, para que el tiempo
 # de respuesta no revele qué correos están registrados
@@ -199,6 +201,118 @@ def cambiar_contrasena(
         entidad="Usuario",
         entidad_id=usuario.id,
         accion="CAMBIAR_CONTRASENA",
+        usuario_id=usuario.id,
+        usuario_correo=usuario.correo,
+        ip=ip,
+    )
+    sesion.commit()
+
+
+# --- Recuperar la contraseña por correo (RF-007) -----------------------------------
+
+
+class EnlaceInvalido(Exception):
+    """El enlace no existe, ya se usó o venció: los tres casos se responden igual."""
+
+
+def _correo_de_recuperacion(usuario: Usuario, enlace: str, minutos: int) -> Correo:
+    nombre = usuario.nombre.split()[0]
+    texto = (
+        f"Hola {nombre}:\n\n"
+        "Pediste restablecer tu contraseña de Everest ERP. Abre este enlace para elegir una "
+        f"nueva. Sirve una sola vez y vence en {minutos} minutos.\n\n{enlace}\n\n"
+        "Si no fuiste tú, ignora este correo: tu contraseña sigue siendo la misma."
+    )
+    html = (
+        f"<p>Hola {escape(nombre)}:</p>"
+        "<p>Pediste restablecer tu contraseña de Everest ERP. El enlace sirve una sola vez "
+        f"y vence en {minutos} minutos.</p>"
+        f'<p><a href="{escape(enlace)}" style="background:#2E7CF6;color:#fff;padding:10px 18px;'
+        'border-radius:6px;text-decoration:none">Elegir una contraseña nueva</a></p>'
+        '<p style="color:#646E82">Si no fuiste tú, ignora este correo: tu contraseña sigue '
+        "siendo la misma.</p>"
+    )
+    return Correo(usuario.correo, "Restablece tu contraseña de Everest ERP", texto, html)
+
+
+def solicitar_recuperacion(sesion: Session, correo: str, ip: str | None) -> Correo | None:
+    """Prepara el correo con el enlace, si corresponde. Quien llama responde siempre lo
+    mismo, exista o no la cuenta: así nadie averigua qué correos tienen usuario."""
+    config = obtener_configuracion()
+    usuario = _cargar_usuario(sesion, correo=correo.strip().lower(), activo=True)
+    if usuario is None:
+        return None
+    ahora = datetime.now(UTC)
+    recientes = sesion.scalar(
+        select(func.count()).where(
+            TokenRecuperacion.usuario_id == usuario.id,
+            TokenRecuperacion.creado_en >= ahora - timedelta(hours=1),
+        )
+    )
+    if (recientes or 0) >= config.max_recuperaciones_por_hora:
+        # Alguien insiste: no se le llena la bandeja a la usuaria
+        return None
+    # Un enlace nuevo deja sin efecto los anteriores que no se usaron
+    sesion.execute(
+        update(TokenRecuperacion)
+        .where(TokenRecuperacion.usuario_id == usuario.id, TokenRecuperacion.usado_en.is_(None))
+        .values(expira_en=ahora)
+    )
+    token = secrets.token_urlsafe(32)
+    sesion.add(
+        TokenRecuperacion(
+            usuario_id=usuario.id,
+            hash_token=hashear_token_refresco(token),
+            expira_en=ahora + timedelta(minutes=config.minutos_enlace_recuperacion),
+            ip=ip,
+        )
+    )
+    auditoria.registrar(
+        sesion,
+        entidad="Usuario",
+        entidad_id=usuario.id,
+        accion="SOLICITAR_RECUPERACION",
+        usuario_id=usuario.id,
+        usuario_correo=usuario.correo,
+        ip=ip,
+    )
+    sesion.commit()
+    enlace = f"{config.url_frontend.rstrip('/')}/restablecer?token={token}"
+    return _correo_de_recuperacion(usuario, enlace, config.minutos_enlace_recuperacion)
+
+
+def restablecer_contrasena(sesion: Session, token: str, nueva: str, ip: str | None) -> None:
+    """Usa el enlace una sola vez: cambia la contraseña, desbloquea la cuenta y cierra
+    todas las sesiones abiertas, por si alguien más la estaba usando."""
+    ahora = datetime.now(UTC)
+    registro = sesion.scalars(
+        select(TokenRecuperacion)
+        .where(
+            TokenRecuperacion.hash_token == hashear_token_refresco(token),
+            TokenRecuperacion.usado_en.is_(None),
+            TokenRecuperacion.expira_en > ahora,
+        )
+        .with_for_update()
+    ).one_or_none()
+    if registro is None:
+        raise EnlaceInvalido
+    usuario = _cargar_usuario(sesion, id=registro.usuario_id, activo=True)
+    if usuario is None:
+        raise EnlaceInvalido
+    contrasenas.validar(nueva, correo=usuario.correo, nombre=usuario.nombre)
+
+    registro.usado_en = ahora
+    usuario.hash_contrasena = hashear_contrasena(nueva)
+    usuario.debe_cambiar_contrasena = False
+    usuario.intentos_fallidos = 0
+    usuario.bloqueado_hasta = None
+    usuario.version_token += 1
+    revocar_sesiones(sesion, usuario.id, ahora)
+    auditoria.registrar(
+        sesion,
+        entidad="Usuario",
+        entidad_id=usuario.id,
+        accion="RESTABLECER_CONTRASENA",
         usuario_id=usuario.id,
         usuario_correo=usuario.correo,
         ip=ip,

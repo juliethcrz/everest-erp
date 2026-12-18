@@ -19,6 +19,15 @@ class UsuarioActual(BaseModel):
     debe_cambiar_contrasena: bool = False
 
 
+class SolicitudRecuperacion(BaseModel):
+    correo: str = Field(min_length=3, max_length=120)
+
+
+class Restablecimiento(BaseModel):
+    token: str = Field(min_length=20, max_length=100)
+    nueva: str = Field(min_length=1, max_length=200)
+
+
 class CambioContrasena(BaseModel):
     actual: str = Field(min_length=1, max_length=200)
     nueva: str = Field(min_length=1, max_length=200)
