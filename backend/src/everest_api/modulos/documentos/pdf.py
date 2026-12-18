@@ -4,6 +4,7 @@ Con fpdf2, que es Python puro: no necesita librerías del sistema operativo y la
 Docker sigue siendo liviana.
 """
 
+import io
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
@@ -43,12 +44,18 @@ def fecha_hora(momento: datetime) -> str:
 
 class DocumentoPDF(FPDF):
     def __init__(
-        self, empresa: Empresa, titulo: str, numero: str, horizontal: bool = False
+        self,
+        empresa: Empresa,
+        titulo: str,
+        numero: str,
+        horizontal: bool = False,
+        logo: bytes | None = None,
     ) -> None:
         super().__init__(orientation="L" if horizontal else "P", format="Letter", unit="mm")
         self.empresa = empresa
         self.titulo = titulo
         self.numero = numero
+        self.logo = logo
         self.add_font("Lato", "", FUENTES / "Lato-Regular.ttf")
         self.add_font("Lato", "B", FUENTES / "Lato-Bold.ttf")
         self.set_auto_page_break(auto=True, margin=22)
@@ -58,30 +65,47 @@ class DocumentoPDF(FPDF):
         self.set_creator("Everest ERP")
         self.add_page()
 
+    def _poner_logo(self) -> float:
+        """Dibuja el logo a la izquierda y devuelve cuánto ocupa a lo ancho."""
+        if not self.logo:
+            return 0
+        alto = 16.0
+        imagen = self.image(io.BytesIO(self.logo), x=16, y=14, h=alto)
+        return float(imagen.rendered_width) + 4
+
     def header(self) -> None:
+        margen = 16 + self._poner_logo()
+        # Nombre y datos no invaden la columna del título y el número, a la derecha
+        ancho = self.w - 76 - margen - 2
+        self.set_xy(margen, 16)
         self.set_font("Lato", "B", 18)
         self.set_text_color(*AZUL_NOCHE)
-        self.cell(0, 8, self.empresa.nombre.upper(), new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        nombre = self._cabe(self.empresa.nombre.upper(), ancho)
+        self.cell(ancho, 8, nombre, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
         self.set_font("Lato", "", 9)
         self.set_text_color(*GRIS)
-        datos = [
-            f"NIT {self.empresa.nit}" if self.empresa.nit else None,
-            self.empresa.direccion,
-            self.empresa.ciudad,
-            self.empresa.telefono,
-            self.empresa.correo,
+        lineas = [
+            [
+                f"NIT {self.empresa.nit}" if self.empresa.nit else None,
+                self.empresa.direccion,
+            ],
+            [self.empresa.ciudad, self.empresa.telefono, self.empresa.correo],
         ]
-        self.cell(0, 5, " · ".join(d for d in datos if d), new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        for datos in lineas:
+            texto = " · ".join(d for d in datos if d)
+            if texto:
+                self.set_x(margen)
+                self.cell(ancho, 4.5, self._cabe(texto, ancho), new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
         # Título y número a la derecha, en la misma altura del nombre
-        self.set_xy(-86, 16)
+        self.set_xy(-76, 16)
         self.set_font("Lato", "", 9)
-        self.cell(70, 5, self.titulo.upper(), align="R", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
-        self.set_x(-86)
+        self.cell(60, 5, self.titulo.upper(), align="R", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        self.set_x(-76)
         self.set_font("Lato", "B", 16)
         self.set_text_color(*AZUL)
-        self.cell(70, 8, self.numero, align="R", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
-        self.set_y(34)
+        self.cell(60, 8, self.numero, align="R", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        self.set_y(36)
         self.set_draw_color(*AZUL)
         self.set_line_width(0.6)
         self.line(16, self.get_y(), self.w - 16, self.get_y())

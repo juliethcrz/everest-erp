@@ -11,7 +11,9 @@ dependencies = [
     "defusedxml>=0.7.1",
     "fastapi>=0.166.0",
     "fpdf2>=2.9.0",
+    "google-cloud-storage>=3.18.2",
     "openpyxl>=3.1.5",
+    "pillow>=13.0.0",
     "psycopg[binary]>=3.3.10",
     "pwdlib[argon2]>=0.4.2",
     "pydantic-settings>=2.16.4",
@@ -53,8 +55,8 @@ strict = true
 files = ["src", "tests"]
 
 [[tool.mypy.overrides]]
-# xlrd (lector de .xls antiguos) no publica tipos
-module = ["xlrd", "xlrd.*"]
+# xlrd (lector de .xls antiguos) y el cliente de Cloud Storage no publican tipos
+module = ["xlrd", "xlrd.*", "google.cloud", "google.cloud.*", "google.api_core.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

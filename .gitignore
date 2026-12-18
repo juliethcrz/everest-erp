@@ -11,6 +11,8 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .coverage
+# Adjuntos guardados en desarrollo: en la nube van a Cloud Storage
+.archivos/
 htmlcov/
 
 # Node y frontend

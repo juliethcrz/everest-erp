@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from everest_api.core.errores import registrar_manejadores
+from everest_api.modulos.adjuntos.rutas import router as router_adjuntos
 from everest_api.modulos.auth.rutas import router as router_auth
 from everest_api.modulos.bitacora.rutas import router as router_bitacora
 from everest_api.modulos.cartera.rutas import router as router_cartera
@@ -51,6 +52,7 @@ for router in (
     router_reportes,
     router_bitacora,
     router_importacion,
+    router_adjuntos,
 ):
     app.include_router(router)
 

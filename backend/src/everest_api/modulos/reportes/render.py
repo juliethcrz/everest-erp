@@ -47,9 +47,9 @@ def texto(valor: Valor, tipo: Tipo) -> str:
 # --- PDF --------------------------------------------------------------------------
 
 
-def a_pdf(informe: Informe, empresa: Empresa) -> bytes:
+def a_pdf(informe: Informe, empresa: Empresa, logo: bytes | None = None) -> bytes:
     anchas = any(len(h.columnas) > COLUMNAS_PARA_HORIZONTAL for h in informe.hojas)
-    pdf = DocumentoPDF(empresa, informe.titulo, informe.codigo, horizontal=anchas)
+    pdf = DocumentoPDF(empresa, informe.titulo, informe.codigo, horizontal=anchas, logo=logo)
     pdf.etiqueta_valor("Período", informe.periodo, 70)
     pdf.etiqueta_valor("Generado", fecha_hora(datetime.now(BOGOTA)), 60)
     pdf.ln(14)

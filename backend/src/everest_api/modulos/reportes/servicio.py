@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from everest_api.core.errores import ErrorDeNegocio, NoEncontrado
+from everest_api.modulos.adjuntos.servicio import logo_en_bytes
 from everest_api.modulos.auth.esquemas import UsuarioActual
 from everest_api.modulos.compras.modelos import Compra, EstadoCompra
 from everest_api.modulos.configuracion.servicio import obtener_empresa
@@ -78,7 +79,11 @@ def _construir(sesion: Session, codigo: str, c: Contexto, formato: Formato) -> A
         raise NoEncontrado("Ese informe no existe")
     informe = definicion.construir(sesion, c)
     empresa = obtener_empresa(sesion)
-    contenido = a_pdf(informe, empresa) if formato == Formato.PDF else a_excel(informe, empresa)
+    contenido = (
+        a_pdf(informe, empresa, logo_en_bytes(sesion))
+        if formato == Formato.PDF
+        else a_excel(informe, empresa)
+    )
     tipo, extension = TIPOS[formato]
     return Archivo(contenido, f"{informe.codigo} {definicion.nombre}.{extension}", tipo)
 

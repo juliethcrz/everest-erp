@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from everest_api.core.errores import ErrorDeNegocio, NoEncontrado
 from everest_api.core.seguridad import crear_enlace_documento
+from everest_api.modulos.adjuntos.servicio import logo_en_bytes
 from everest_api.modulos.cartera import servicio as cartera
 from everest_api.modulos.cartera.modelos import CuentaPorCobrar, ReciboPago
 from everest_api.modulos.configuracion.servicio import obtener_empresa
@@ -52,7 +53,9 @@ def _lugar(cliente: Tercero) -> str:
 def comprobante_venta(sesion: Session, venta_id: uuid.UUID) -> tuple[bytes, str]:
     venta = obtener_venta(sesion, venta_id)
     cliente = _cliente(sesion, venta.cliente_id)
-    pdf = DocumentoPDF(obtener_empresa(sesion), "Comprobante de venta", venta.numero)
+    pdf = DocumentoPDF(
+        obtener_empresa(sesion), "Comprobante de venta", venta.numero, logo=logo_en_bytes(sesion)
+    )
 
     documento = (
         f"{venta.cliente_tipo_documento.value} {venta.cliente_numero_documento}"
@@ -117,7 +120,9 @@ def recibo_de_abono(sesion: Session, recibo_id: uuid.UUID) -> tuple[bytes, str]:
         raise NoEncontrado("El recibo no existe")
     detalle = cartera.obtener_recibo(sesion, recibo_id)
     cliente = _cliente(sesion, recibo.cliente_id)
-    pdf = DocumentoPDF(obtener_empresa(sesion), "Recibo de abono", recibo.numero)
+    pdf = DocumentoPDF(
+        obtener_empresa(sesion), "Recibo de abono", recibo.numero, logo=logo_en_bytes(sesion)
+    )
 
     pdf.etiqueta_valor("Recibimos de", cliente.nombre, 80)
     pdf.etiqueta_valor("Medio de pago", MEDIOS[recibo.medio_pago], 40)

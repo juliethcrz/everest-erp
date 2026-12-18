@@ -29,6 +29,11 @@ class Configuracion(BaseSettings):
     # Dónde vive la pantalla que abre el enlace del correo
     url_frontend: str = "http://localhost:5173"
 
+    # Adjuntos: en desarrollo van a una carpeta local; en la nube, a Google Cloud Storage
+    almacen_modo: Literal["local", "gcs"] = "local"
+    carpeta_archivos: str = ".archivos"
+    gcs_bucket: str | None = None
+
     # Correo: en desarrollo y pruebas solo se registra; en la nube sale por Brevo (SMTP)
     correo_modo: Literal["registro", "smtp"] = "registro"
     smtp_servidor: str = "smtp-relay.brevo.com"
