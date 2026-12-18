@@ -157,8 +157,26 @@ def punto_de_equilibrio(gastos_fijos: Decimal, margen_bruto_pct: Decimal) -> Dec
 class FlujoDeCaja:
     """Plata que de verdad entró y salió: no lo vendido, que puede estar fiado."""
 
-    entro: Decimal
-    salio: Decimal
+    cobrado_de_contado: Decimal
+    abonos_de_cartera: Decimal
+    reembolsos_de_proveedores: Decimal
+    gastos: Decimal
+    compras_de_contado: Decimal
+    pagos_a_proveedores: Decimal
+    reembolsos_a_clientes: Decimal
+
+    @property
+    def entro(self) -> Decimal:
+        return self.cobrado_de_contado + self.abonos_de_cartera + self.reembolsos_de_proveedores
+
+    @property
+    def salio(self) -> Decimal:
+        return (
+            self.gastos
+            + self.compras_de_contado
+            + self.pagos_a_proveedores
+            + self.reembolsos_a_clientes
+        )
 
     @property
     def neto(self) -> Decimal:
@@ -214,6 +232,11 @@ def flujo_de_caja(sesion: Session, periodo: Periodo) -> FlujoDeCaja:
         )
     )
     return FlujoDeCaja(
-        entro=contado + abonos + reembolsos_proveedor,
-        salio=gastos(sesion, periodo) + compras + pagos_proveedor + reembolsos_clientes,
+        cobrado_de_contado=contado,
+        abonos_de_cartera=abonos,
+        reembolsos_de_proveedores=reembolsos_proveedor,
+        gastos=gastos(sesion, periodo),
+        compras_de_contado=compras,
+        pagos_a_proveedores=pagos_proveedor,
+        reembolsos_a_clientes=reembolsos_clientes,
     )

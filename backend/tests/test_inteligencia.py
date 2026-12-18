@@ -164,7 +164,7 @@ def test_caja_contada_y_proyeccion_de_doce_meses(
     ).json()
 
     base = _get(cliente, cabecera, "/api/proyecciones/base")
-    meses = _get(cliente, cabecera, "/api/proyecciones/escenarios/BASE")
+    meses = _get(cliente, cabecera, "/api/proyecciones/escenarios/BASE")["meses"]
 
     assert guardado["caja_contada_el"] == datetime.now(BOGOTA).date().isoformat()
     assert base["caja_hoy"] == "2000000.00"

@@ -84,3 +84,125 @@ class MesProyectado(BaseModel):
     ganancia_operativa: Decimal
     cubre_vivir_pct: Decimal | None
     caja_al_cierre: Decimal | None
+
+
+# --- Proyecciones: los tres escenarios -------------------------------------------
+
+
+class Proyeccion(BaseModel):
+    escenario: Escenario
+    crecimiento_mensual_pct: Decimal
+    meses: list[MesProyectado]
+    vendido_total: Decimal
+    ganancia_operativa_total: Decimal
+    margen_operativo_pct: Decimal
+    mes_pico: str
+    vendido_pico: Decimal
+    pico_sobre_normal_pct: Decimal = Field(description="Cuánto más que un mes normal vende el pico")
+    meses_que_cubren_vivir: int
+
+
+# --- Estado de resultados ---------------------------------------------------------
+
+
+class GastoPorCategoria(BaseModel):
+    categoria: str
+    valor: Decimal
+
+
+class EstadoDeResultados(BaseModel):
+    """La versión formal, la que pide un banco o un contador. Todo sin IVA."""
+
+    mes: str
+    en_curso: bool
+    numero_ventas: int
+    clientas: int
+    ventas_brutas: Decimal = Field(description="A precio de lista")
+    descuentos: Decimal
+    devoluciones: Decimal
+    ventas_netas: Decimal
+    costo_de_ventas: Decimal
+    utilidad_bruta: Decimal
+    margen_bruto_pct: Decimal
+    gastos: Decimal
+    utilidad_operacional: Decimal
+    margen_operacional_pct: Decimal
+    por_cobrar_al_cierre: Decimal
+    por_pagar_al_cierre: Decimal
+    gastos_por_categoria: list[GastoPorCategoria]
+
+
+class EstadosDeResultados(BaseModel):
+    meses: list[EstadoDeResultados]
+    acumulado_del_anio: EstadoDeResultados
+
+
+# --- Punto de equilibrio ----------------------------------------------------------
+
+
+class MetaDelMes(BaseModel):
+    mes: str
+    indice: Decimal
+    minimo: Decimal = Field(description="Para no perder ese mes, según su temporada")
+    meta: Decimal = Field(description="Para vivir de esto ese mes")
+    con_colchon: Decimal
+
+
+class PuntoDeEquilibrio(BaseModel):
+    para_no_perder: Decimal | None = Field(description="Un mes normal: solo los gastos")
+    para_vivir: Decimal | None = Field(description="Un mes normal: gastos, retiro y reinversión")
+    gastos_del_negocio: Decimal
+    retiro_y_reinversion: Decimal
+    margen_bruto_pct: Decimal
+    ultimo_mes: str | None
+    vendido_ultimo_mes: Decimal | None
+    meses_sobre_no_perder: int
+    meses_sobre_vivir: int
+    meses_revisados: int
+    proximos_12: list[MetaDelMes]
+
+
+# --- Balance ----------------------------------------------------------------------
+
+
+class Partida(BaseModel):
+    nombre: str
+    valor: Decimal
+    participacion_pct: Decimal
+
+
+class Balance(BaseModel):
+    fecha: date
+    caja_contada: bool = Field(description="Sin contar la caja, el activo queda incompleto")
+    activos: list[Partida]
+    total_activos: Decimal
+    pasivos: list[Partida]
+    total_pasivos: Decimal
+    patrimonio: Decimal
+    activos_por_cada_peso_de_deuda: Decimal | None
+    no_disponible_pct: Decimal = Field(description="Parte del activo que no es plata hoy")
+
+
+# --- Flujo de caja ----------------------------------------------------------------
+
+
+class MesDeCaja(BaseModel):
+    mes: str
+    proyectado: bool
+    cobrado_de_ventas: Decimal
+    abonos_de_cartera: Decimal
+    pagos_a_proveedores: Decimal
+    gastos: Decimal
+    otros: Decimal = Field(description="Reembolsos: + de proveedores, − a clientas")
+    flujo_del_mes: Decimal
+    caja_al_cerrar: Decimal | None
+
+
+class FlujoDeCajaMensual(BaseModel):
+    meses: list[MesDeCaja]
+    cartera_esperada: Decimal = Field(
+        description="De la cartera de hoy, lo que se espera cobrar en los meses proyectados"
+    )
+    cartera_lenta: Decimal = Field(
+        description="Lo que se espera más allá, de las que tardan en pagar"
+    )
