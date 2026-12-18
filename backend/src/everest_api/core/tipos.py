@@ -13,3 +13,13 @@ def columna_enum(enumeracion: type[StrEnum], nombre: str) -> Enum:
         length=30,
         values_callable=lambda e: [m.value for m in e],
     )
+
+
+class MedioPago(StrEnum):
+    """Por dónde entra o sale la plata: lo usan ventas, cartera y pagos a proveedores."""
+
+    EFECTIVO = "EFECTIVO"
+    NEQUI = "NEQUI"
+    DAVIPLATA = "DAVIPLATA"
+    TRANSFERENCIA = "TRANSFERENCIA"
+    TARJETA = "TARJETA"

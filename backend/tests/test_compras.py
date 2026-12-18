@@ -223,7 +223,7 @@ def test_devolucion_parcial_genera_saldo_sin_el_flete(
     cliente: TestClient, encabezados: Encabezados, escenario: Escenario
 ) -> None:
     cabecera = encabezados(*COMPRADOR)
-    compra_id = _registrar(cliente, cabecera, escenario).json()["id"]
+    compra_id = _registrar(cliente, cabecera, escenario, forma_pago="CONTADO").json()["id"]
 
     devolucion = _devolver(cliente, cabecera, compra_id, escenario.sabana).json()
 
@@ -283,7 +283,7 @@ def test_el_saldo_a_favor_se_usa_en_la_siguiente_compra(
     cliente: TestClient, encabezados: Encabezados, escenario: Escenario
 ) -> None:
     cabecera = encabezados(*COMPRADOR)
-    compra_id = _registrar(cliente, cabecera, escenario).json()["id"]
+    compra_id = _registrar(cliente, cabecera, escenario, forma_pago="CONTADO").json()["id"]
     _devolver(cliente, cabecera, compra_id, escenario.sabana)
 
     exceso = _registrar(cliente, cabecera, escenario, saldo_aplicado="60000.01")
@@ -298,7 +298,7 @@ def test_anular_una_compra_devuelve_el_saldo_que_uso(
     cliente: TestClient, encabezados: Encabezados, escenario: Escenario
 ) -> None:
     cabecera = encabezados(*COMPRADOR)
-    primera = _registrar(cliente, cabecera, escenario).json()["id"]
+    primera = _registrar(cliente, cabecera, escenario, forma_pago="CONTADO").json()["id"]
     _devolver(cliente, cabecera, primera, escenario.sabana)
     segunda = _registrar(cliente, cabecera, escenario, saldo_aplicado="60000").json()["id"]
 

@@ -7,6 +7,7 @@ from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Numeric, St
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from everest_api.core.modelo_base import Base, ConAutor, ConFechas, ConId
+from everest_api.core.tipos import MedioPago as MedioPago  # se usa desde ventas, cartera y pruebas
 from everest_api.core.tipos import columna_enum
 from everest_api.modulos.compras.modelos import FormaReintegro
 from everest_api.modulos.terceros.modelos import TipoDocumento
@@ -15,14 +16,6 @@ from everest_api.modulos.terceros.modelos import TipoDocumento
 class FormaPago(StrEnum):
     CONTADO = "CONTADO"
     CREDITO = "CREDITO"
-
-
-class MedioPago(StrEnum):
-    EFECTIVO = "EFECTIVO"
-    NEQUI = "NEQUI"
-    DAVIPLATA = "DAVIPLATA"
-    TRANSFERENCIA = "TRANSFERENCIA"
-    TARJETA = "TARJETA"
 
 
 class EstadoVenta(StrEnum):

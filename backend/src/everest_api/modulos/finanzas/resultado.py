@@ -26,6 +26,7 @@ from everest_api.modulos.compras.modelos import (
     EstadoCompra,
     FormaPagoCompra,
     FormaReintegro,
+    PagoProveedor,
 )
 from everest_api.modulos.gastos.modelos import EstadoGasto, Gasto
 from everest_api.modulos.ventas.modelos import DevolucionVenta, EstadoVenta, PagoVenta, Venta
@@ -181,19 +182,28 @@ def flujo_de_caja(sesion: Session, periodo: Periodo) -> FlujoDeCaja:
         )
     )
     reembolsos_proveedor = suma(
-        select(func.sum(DevolucionCompra.valor)).where(
+        select(func.sum(DevolucionCompra.valor - DevolucionCompra.aplicado_a_deuda)).where(
             DevolucionCompra.forma_reintegro == FormaReintegro.REEMBOLSO,
             DevolucionCompra.fecha >= inicio,
             DevolucionCompra.fecha < fin,
         )
     )
-    # Sale: los gastos, las compras de contado y lo que se le reembolsó a una clienta
+    # Sale: los gastos, las compras de contado, los pagos a proveedores y lo que se le
+    # reembolsó a una clienta
     compras = suma(
         select(func.sum(Compra.total - Compra.saldo_aplicado)).where(
             Compra.estado == EstadoCompra.REGISTRADA,
             Compra.forma_pago == FormaPagoCompra.CONTADO,
             Compra.fecha >= inicio,
             Compra.fecha < fin,
+        )
+    )
+    # Las compras a crédito salen de la caja cuando se pagan, no cuando se reciben
+    pagos_proveedor = suma(
+        select(func.sum(PagoProveedor.valor)).where(
+            PagoProveedor.anulado_en.is_(None),
+            PagoProveedor.fecha >= inicio,
+            PagoProveedor.fecha < fin,
         )
     )
     reembolsos_clientes = suma(
@@ -205,5 +215,5 @@ def flujo_de_caja(sesion: Session, periodo: Periodo) -> FlujoDeCaja:
     )
     return FlujoDeCaja(
         entro=contado + abonos + reembolsos_proveedor,
-        salio=gastos(sesion, periodo) + compras + reembolsos_clientes,
+        salio=gastos(sesion, periodo) + compras + pagos_proveedor + reembolsos_clientes,
     )

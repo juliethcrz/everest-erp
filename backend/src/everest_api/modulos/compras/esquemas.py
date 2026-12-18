@@ -7,9 +7,11 @@ from typing import Self
 from pydantic import BaseModel, Field, computed_field, model_validator
 
 from everest_api.core.esquemas import EsquemaSalida
+from everest_api.core.tipos import MedioPago
 from everest_api.modulos.catalogo.esquemas import Precio
 from everest_api.modulos.compras.modelos import (
     EstadoCompra,
+    EstadoCuentaPorPagar,
     EstadoOrden,
     FormaPagoCompra,
     FormaReintegro,
@@ -38,6 +40,9 @@ class CompraCrear(BaseModel):
     transportadora: str | None = Field(default=None, max_length=80)
     observaciones: str | None = Field(default=None, max_length=500)
     items: list[ItemCompraCrear] = Field(min_length=1, max_length=100)
+    # A crédito se puede pagar una parte al recibir: el 50 % que cobra Samytex al despachar
+    pago_inicial: Precio = Decimal("0.00")
+    medio_pago_inicial: MedioPago | None = None
 
     @model_validator(mode="after")
     def _validar(self) -> Self:
@@ -47,6 +52,13 @@ class CompraCrear(BaseModel):
         total = sum((i.costo_unitario * i.cantidad for i in self.items), self.transporte)
         if self.saldo_aplicado > total:
             raise ValueError("El saldo aplicado no puede superar el total de la compra")
+        if self.pago_inicial:
+            if self.forma_pago == FormaPagoCompra.CONTADO:
+                raise ValueError("El pago inicial solo aplica a compras a crédito")
+            if self.medio_pago_inicial is None:
+                raise ValueError("Indica con qué se hizo el pago inicial")
+            if self.pago_inicial >= total - self.saldo_aplicado:
+                raise ValueError("Si se paga todo al recibir, la compra es de contado")
         if self.fecha is not None:
             if self.fecha.tzinfo is None:
                 raise ValueError("La fecha debe incluir zona horaria")
@@ -277,3 +289,58 @@ class ResumenCompras(BaseModel):
     flete_mes: Decimal
     flete_mes_pct: Decimal
     saldo_a_favor_proveedores: Decimal
+
+
+# --- Cuentas por pagar (RF-081) ---------------------------------------------------
+
+
+class PagoProveedorCrear(BaseModel):
+    valor: Precio = Field(gt=0)
+    medio_pago: MedioPago
+    referencia: str | None = Field(default=None, max_length=60)
+
+
+class PagoProveedorSalida(EsquemaSalida):
+    id: uuid.UUID
+    numero: str
+    fecha: datetime
+    valor: Decimal
+    medio_pago: MedioPago
+    referencia: str | None
+    anulado_en: datetime | None
+    motivo_anulacion: str | None
+
+
+class CuentaPorPagarSalida(BaseModel):
+    id: uuid.UUID
+    compra_id: uuid.UUID
+    compra_numero: str
+    factura_proveedor: str | None
+    proveedor_id: uuid.UUID
+    proveedor: str
+    fecha_compra: datetime
+    valor_inicial: Decimal
+    pagado: Decimal
+    saldo: Decimal
+    fecha_vencimiento: date
+    dias_para_vencer: int = Field(description="Negativo si ya venció")
+    estado: EstadoCuentaPorPagar
+
+
+class CuentaPorPagarDetalle(CuentaPorPagarSalida):
+    pagos: list[PagoProveedorSalida]
+
+
+class DeudaConProveedor(BaseModel):
+    proveedor_id: uuid.UUID
+    proveedor: str
+    saldo: Decimal
+    vencido: Decimal
+
+
+class ResumenPorPagar(BaseModel):
+    total: Decimal
+    vencido: Decimal
+    vence_en_7_dias: Decimal
+    cuentas: int
+    por_proveedor: list[DeudaConProveedor]

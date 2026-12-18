@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session, selectinload
 from everest_api.core.errores import ErrorDeNegocio, NoEncontrado
 from everest_api.modulos.auth.esquemas import UsuarioActual
 from everest_api.modulos.catalogo.modelos import Variante
+from everest_api.modulos.compras import pagar
 from everest_api.modulos.compras.esquemas import (
     Anulacion,
     CompraCrear,
@@ -32,6 +33,7 @@ from everest_api.modulos.compras.modelos import (
     DevolucionCompra,
     EstadoCompra,
     EstadoOrden,
+    FormaPagoCompra,
     FormaReintegro,
     ItemCompra,
     ItemDevolucionCompra,
@@ -315,6 +317,8 @@ def registrar_compra(
             compra.id,
             actor,
         )
+    if datos.forma_pago == FormaPagoCompra.CREDITO and compra.total > compra.saldo_aplicado:
+        pagar.abrir_cuenta(sesion, compra, datos.pago_inicial, datos.medio_pago_inicial, actor)
 
     auditoria.registrar(
         sesion,
@@ -383,12 +387,14 @@ def anular_compra(
         )
         lote.cantidad_disponible = 0
 
-    if compra.saldo_aplicado:
+    # Lo que ya se había abonado de una compra a crédito no se pierde: queda a favor
+    reintegro = compra.saldo_aplicado + pagar.anular_cuenta(sesion, compra.id)
+    if reintegro:
         _mover_saldo(
             sesion,
             compra.proveedor_id,
             TipoMovimientoSaldo.REINTEGRO_ANULACION,
-            compra.saldo_aplicado,
+            reintegro,
             DOCUMENTO,
             compra.id,
             actor,
@@ -509,12 +515,16 @@ def registrar_devolucion(
             )
         )
 
-    if datos.forma_reintegro == FormaReintegro.SALDO_A_FAVOR:
+    # Si la compra se debía, la devolución rebaja primero esa deuda; solo lo que sobre
+    # queda a favor o se reembolsa
+    devolucion.aplicado_a_deuda = pagar.rebajar_por_devolucion(sesion, compra.id, devolucion.valor)
+    restante = devolucion.valor - devolucion.aplicado_a_deuda
+    if restante and datos.forma_reintegro == FormaReintegro.SALDO_A_FAVOR:
         _mover_saldo(
             sesion,
             compra.proveedor_id,
             TipoMovimientoSaldo.ABONO_DEVOLUCION,
-            devolucion.valor,
+            restante,
             DEVOLUCION,
             devolucion.id,
             actor,

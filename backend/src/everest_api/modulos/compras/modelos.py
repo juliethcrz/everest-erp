@@ -8,7 +8,7 @@ from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Index, Numer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from everest_api.core.modelo_base import Base, ConAutor, ConFechas, ConId
-from everest_api.core.tipos import columna_enum
+from everest_api.core.tipos import MedioPago, columna_enum
 
 if TYPE_CHECKING:
     from everest_api.modulos.catalogo.modelos import Variante
@@ -178,6 +178,10 @@ class DevolucionCompra(ConId, ConFechas, ConAutor, Base):
     valor: Mapped[Decimal] = mapped_column(Numeric(14, 2))
     # Lo que sale del inventario: el costo con flete. La diferencia es el flete perdido
     costo_inventario: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    # Si la compra se debía, la devolución rebaja primero esa deuda (RF-081)
+    aplicado_a_deuda: Mapped[Decimal] = mapped_column(
+        Numeric(14, 2), default=Decimal(0), server_default="0"
+    )
 
     items: Mapped[list["ItemDevolucionCompra"]] = relationship(  # noqa: UP037
         cascade="all, delete-orphan"
@@ -220,3 +224,58 @@ class MovimientoSaldoProveedor(ConId, Base):
     documento_id: Mapped[uuid.UUID]
     creado_por: Mapped[uuid.UUID | None]
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class EstadoCuentaPorPagar(StrEnum):
+    PENDIENTE = "PENDIENTE"
+    PAGADA = "PAGADA"
+    ANULADA = "ANULADA"
+
+
+class CuentaPorPagar(ConId, ConFechas, Base):
+    """Lo que se le debe a un proveedor por una compra a crédito (RF-081).
+
+    Una por compra: los proveedores cobran factura por factura, no un saldo general.
+    """
+
+    __tablename__ = "cuentas_por_pagar"
+    __table_args__ = (
+        CheckConstraint("saldo BETWEEN 0 AND valor_inicial", name="saldo_valido"),
+        Index("ix_cuentas_por_pagar_pendientes", "estado", "fecha_vencimiento"),
+    )
+
+    compra_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("compras.id"), unique=True)
+    proveedor_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("terceros.id"), index=True)
+    valor_inicial: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    saldo: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    fecha_vencimiento: Mapped[date] = mapped_column(Date)
+    estado: Mapped[EstadoCuentaPorPagar] = mapped_column(
+        columna_enum(EstadoCuentaPorPagar, "estado_cuenta_por_pagar"),
+        default=EstadoCuentaPorPagar.PENDIENTE,
+    )
+
+    compra: Mapped[Compra] = relationship()
+    proveedor: Mapped["Tercero"] = relationship()  # noqa: UP037
+
+
+class PagoProveedor(ConId, Base):
+    """Un pago a una cuenta por pagar. No se borra: se anula con motivo y queda la huella."""
+
+    __tablename__ = "pagos_proveedor"
+    __table_args__ = (CheckConstraint("valor > 0", name="valor_positivo"),)
+
+    numero: Mapped[str] = mapped_column(String(20), unique=True)
+    cuenta_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("cuentas_por_pagar.id"), index=True)
+    proveedor_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("terceros.id"), index=True)
+    fecha: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    valor: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    medio_pago: Mapped[MedioPago] = mapped_column(columna_enum(MedioPago, "medio_pago_proveedor"))
+    referencia: Mapped[str | None] = mapped_column(String(60))
+    clave_idempotencia: Mapped[str] = mapped_column(String(64), unique=True)
+    creado_por: Mapped[uuid.UUID | None]
+    creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    anulado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    anulado_por: Mapped[uuid.UUID | None]
+    motivo_anulacion: Mapped[str | None] = mapped_column(String(300))
+
+    cuenta: Mapped[CuentaPorPagar] = relationship()

@@ -2,22 +2,28 @@ import uuid
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 
 from everest_api.core.esquemas import Pagina
 from everest_api.modulos.auth.dependencias import SesionBD, requiere_permiso
 from everest_api.modulos.auth.esquemas import UsuarioActual
-from everest_api.modulos.compras import servicio
+from everest_api.modulos.compras import pagar, servicio
 from everest_api.modulos.compras.esquemas import (
     Anulacion,
     CompraCrear,
     CompraResumen,
     CompraSalida,
+    CuentaPorPagarDetalle,
+    CuentaPorPagarSalida,
     DevolucionCrear,
     DevolucionSalida,
     MovimientoSaldoSalida,
+    PagoProveedorCrear,
+    ResumenPorPagar,
     SaldoProveedor,
 )
+from everest_api.modulos.compras.modelos import EstadoCuentaPorPagar
+from everest_api.modulos.ventas.rutas import ClaveIdempotencia
 
 router = APIRouter(prefix="/api/compras", tags=["compras"])
 router_saldos = APIRouter(prefix="/api/proveedores", tags=["proveedores"])
@@ -87,3 +93,58 @@ def consultar_saldo(proveedor_id: uuid.UUID, sesion: SesionBD, _: PuedeRegistrar
             for m in servicio.movimientos_saldo(sesion, proveedor_id)
         ],
     )
+
+
+# --- Cuentas por pagar (RF-081) ---------------------------------------------------
+
+# Router propio, registrado antes que el de compras: si no, «/api/compras/{compra_id}»
+# tomaría «cuentas-por-pagar» como si fuera el id de una compra
+router_por_pagar = APIRouter(prefix="/api/compras", tags=["cuentas por pagar"])
+PuedePagar = Annotated[UsuarioActual, Depends(requiere_permiso("compras.pagar"))]
+
+
+@router_por_pagar.get("/cuentas-por-pagar")
+def listar_por_pagar(
+    sesion: SesionBD,
+    _: PuedePagar,
+    estado: EstadoCuentaPorPagar | None = EstadoCuentaPorPagar.PENDIENTE,
+    proveedor_id: uuid.UUID | None = None,
+    limite: Annotated[int, Query(ge=1, le=100)] = 25,
+    desplazamiento: Annotated[int, Query(ge=0)] = 0,
+) -> Pagina[CuentaPorPagarSalida]:
+    cuentas, total = pagar.listar(sesion, estado, proveedor_id, limite, desplazamiento)
+    return Pagina(elementos=cuentas, total=total)
+
+
+@router_por_pagar.get("/cuentas-por-pagar/resumen")
+def resumen_por_pagar(sesion: SesionBD, _: PuedePagar) -> ResumenPorPagar:
+    return pagar.resumen(sesion)
+
+
+@router_por_pagar.get("/cuentas-por-pagar/{cuenta_id}")
+def obtener_por_pagar(
+    cuenta_id: uuid.UUID, sesion: SesionBD, _: PuedePagar
+) -> CuentaPorPagarDetalle:
+    return pagar.obtener(sesion, cuenta_id)
+
+
+@router_por_pagar.post("/cuentas-por-pagar/{cuenta_id}/pagos", status_code=status.HTTP_201_CREATED)
+def pagar_cuenta(
+    cuenta_id: uuid.UUID,
+    datos: PagoProveedorCrear,
+    clave: ClaveIdempotencia,
+    sesion: SesionBD,
+    actor: PuedePagar,
+    respuesta: Response,
+) -> CuentaPorPagarDetalle:
+    cuenta, es_nuevo = pagar.registrar_pago(sesion, cuenta_id, datos, clave, actor)
+    if not es_nuevo:
+        respuesta.status_code = status.HTTP_200_OK
+    return cuenta
+
+
+@router_por_pagar.post("/pagos-proveedor/{pago_id}/anular")
+def anular_pago(
+    pago_id: uuid.UUID, datos: Anulacion, sesion: SesionBD, actor: PuedePagar
+) -> CuentaPorPagarDetalle:
+    return pagar.anular_pago(sesion, pago_id, datos.motivo, actor)

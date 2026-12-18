@@ -8,6 +8,7 @@ PERMISOS: dict[str, str] = {
     "inventario.ajustar": "Registrar ajustes de inventario",
     "compras.registrar": "Registrar compras a proveedores",
     "compras.anular": "Anular compras",
+    "compras.pagar": "Consultar y pagar las cuentas por pagar a proveedores",
     "terceros.ver": "Consultar clientes y proveedores",
     "terceros.gestionar": "Crear y editar clientes y proveedores",
     "ventas.crear": "Registrar ventas",
