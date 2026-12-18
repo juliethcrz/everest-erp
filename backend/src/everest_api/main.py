@@ -13,6 +13,7 @@ from everest_api.modulos.configuracion.rutas import router as router_configuraci
 from everest_api.modulos.documentos.rutas import router as router_documentos
 from everest_api.modulos.estadisticas.rutas import router as router_estadisticas
 from everest_api.modulos.gastos.rutas import router as router_gastos
+from everest_api.modulos.importacion.rutas import router as router_importacion
 from everest_api.modulos.inteligencia.rutas import router as router_inteligencia
 from everest_api.modulos.inventario.rutas import router as router_inventario
 from everest_api.modulos.proyecciones.rutas import router as router_proyecciones
@@ -49,6 +50,7 @@ for router in (
     router_inteligencia,
     router_reportes,
     router_bitacora,
+    router_importacion,
 ):
     app.include_router(router)
 

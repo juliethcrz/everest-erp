@@ -8,6 +8,7 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "alembic>=1.20.1",
+    "defusedxml>=0.7.1",
     "fastapi>=0.166.0",
     "fpdf2>=2.9.0",
     "openpyxl>=3.1.5",
@@ -15,8 +16,10 @@ dependencies = [
     "pwdlib[argon2]>=0.4.2",
     "pydantic-settings>=2.16.4",
     "pyjwt>=2.15.1",
+    "python-multipart>=0.0.20",
     "sqlalchemy>=2.1.10",
     "uvicorn[standard]>=0.56.0",
+    "xlrd>=2.0.1",
 ]
 
 [build-system]
@@ -29,6 +32,7 @@ dev = [
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
+    "types-defusedxml>=0.7.0.20260504",
     "types-openpyxl>=3.1.5.20261216",
 ]
 
@@ -47,6 +51,11 @@ ignore = ["N818"]
 [tool.mypy]
 strict = true
 files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+# xlrd (lector de .xls antiguos) no publica tipos
+module = ["xlrd", "xlrd.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

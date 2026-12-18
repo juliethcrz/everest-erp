@@ -129,7 +129,7 @@ def crear_producto(sesion: Session, datos: ProductoCrear, usuario: UsuarioActual
         variante = _nueva_variante(sesion, producto, datos_variante, numero, usuario.id)
         sesion.add(variante)
         sesion.flush()
-        _registrar_precio(sesion, variante, None, usuario)
+        registrar_precio(sesion, variante, None, usuario)
 
     auditoria.registrar(
         sesion,
@@ -177,7 +177,7 @@ def agregar_variante(
     variante = _nueva_variante(sesion, producto, datos, len(producto.variantes) + 1, usuario.id)
     sesion.add(variante)
     sesion.flush()
-    _registrar_precio(sesion, variante, None, usuario)
+    registrar_precio(sesion, variante, None, usuario)
     sesion.commit()
     sesion.expire(producto)
     return obtener_producto(sesion, producto.id)
@@ -195,7 +195,7 @@ def actualizar_variante(
     for campo, valor in datos.model_dump(exclude_unset=True).items():
         setattr(variante, campo, valor)
     if variante.precio_venta != precio_anterior:
-        _registrar_precio(sesion, variante, precio_anterior, usuario)
+        registrar_precio(sesion, variante, precio_anterior, usuario)
 
     # Los cambios de precio quedan auditados: quién, cuándo, de cuánto a cuánto
     auditoria.registrar(
@@ -213,7 +213,7 @@ def actualizar_variante(
     return variante
 
 
-def _registrar_precio(
+def registrar_precio(
     sesion: Session, variante: Variante, anterior: Decimal | None, usuario: UsuarioActual
 ) -> None:
     sesion.add(
