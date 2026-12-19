@@ -1,0 +1,75 @@
+# Registro de cambios
+
+Todos los cambios importantes del proyecto quedan aquí. El formato sigue
+[Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen
+[Versionado Semántico](https://semver.org/lang/es/). Los códigos RF y RNF remiten al
+catálogo de requisitos del proyecto.
+
+## [Sin publicar]
+
+### Por hacer
+- Frontend en React, TypeScript, Vite y Tailwind CSS: las 12 pantallas del diseño, cierre
+  de sesión por inactividad (RF-105) y sugerencia de llenado (RF-107).
+- Despliegue en Google Cloud Run con Secret Manager, Cloud Storage y respaldos diarios.
+- Envíos automáticos por correo: paquete mensual al contador y resúmenes.
+
+## [0.5.0] - 2026-12-19
+
+Primera versión publicada: el backend completo. 161 rutas de API, 20 migraciones y
+390 pruebas automáticas sobre PostgreSQL.
+
+### Agregado
+
+**Seguridad y acceso**
+- Ingreso con JWT de 15 minutos y sesión renovable por cookie protegida. Cada renovación
+  entrega un token nuevo, y reutilizar uno viejo cierra todas las sesiones (RF-005, RF-006).
+- Contraseñas con Argon2id, mínimo 10 caracteres, rechazo de las más comunes y de los datos
+  personales (RF-008, RNF-09).
+- Bloqueo por intentos fallidos por cuenta y límite por dirección IP contra ataques a
+  muchas cuentas.
+- Recuperación de contraseña por correo con Brevo: enlace de un solo uso que vence a los
+  15 minutos, sin revelar qué correos existen (RF-007).
+- Usuarios y roles creados por el administrador, con contraseña temporal obligatoria de
+  cambiar y cierre inmediato de sesiones al cambiar permisos (RF-010).
+
+**Operación**
+- Catálogo de productos y variantes con historial de precios (RF-032).
+- Inventario por sede con lotes PEPS, kardex y ajustes.
+- Ventas de contado y a crédito con costo PEPS, pago dividido, tope de descuento,
+  idempotencia y control de concurrencia.
+- Cartera: cupo de crédito, abonos desde la deuda más antigua, devoluciones y anulaciones.
+- Compras, órdenes de compra con recepciones parciales, devoluciones a proveedor y cuentas
+  por pagar.
+- Gastos fijos y variables, presupuesto y punto de equilibrio.
+- Clientes con ficha CRM, notas con autor, métricas RFM y municipio del catálogo DANE.
+
+**Análisis y decisiones**
+- Tablero con indicadores del mes, meta, flujo de caja, mapa por territorio y alertas.
+- Estadísticas en 13 bloques con período comparable.
+- Proyecciones: estado de resultados, balance, flujo de caja y punto de equilibrio.
+- Inteligencia de negocio: 8 simuladores con datos reales y panel de recomendaciones.
+
+**Documentos y datos**
+- Comprobantes y recibos en PDF con el logo de la empresa y mensaje listo para
+  WhatsApp.
+- 11 informes en PDF y Excel, paquete para el contador e historial inalterable.
+- Importación de productos, clientes y ventas desde Excel o CSV con vista previa y carga de
+  todo o nada (RF-062).
+- Bitácora de auditoría con filtros y reversión de operaciones (RF-066, RF-067).
+- Adjuntos: soportes de compras y gastos y logo de la empresa, con revisión del contenido,
+  limpieza de metadatos y huella SHA-256 (RF-003, RF-056).
+- Módulos activables: Cartera, Analítica, Planeación, Documentos e Inteligencia (RF-004).
+- Reinicio del sistema con confirmación, contraseña y respaldo previo descargable (RF-068).
+
+### Seguridad
+- Permisos verificados en el servidor en todas las rutas (RNF-10).
+- Auditoría de todo cambio con usuario, IP y estado antes y después. La base rechaza
+  modificarla, borrarla o vaciarla (RNF-12).
+- Encabezados de seguridad (HSTS, CSP, nosniff, anti-iframe), límite de 6 MB por petición
+  y documentación de la API apagada en producción.
+- Dinero en decimal exacto, nunca en punto flotante (RNF-06).
+- CI en cada push: estilo y formato (Ruff), tipos estrictos (mypy), migraciones sin
+  diferencias, pruebas e imagen Docker.
+
+[Sin publicar]: https://github.com/juliethcrz/everest-erp/compare/v0.5.0...develop
+[0.5.0]: https://github.com/juliethcrz/everest-erp/releases/tag/v0.5.0

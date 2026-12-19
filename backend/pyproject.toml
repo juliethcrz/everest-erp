@@ -1,0 +1,65 @@
+[project]
+name = "everest-api"
+version = "0.5.0"
+description = "API de Everest ERP"
+authors = [
+    { name = "Lidya Julieth Lozano Cruz", email = "juliethcruz106@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.20.1",
+    "defusedxml>=0.7.1",
+    "fastapi>=0.166.0",
+    "fpdf2>=2.9.0",
+    "google-cloud-storage>=3.18.2",
+    "openpyxl>=3.1.5",
+    "pillow>=13.0.0",
+    "psycopg[binary]>=3.3.10",
+    "pwdlib[argon2]>=0.4.2",
+    "pydantic-settings>=2.16.4",
+    "pyjwt>=2.15.1",
+    "python-multipart>=0.0.20",
+    "sqlalchemy>=2.1.10",
+    "uvicorn[standard]>=0.56.0",
+    "xlrd>=2.0.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "types-defusedxml>=0.7.0.20260504",
+    "types-openpyxl>=3.1.5.20261216",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "N"]
+# N818 pide el sufijo inglés "Error"; las excepciones se nombran en español (ADR 013)
+ignore = ["N818"]
+
+[tool.ruff.lint.per-file-ignores]
+# Las migraciones las genera Alembic: una restricción CHECK larga no se puede partir
+"migraciones/versiones/*" = ["E501"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+# xlrd (lector de .xls antiguos) y el cliente de Cloud Storage no publican tipos
+module = ["xlrd", "xlrd.*", "google.cloud", "google.cloud.*", "google.api_core.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Una función obsoleta rompe las pruebas: se corrige al aparecer, no cuando ya dejó de existir
+filterwarnings = ["error::DeprecationWarning"]
