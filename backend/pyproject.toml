@@ -1,6 +1,6 @@
 [project]
 name = "everest-api"
-version = "0.1.0"
+version = "0.5.0"
 description = "API de Everest ERP"
 authors = [
     { name = "Lidya Julieth Lozano Cruz", email = "juliethcruz106@gmail.com" }

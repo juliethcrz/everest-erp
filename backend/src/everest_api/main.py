@@ -1,4 +1,5 @@
 from collections.abc import Awaitable, Callable
+from importlib.metadata import version
 
 from fastapi import Depends, FastAPI, Request, Response
 
@@ -50,7 +51,7 @@ def crear_app(config: Configuracion) -> FastAPI:
     produccion = config.entorno == "produccion"
     app = FastAPI(
         title="Everest ERP",
-        version="0.1.0",
+        version=version("everest-api"),
         # El mapa completo de la API solo se publica fuera de producción
         docs_url=None if produccion else "/docs",
         redoc_url=None if produccion else "/redoc",
