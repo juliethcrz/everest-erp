@@ -3,7 +3,17 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import BigInteger, Column, DateTime, ForeignKey, Numeric, String, Table, func
+from sqlalchemy import (
+    BigInteger,
+    Column,
+    DateTime,
+    ForeignKey,
+    Index,
+    Numeric,
+    String,
+    Table,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -139,7 +149,11 @@ class Secuencia(ConId, Base):
 
 
 class RegistroAuditoria(Base):
+    """Solo crece: en la base un trigger rechaza modificarla, borrarla o vaciarla."""
+
     __tablename__ = "auditoria"
+    # Para contar rápido los intentos fallidos de una dirección en los últimos minutos
+    __table_args__ = (Index("ix_auditoria_ip_creado_en", "ip", "creado_en"),)
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     entidad: Mapped[str] = mapped_column(String(60))

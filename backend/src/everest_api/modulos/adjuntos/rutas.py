@@ -9,7 +9,7 @@ from everest_api.modulos.adjuntos import servicio
 from everest_api.modulos.adjuntos.archivos import MAX_BYTES
 from everest_api.modulos.adjuntos.esquemas import AdjuntoSalida
 from everest_api.modulos.adjuntos.modelos import EntidadAdjunto
-from everest_api.modulos.auth.dependencias import SesionBD, UsuarioAutenticado
+from everest_api.modulos.auth.dependencias import SesionBD, UsuarioHabilitado
 
 router = APIRouter(prefix="/api/adjuntos", tags=["adjuntos"])
 
@@ -33,7 +33,7 @@ def subir(
     entidad: Annotated[EntidadAdjunto, Form()],
     archivo: Annotated[UploadFile, File()],
     sesion: SesionBD,
-    usuario: UsuarioAutenticado,
+    usuario: UsuarioHabilitado,
     entidad_id: Annotated[uuid.UUID | None, Form()] = None,
 ) -> AdjuntoSalida:
     # Se lee solo un byte más del límite: un archivo enorme no llega a la memoria completo
@@ -49,7 +49,7 @@ def listar(
     entidad: Annotated[EntidadAdjunto, Query()],
     entidad_id: Annotated[uuid.UUID, Query()],
     sesion: SesionBD,
-    usuario: UsuarioAutenticado,
+    usuario: UsuarioHabilitado,
 ) -> list[AdjuntoSalida]:
     return [
         AdjuntoSalida.model_validate(a)
@@ -58,7 +58,7 @@ def listar(
 
 
 @router.get("/logo")
-def logo(sesion: SesionBD, usuario: UsuarioAutenticado) -> Response:
+def logo(sesion: SesionBD, usuario: UsuarioHabilitado) -> Response:
     actual = servicio.logo(sesion)
     if actual is None:
         raise NoEncontrado("La empresa no tiene logo")
@@ -67,18 +67,16 @@ def logo(sesion: SesionBD, usuario: UsuarioAutenticado) -> Response:
 
 
 @router.get("/{adjunto_id}/archivo")
-def descargar(adjunto_id: uuid.UUID, sesion: SesionBD, usuario: UsuarioAutenticado) -> Response:
+def descargar(adjunto_id: uuid.UUID, sesion: SesionBD, usuario: UsuarioHabilitado) -> Response:
     adjunto, contenido = servicio.descargar(sesion, adjunto_id, usuario)
     return _entregar(adjunto.nombre, adjunto.tipo, contenido)
 
 
 @router.delete("/{adjunto_id}")
-def eliminar(adjunto_id: uuid.UUID, sesion: SesionBD, usuario: UsuarioAutenticado) -> AdjuntoSalida:
+def eliminar(adjunto_id: uuid.UUID, sesion: SesionBD, usuario: UsuarioHabilitado) -> AdjuntoSalida:
     return AdjuntoSalida.model_validate(servicio.eliminar(sesion, adjunto_id, usuario))
 
 
 @router.post("/{adjunto_id}/restaurar")
-def restaurar(
-    adjunto_id: uuid.UUID, sesion: SesionBD, usuario: UsuarioAutenticado
-) -> AdjuntoSalida:
+def restaurar(adjunto_id: uuid.UUID, sesion: SesionBD, usuario: UsuarioHabilitado) -> AdjuntoSalida:
     return AdjuntoSalida.model_validate(servicio.restaurar(sesion, adjunto_id, usuario))

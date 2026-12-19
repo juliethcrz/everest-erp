@@ -118,6 +118,20 @@ def tablas_a_borrar(conservar_maestros: bool) -> list[Table]:
     return tablas
 
 
+# Excel ejecuta como fórmula una celda que empieza así: un nombre como «=HYPERLINK(...)»
+# escrito en la ficha de una clienta se volvería un enlace al abrir el respaldo
+INICIO_DE_FORMULA = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _celda(valor: object) -> str:
+    if valor is None:
+        return ""
+    # Solo el texto se neutraliza: los números negativos se guardan tal cual
+    if isinstance(valor, str) and valor.startswith(INICIO_DE_FORMULA):
+        return "'" + valor
+    return str(valor)
+
+
 def _a_csv(sesion: Session, tabla: Table, filtro: object = None) -> tuple[bytes, int]:
     columnas = [c for c in tabla.columns if c.name not in COLUMNAS_SECRETAS]
     consulta = select(*columnas)
@@ -128,7 +142,7 @@ def _a_csv(sesion: Session, tabla: Table, filtro: object = None) -> tuple[bytes,
     escritor.writerow([c.name for c in columnas])
     filas = 0
     for fila in sesion.execute(consulta):
-        escritor.writerow(["" if v is None else str(v) for v in fila])
+        escritor.writerow([_celda(v) for v in fila])
         filas += 1
     # Con BOM: Excel abre bien las tildes
     return salida.getvalue().encode("utf-8-sig"), filas
@@ -157,7 +171,7 @@ def _armar_respaldo(
             "filas": conteos,
             "sha256": huellas,
             "nota": "Los archivos de los soportes siguen en el almacén: su clave está en "
-            "adjuntos.csv",
+            "adjuntos.csv. Un texto que empezaba con = + - @ lleva una comilla simple delante.",
         }
         zip_.writestr("manifiesto.json", json.dumps(manifiesto, ensure_ascii=False, indent=2))
     return contenido.getvalue(), conteos

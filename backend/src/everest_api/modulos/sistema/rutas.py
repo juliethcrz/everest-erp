@@ -2,8 +2,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 
+from everest_api.core.red import ip_del_cliente
 from everest_api.modulos.adjuntos.esquemas import AdjuntoSalida
-from everest_api.modulos.auth.dependencias import SesionBD, UsuarioAutenticado, requiere_permiso
+from everest_api.modulos.auth.dependencias import SesionBD, UsuarioHabilitado, requiere_permiso
 from everest_api.modulos.auth.esquemas import UsuarioActual
 from everest_api.modulos.sistema import modulos, reinicio
 from everest_api.modulos.sistema.esquemas import (
@@ -26,7 +27,7 @@ def _salida(codigo: CodigoModulo, activo: bool) -> ModuloSalida:
 
 
 @router.get("/modulos")
-def listar_modulos(sesion: SesionBD, _: UsuarioAutenticado) -> list[ModuloSalida]:
+def listar_modulos(sesion: SesionBD, _: UsuarioHabilitado) -> list[ModuloSalida]:
     # Todos lo leen: el menú del frontend se arma con esto
     return [_salida(c, activo) for c, activo in modulos.estados(sesion).items()]
 
@@ -42,7 +43,7 @@ def cambiar_modulo(
 def reiniciar(
     datos: Reinicio, sesion: SesionBD, actor: PuedeReiniciar, request: Request
 ) -> ReinicioSalida:
-    ip = request.client.host if request.client else None
+    ip = ip_del_cliente(request)
     resultado = reinicio.reiniciar(
         sesion, actor, datos.confirmacion, datos.contrasena, datos.conservar_maestros, ip
     )

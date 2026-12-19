@@ -1,5 +1,8 @@
-from fastapi import Depends, FastAPI
+from collections.abc import Awaitable, Callable
 
+from fastapi import Depends, FastAPI, Request, Response
+
+from everest_api.core.config import Configuracion, obtener_configuracion
 from everest_api.core.errores import registrar_manejadores
 from everest_api.modulos.adjuntos.rutas import router as router_adjuntos
 from everest_api.modulos.auth.rutas import router as router_auth
@@ -28,45 +31,89 @@ from everest_api.modulos.territorio.rutas import router as router_territorio
 from everest_api.modulos.usuarios.rutas import router as router_usuarios
 from everest_api.modulos.ventas.rutas import router as router_ventas
 
-app = FastAPI(title="Everest ERP", version="0.1.0")
-registrar_manejadores(app)
-
-for router in (
-    router_auth,
-    router_usuarios,
-    router_catalogo,
-    router_inventario,
-    router_proveedores,
-    router_clientes,
-    router_ordenes,
-    router_por_pagar,
-    router_compras,
-    router_saldos,
-    router_ventas,
-    router_territorio,
-    router_configuracion,
-    router_gastos,
-    router_tablero,
-    router_reportes,
-    router_bitacora,
-    router_importacion,
-    router_adjuntos,
-    router_sistema,
-):
-    app.include_router(router)
-
-# Routers de los módulos activables (RF-004): si el módulo está apagado, responden 403
-MODULOS = {
-    CodigoModulo.CARTERA: router_cartera,
-    CodigoModulo.ANALITICA: router_estadisticas,
-    CodigoModulo.PLANEACION: router_proyecciones,
-    CodigoModulo.DOCUMENTOS: router_documentos,
-    CodigoModulo.INTELIGENCIA: router_inteligencia,
+ENCABEZADOS_DE_SEGURIDAD = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    # Dos años, y los subdominios también: el navegador nunca vuelve a intentar HTTP
+    "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
 }
-for codigo, router in MODULOS.items():
-    app.include_router(router, dependencies=[Depends(requiere_modulo(codigo))])
+# Las respuestas de la API son datos del negocio: ningún navegador ni proxy las guarda
+ENCABEZADOS_DE_LA_API = {"Cache-Control": "no-store"}
+# Un JSON no carga scripts, estilos ni marcos de nadie. Los PDF quedan por fuera para que
+# el visor del navegador los pueda abrir
+CSP_DE_DATOS = "default-src 'none'; frame-ancestors 'none'"
 
 
-@app.get("/salud", tags=["sistema"])
-def revisar_salud() -> dict[str, str]:
-    return {"estado": "ok"}
+def crear_app(config: Configuracion) -> FastAPI:
+    produccion = config.entorno == "produccion"
+    app = FastAPI(
+        title="Everest ERP",
+        version="0.1.0",
+        # El mapa completo de la API solo se publica fuera de producción
+        docs_url=None if produccion else "/docs",
+        redoc_url=None if produccion else "/redoc",
+        openapi_url=None if produccion else "/openapi.json",
+        max_body_size=config.max_bytes_peticion,
+    )
+    registrar_manejadores(app)
+
+    @app.middleware("http")
+    async def poner_encabezados(
+        request: Request, siguiente: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        respuesta = await siguiente(request)
+        encabezados = dict(ENCABEZADOS_DE_SEGURIDAD)
+        if request.url.path.startswith("/api/"):
+            encabezados |= ENCABEZADOS_DE_LA_API
+            if respuesta.headers.get("content-type", "").startswith("application/json"):
+                encabezados["Content-Security-Policy"] = CSP_DE_DATOS
+        for nombre, valor in encabezados.items():
+            # setdefault: una ruta que ya puso los suyos (las descargas) los conserva
+            respuesta.headers.setdefault(nombre, valor)
+        return respuesta
+
+    for router in (
+        router_auth,
+        router_usuarios,
+        router_catalogo,
+        router_inventario,
+        router_proveedores,
+        router_clientes,
+        router_ordenes,
+        router_por_pagar,
+        router_compras,
+        router_saldos,
+        router_ventas,
+        router_territorio,
+        router_configuracion,
+        router_gastos,
+        router_tablero,
+        router_reportes,
+        router_bitacora,
+        router_importacion,
+        router_adjuntos,
+        router_sistema,
+    ):
+        app.include_router(router)
+
+    # Routers de los módulos activables (RF-004): si el módulo está apagado, responden 403
+    activables = {
+        CodigoModulo.CARTERA: router_cartera,
+        CodigoModulo.ANALITICA: router_estadisticas,
+        CodigoModulo.PLANEACION: router_proyecciones,
+        CodigoModulo.DOCUMENTOS: router_documentos,
+        CodigoModulo.INTELIGENCIA: router_inteligencia,
+    }
+    for codigo, router in activables.items():
+        app.include_router(router, dependencies=[Depends(requiere_modulo(codigo))])
+
+    @app.get("/salud", tags=["sistema"])
+    def revisar_salud() -> dict[str, str]:
+        return {"estado": "ok"}
+
+    return app
+
+
+app = crear_app(obtener_configuracion())

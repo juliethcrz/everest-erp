@@ -18,7 +18,13 @@ from everest_api.core.seguridad import (
 )
 from everest_api.modulos.auth.esquemas import Sesion, UsuarioActual
 from everest_api.modulos.nucleo import auditoria
-from everest_api.modulos.nucleo.modelos import Rol, TokenRecuperacion, TokenRefresco, Usuario
+from everest_api.modulos.nucleo.modelos import (
+    RegistroAuditoria,
+    Rol,
+    TokenRecuperacion,
+    TokenRefresco,
+    Usuario,
+)
 
 # Se verifica contra este hash aunque el correo no exista, para que el tiempo
 # de respuesta no revele qué correos están registrados
@@ -32,6 +38,10 @@ class CredencialesInvalidas(Exception):
 class UsuarioBloqueado(Exception):
     def __init__(self, hasta: datetime) -> None:
         self.hasta = hasta
+
+
+class DemasiadosIntentos(Exception):
+    """Muchos fallos desde la misma dirección, aunque sean contra cuentas distintas."""
 
 
 class SesionInvalida(Exception):
@@ -78,13 +88,46 @@ def _emitir(sesion: Session, usuario: Usuario) -> tuple[Sesion, str]:
     return respuesta, token_refresco
 
 
+def _revisar_ip(sesion: Session, ip: str | None, accion: str, maximo: int, minutos: int) -> None:
+    """Cuenta en la auditoría lo que hizo esta dirección: funciona igual con una o con
+    varias copias del servidor, porque todas escriben en la misma base."""
+    if ip is None:
+        return
+    desde = datetime.now(UTC) - timedelta(minutes=minutos)
+    cuantos = sesion.scalar(
+        select(func.count()).where(
+            RegistroAuditoria.ip == ip,
+            RegistroAuditoria.accion == accion,
+            RegistroAuditoria.creado_en >= desde,
+        )
+    )
+    if (cuantos or 0) >= maximo:
+        raise DemasiadosIntentos
+
+
+def _registrar_desconocido(sesion: Session, accion: str, correo: str, ip: str | None) -> None:
+    """Deja rastro también de lo que se intenta contra correos que no existen."""
+    auditoria.registrar(
+        sesion,
+        entidad="Usuario",
+        entidad_id="desconocido",
+        accion=accion,
+        usuario_correo=correo[:120],
+        ip=ip,
+    )
+    sesion.commit()
+
+
 def ingresar(sesion: Session, correo: str, contrasena: str, ip: str | None) -> tuple[Sesion, str]:
     config = obtener_configuracion()
     ahora = datetime.now(UTC)
-    usuario = _cargar_usuario(sesion, correo=correo.strip().lower(), activo=True)
+    _revisar_ip(sesion, ip, "INGRESO_FALLIDO", config.max_fallos_por_ip, config.minutos_ventana_ip)
+    correo = correo.strip().lower()
+    usuario = _cargar_usuario(sesion, correo=correo, activo=True)
 
     if usuario is None:
         verificar_contrasena(contrasena, _HASH_SENUELO)
+        _registrar_desconocido(sesion, "INGRESO_FALLIDO", correo, ip)
         raise CredencialesInvalidas
 
     if usuario.bloqueado_hasta and usuario.bloqueado_hasta > ahora:
@@ -239,8 +282,11 @@ def solicitar_recuperacion(sesion: Session, correo: str, ip: str | None) -> Corr
     """Prepara el correo con el enlace, si corresponde. Quien llama responde siempre lo
     mismo, exista o no la cuenta: así nadie averigua qué correos tienen usuario."""
     config = obtener_configuracion()
-    usuario = _cargar_usuario(sesion, correo=correo.strip().lower(), activo=True)
+    _revisar_ip(sesion, ip, "SOLICITAR_RECUPERACION", config.max_recuperaciones_por_ip, 60)
+    correo = correo.strip().lower()
+    usuario = _cargar_usuario(sesion, correo=correo, activo=True)
     if usuario is None:
+        _registrar_desconocido(sesion, "SOLICITAR_RECUPERACION", correo, ip)
         return None
     ahora = datetime.now(UTC)
     recientes = sesion.scalar(

@@ -42,15 +42,24 @@ def obtener_usuario_actual(
 UsuarioAutenticado = Annotated[UsuarioActual, Depends(obtener_usuario_actual)]
 
 
+def obtener_usuario_habilitado(usuario: UsuarioAutenticado) -> UsuarioActual:
+    """Sesión válida y contraseña definitiva. Con la contraseña temporal que entrega el
+    administrador (RF-010) solo se puede consultar quién es y cambiarla."""
+    if usuario.debe_cambiar_contrasena:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Debes cambiar tu contraseña antes de continuar",
+        )
+    return usuario
+
+
+UsuarioHabilitado = Annotated[UsuarioActual, Depends(obtener_usuario_habilitado)]
+
+
 def requiere_permiso(codigo: str) -> Callable[[UsuarioActual], UsuarioActual]:
     """Uso: `usuario: Annotated[UsuarioActual, Depends(requiere_permiso("ventas.crear"))]`."""
 
-    def verificar(usuario: UsuarioAutenticado) -> UsuarioActual:
-        if usuario.debe_cambiar_contrasena:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Debes cambiar tu contraseña antes de continuar",
-            )
+    def verificar(usuario: UsuarioHabilitado) -> UsuarioActual:
         if codigo not in usuario.permisos:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

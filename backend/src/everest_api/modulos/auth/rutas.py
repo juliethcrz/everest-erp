@@ -5,6 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, Cookie, HTTPException, Request, 
 from everest_api.core.config import obtener_configuracion
 from everest_api.core.contrasenas import ContrasenaDebil
 from everest_api.core.correo import enviar
+from everest_api.core.red import ip_del_cliente
 from everest_api.modulos.auth import servicio
 from everest_api.modulos.auth.dependencias import SesionBD, UsuarioAutenticado
 from everest_api.modulos.auth.esquemas import (
@@ -19,6 +20,11 @@ from everest_api.modulos.auth.esquemas import (
 router = APIRouter(prefix="/api/auth", tags=["autenticación"])
 
 COOKIE_REFRESCO = "everest_refresco"
+_DEMASIADOS = HTTPException(
+    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+    detail="Demasiados intentos. Intenta de nuevo en unos minutos.",
+    headers={"Retry-After": "900"},
+)
 
 
 def _poner_cookie(respuesta: Response, token: str) -> None:
@@ -38,16 +44,13 @@ def _poner_cookie(respuesta: Response, token: str) -> None:
 def ingresar(
     credenciales: Credenciales, sesion: SesionBD, request: Request, response: Response
 ) -> Sesion:
-    ip = request.client.host if request.client else None
+    ip = ip_del_cliente(request)
     try:
         datos, token_refresco = servicio.ingresar(
             sesion, credenciales.correo, credenciales.contrasena, ip
         )
-    except servicio.UsuarioBloqueado:
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Demasiados intentos fallidos. Intenta de nuevo en unos minutos.",
-        ) from None
+    except servicio.UsuarioBloqueado, servicio.DemasiadosIntentos:
+        raise _DEMASIADOS from None
     except servicio.CredencialesInvalidas:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Correo o contraseña incorrectos"
@@ -94,7 +97,7 @@ def yo(usuario: UsuarioAutenticado) -> UsuarioActual:
 def cambiar_contrasena(
     datos: CambioContrasena, usuario: UsuarioAutenticado, sesion: SesionBD, request: Request
 ) -> Response:
-    ip = request.client.host if request.client else None
+    ip = ip_del_cliente(request)
     try:
         servicio.cambiar_contrasena(sesion, usuario.id, datos.actual, datos.nueva, ip)
     except servicio.CredencialesInvalidas:
@@ -115,8 +118,11 @@ def cambiar_contrasena(
 def recuperar(
     datos: SolicitudRecuperacion, sesion: SesionBD, request: Request, tareas: BackgroundTasks
 ) -> dict[str, str]:
-    ip = request.client.host if request.client else None
-    correo = servicio.solicitar_recuperacion(sesion, datos.correo, ip)
+    ip = ip_del_cliente(request)
+    try:
+        correo = servicio.solicitar_recuperacion(sesion, datos.correo, ip)
+    except servicio.DemasiadosIntentos:
+        raise _DEMASIADOS from None
     if correo is not None:
         # El envío va después de responder: la respuesta tarda lo mismo exista o no la
         # cuenta, y no se puede deducir por el tiempo
@@ -129,7 +135,7 @@ def recuperar(
 
 @router.post("/restablecer", status_code=status.HTTP_204_NO_CONTENT)
 def restablecer(datos: Restablecimiento, sesion: SesionBD, request: Request) -> Response:
-    ip = request.client.host if request.client else None
+    ip = ip_del_cliente(request)
     try:
         servicio.restablecer_contrasena(sesion, datos.token, datos.nueva, ip)
     except servicio.EnlaceInvalido:

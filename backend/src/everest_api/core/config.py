@@ -15,13 +15,25 @@ class Configuracion(BaseSettings):
     entorno: str = "desarrollo"
 
     # HS256 exige una clave de al menos 32 bytes (RFC 7518)
-    jwt_secreto: str = Field(min_length=32)
+    # SecretStr: si la configuración termina en un log o un error, la clave sale como ******
+    jwt_secreto: SecretStr = Field(min_length=32)
     minutos_token_acceso: int = 15
     dias_token_refresco: int = 7
     # En producción la cookie solo viaja por HTTPS; las pruebas locales usan HTTP
     cookie_segura: bool = True
     max_intentos_ingreso: int = 5
     minutos_bloqueo: int = 15
+    # Contra quien prueba contraseñas en muchas cuentas desde la misma dirección
+    max_fallos_por_ip: int = 20
+    minutos_ventana_ip: int = 15
+    max_recuperaciones_por_ip: int = 10
+
+    # Cuántos proxies de confianza hay delante (Cloud Run = 1). Con 0 se usa la conexión
+    # directa. Solo se cree a los proxies propios: lo demás de X-Forwarded-For lo puede
+    # inventar cualquiera
+    saltos_proxy: int = 0
+    # Límite de cada petición: los adjuntos y las importaciones son de máximo 5 MB
+    max_bytes_peticion: int = 6 * 1024 * 1024
 
     # Recuperación de contraseña (RF-007): el enlace sirve una vez y vence pronto
     minutos_enlace_recuperacion: int = 15

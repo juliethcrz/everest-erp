@@ -43,12 +43,14 @@ def crear_token_acceso(usuario_id: uuid.UUID, version: int) -> str:
         "iat": ahora,
         "exp": ahora + timedelta(minutes=config.minutos_token_acceso),
     }
-    return jwt.encode(contenido, config.jwt_secreto, algorithm=_ALGORITMO)
+    return jwt.encode(contenido, config.jwt_secreto.get_secret_value(), algorithm=_ALGORITMO)
 
 
 def leer_token_acceso(token: str) -> DatosToken:
     try:
-        contenido = jwt.decode(token, obtener_configuracion().jwt_secreto, algorithms=[_ALGORITMO])
+        contenido = jwt.decode(
+            token, obtener_configuracion().jwt_secreto.get_secret_value(), algorithms=[_ALGORITMO]
+        )
         if contenido.get("tipo") != "acceso":
             raise TokenInvalido
         return DatosToken(usuario_id=uuid.UUID(contenido["sub"]), version=int(contenido["ver"]))
@@ -83,12 +85,16 @@ def crear_enlace_documento(tipo: str, documento_id: uuid.UUID) -> str:
         "iat": ahora,
         "exp": ahora + timedelta(days=DIAS_ENLACE_DOCUMENTO),
     }
-    return jwt.encode(contenido, obtener_configuracion().jwt_secreto, algorithm=_ALGORITMO)
+    return jwt.encode(
+        contenido, obtener_configuracion().jwt_secreto.get_secret_value(), algorithm=_ALGORITMO
+    )
 
 
 def leer_enlace_documento(token: str) -> tuple[str, uuid.UUID]:
     try:
-        contenido = jwt.decode(token, obtener_configuracion().jwt_secreto, algorithms=[_ALGORITMO])
+        contenido = jwt.decode(
+            token, obtener_configuracion().jwt_secreto.get_secret_value(), algorithms=[_ALGORITMO]
+        )
         if contenido.get("tipo") != "documento":
             raise TokenInvalido
         return str(contenido["doc"]), uuid.UUID(contenido["sub"])
