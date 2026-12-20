@@ -41,13 +41,16 @@ export function LogoCuadro({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "flex items-center justify-center overflow-hidden rounded-[18px] shadow-[0_12px_26px_-12px_rgb(19_37_74/0.7)]",
-        logo ? "bg-white p-2.5" : "bg-[#13254a] text-white dark:bg-[#2e7cf6]",
+        "flex items-center justify-center overflow-hidden rounded-[18px]",
+        // El logo propio se muestra tal cual, sin marco ni relleno: así no parece un recorte
+        logo
+          ? "drop-shadow-[0_10px_18px_rgb(11_18_32/0.35)]"
+          : "bg-[#13254a] text-white shadow-[0_12px_26px_-12px_rgb(19_37_74/0.7)] dark:bg-[#2e7cf6]",
         className,
       )}
     >
       {logo ? (
-        <img src={logo} alt={nombre} className="max-h-full max-w-full object-contain" />
+        <img src={logo} alt={nombre} className="size-full rounded-[inherit] object-contain" />
       ) : (
         <MontanaEverest className="w-[64%]" />
       )}

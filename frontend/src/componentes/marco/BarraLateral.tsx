@@ -16,7 +16,7 @@ export function BarraLateral({ grupos, alNavegar, className }: Props) {
   return (
     <aside className={cn("flex h-full w-60 flex-col bg-barra text-barra-texto", className)}>
       <div className="flex flex-col items-center gap-3 pt-8 pb-7">
-        <LogoCuadro className="size-14 rounded-2xl shadow-none" />
+        <LogoCuadro className="size-20 rounded-[20px] ring-1 ring-white/15" />
         <p className="max-w-full truncate px-4 font-titulo text-sm font-semibold tracking-[0.25em] text-white uppercase">
           {nombre}
         </p>

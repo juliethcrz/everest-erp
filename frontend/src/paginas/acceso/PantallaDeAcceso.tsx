@@ -49,7 +49,7 @@ export function PantallaDeAcceso({ titulo, descripcion, children }: Props) {
 
         <main className="mx-auto w-full max-w-[529px] rounded-[42px] border-[1.5px] border-white/90 bg-[#f0f4fb]/62 px-6 pt-8 pb-9 shadow-[0_30px_70px_-30px_rgb(19_37_74/0.45)] backdrop-blur-[26px] backdrop-saturate-[1.3] sm:px-12 dark:border-white/12 dark:bg-[#101a2e]/70 dark:shadow-[0_30px_70px_-30px_rgb(0_0_0/0.8)]">
           <div className="flex flex-col items-center text-center">
-            <LogoCuadro className="h-[82px] w-[90px]" />
+            <LogoCuadro className="size-24" />
             <h2 className="mt-5 font-titulo text-[27px] leading-tight font-bold sm:text-[31px]">
               {titulo}
             </h2>

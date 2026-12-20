@@ -35,4 +35,8 @@ Si cambia la API, se regenera el cliente: desde `backend`,
 `uv run python -m everest_api.exportar_openapi ../frontend/openapi.json`, y desde
 `frontend`, `npm run api`.
 
+Si nadie recuerda la contraseña de administración, desde `backend`:
+`uv run python -m everest_api.restablecer_acceso` muestra los correos de los administradores
+y permite poner una contraseña nueva.
+
 Las decisiones de arquitectura están documentadas en [`docs/decisiones/`](docs/decisiones/README.md).

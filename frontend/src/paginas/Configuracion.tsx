@@ -48,7 +48,7 @@ export function Configuracion() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap items-center gap-6">
-          <LogoCuadro className="h-24 w-28" />
+          <LogoCuadro className="size-28" />
           <input
             ref={archivo}
             type="file"
