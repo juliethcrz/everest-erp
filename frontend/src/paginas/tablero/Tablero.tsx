@@ -82,9 +82,7 @@ export function Tablero() {
         {resumen.data ? (
           <MetaDelMes meta={resumen.data.meta} desde={resumen.data.desde} className={LUGAR.meta} />
         ) : (
-          <div
-            className={`min-h-96 animate-pulse rounded-[20px] bg-[#dce7fc] dark:bg-[#1c2d52] ${LUGAR.meta}`}
-          />
+          <div className={`min-h-96 animate-pulse rounded-[20px] bg-[#0f2347] ${LUGAR.meta}`} />
         )}
         <Historial className={LUGAR.historial} />
         <MixCategorias periodo={periodo} className={LUGAR.mix} />

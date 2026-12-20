@@ -16,7 +16,7 @@ interface Props {
 const ACTIVO =
   "bg-card font-medium text-foreground! shadow-[0_6px_16px_-8px_rgb(19_37_74/0.35)] hover:bg-card";
 
-/** Barra lateral clara; el ítem activo es una píldora blanca. */
+/** Barra lateral de vidrio sobre el fondo; el ítem activo es una píldora blanca. */
 export function BarraLateral({ grupos, compacta, alNavegar, className }: Props) {
   const { nombre, logoPara } = useMarca();
   const tieneLogo = logoPara("claro") !== null;

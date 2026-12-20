@@ -69,7 +69,11 @@ export function Marco() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <BarraSuperior usuario={usuario} alSalir={() => void cerrarSesion()} />
+        <BarraSuperior
+          usuario={usuario}
+          opciones={grupos.flatMap((g) => g.opciones)}
+          alSalir={() => void cerrarSesion()}
+        />
         <main className="flex-1 px-4 pt-5 pb-28 md:px-6 md:pb-8 xl:px-8">
           <Outlet />
         </main>

@@ -32,6 +32,8 @@ catálogo de requisitos del proyecto.
 - Marco adaptable: barra lateral de vidrio en computador, franja de íconos en tablet y menú
   inferior con «Más» en celular, sobre un fondo propio que acompaña al del ingreso (niebla de
   montaña en claro, azul noche en oscuro).
+- Buscador del sistema en la barra superior (Ctrl + K): lleva a cualquier pantalla por su
+  nombre o por otras palabras, como «deudores» para Cartera.
 
 ### Cambiado
 - Paleta neutra en el modo claro (fondo gris muy claro, texto casi negro) para seguir el

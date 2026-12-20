@@ -1,10 +1,15 @@
 import { Zap } from "lucide-react";
 
+import montana from "@/assets/fondo-ingreso-movil.webp";
+
 import type { EverestApiModulosTableroEsquemasMetaDelMes as Meta } from "@/api/generado/modelos";
 import { aNumero, nombreDelMes, pesos, porcentaje } from "@/lib/formato";
 import { finDelArco } from "./calculos";
 
-/** La tarjeta de color: cuánto va de la meta, con la frase en cursiva y el ritmo diario. */
+/**
+ * La tarjeta que resalta: azul noche como la barra lateral, para que la mirada caiga primero
+ * en cuánto va de la meta. Lleva la frase en cursiva y el ritmo diario.
+ */
 export function MetaDelMes({
   meta,
   desde,
@@ -21,19 +26,27 @@ export function MetaDelMes({
     ritmoNecesario !== null && aNumero(meta.ritmo_actual_diario) < aNumero(ritmoNecesario);
   return (
     <section
-      className={`flex min-w-0 flex-col rounded-[20px] tarjeta bg-[#dce7fc] p-5 text-[#13254a] md:p-[22px] dark:bg-[#1c2d52] dark:text-[#dbe6fb] ${className ?? ""}`}
+      className={`relative isolate flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-[#0f2347] p-5 text-white shadow-[0_18px_40px_-22px_rgb(15_35_71/0.9)] md:p-[22px] ${className ?? ""}`}
     >
+      {/* La montaña del ingreso teñida de azul noche; el velo deja legible el texto */}
+      <img
+        src={montana}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 -z-20 h-full w-full object-cover object-[40%_75%] opacity-90 mix-blend-luminosity"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-linear-to-br from-[#0f2347] via-[#0f2347]/70 to-[#0f2347]/10"
+      />
       <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-2 text-[11px]">
-          <span className="flex size-[18px] items-center justify-center rounded-full bg-[#13254a] dark:bg-[#dbe6fb]">
-            <Zap
-              className="size-2.5 fill-white text-white dark:fill-[#13254a] dark:text-[#13254a]"
-              aria-hidden="true"
-            />
+        <p className="flex items-center gap-2 text-[11px] text-white/85">
+          <span className="flex size-[18px] items-center justify-center rounded-full bg-white">
+            <Zap className="size-2.5 fill-[#0f2347] text-[#0f2347]" aria-hidden="true" />
           </span>
           Meta del mes · En vivo
         </p>
-        <span className="rounded-full bg-white px-3 py-1.5 text-xs capitalize dark:bg-white/10">
+        <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs capitalize">
           {nombreDelMes(desde)}
         </span>
       </div>
@@ -52,7 +65,7 @@ export function MetaDelMes({
             <path
               d="M20 110 A90 90 0 0 1 200 110"
               fill="none"
-              className="stroke-white dark:stroke-white/15"
+              className="stroke-white/15"
               strokeWidth="14"
               strokeLinecap="round"
             />
@@ -60,7 +73,7 @@ export function MetaDelMes({
               <path
                 d={`M20 110 A90 90 0 0 1 ${fin.x.toFixed(1)} ${fin.y.toFixed(1)}`}
                 fill="none"
-                className="stroke-[#13254a] dark:stroke-[#9bb8f0]"
+                className="stroke-white"
                 strokeWidth="14"
                 strokeLinecap="round"
               />
@@ -81,7 +94,7 @@ export function MetaDelMes({
               textAnchor="middle"
               fontSize="11"
               fill="currentColor"
-              opacity="0.75"
+              opacity="0.7"
             >
               de {pesos(meta.meta)}
             </text>
@@ -97,7 +110,7 @@ export function MetaDelMes({
             )}
           </p>
         </div>
-        <dl className="rounded-[14px] bg-white px-3.5 text-xs text-[#13254a] dark:bg-white/10 dark:text-[#dbe6fb]">
+        <dl className="rounded-[14px] bg-white px-3.5 text-xs text-[#13254a] dark:bg-[#15213a] dark:text-[#dbe6fb]">
           <Fila
             titulo="Ritmo necesario"
             valor={ritmoNecesario === null ? "—" : pesos(ritmoNecesario)}

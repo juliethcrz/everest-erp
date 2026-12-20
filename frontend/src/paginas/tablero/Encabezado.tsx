@@ -25,10 +25,10 @@ export function Encabezado({ nombre, periodo, alCambiarPeriodo, resumen }: Props
   return (
     <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
       <div>
-        <h1 className="text-2xl font-normal tracking-tight md:text-[28px] xl:text-3xl">
+        <h1 className="text-[28px] leading-tight font-normal tracking-tight md:text-[34px] xl:text-[40px]">
           {saludo(new Date().getHours())}, {nombre}
         </h1>
-        <p className="mt-1.5 text-[13px] text-muted-foreground">
+        <p className="mt-2 text-sm text-muted-foreground md:text-[15px]">
           {meta
             ? `Vas en el ${porcentaje(meta.avance_pct, 0)} de la meta y te quedan ${String(meta.dias_restantes)} días del mes.`
             : "Este es el resumen de tu negocio."}
