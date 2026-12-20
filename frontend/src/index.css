@@ -1,0 +1,133 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Colores y sombras de los mockups aprobados (pantallas P1 a P12): barra lateral azul
+ * noche, azul #2E7CF6 como principal, verde menta, rojo coral y ámbar. Los nombres
+ * siguen la convención de shadcn/ui para que sus componentes los tomen sin cambios.
+ */
+:root {
+  --radius: 0.75rem;
+
+  --background: #f7f9fc;
+  --foreground: #1a2744;
+  --card: #ffffff;
+  --card-foreground: #1a2744;
+  --popover: #ffffff;
+  --popover-foreground: #1a2744;
+
+  --primary: #2e7cf6;
+  --primary-foreground: #ffffff;
+  --secondary: #e8effb;
+  --secondary-foreground: #1a2744;
+  --muted: #f2f5f9;
+  --muted-foreground: #6b7791;
+  --accent: #f2f6fd;
+  --accent-foreground: #1a2744;
+
+  --destructive: #e2504f;
+  --destructive-suave: #fceaec;
+  --exito: #3dbe8b;
+  --exito-suave: #e6f7ef;
+  --alerta: #d99a2b;
+  --alerta-suave: #fdf3e0;
+  --turquesa: #29adb2;
+
+  --border: #e3e8f0;
+  --input: #dde3ec;
+  --ring: #2e7cf6;
+
+  --barra: #1b2a47;
+  --barra-2: #243352;
+  --barra-texto: #93a6c4;
+
+  --sombra-1: 0 1px 2px rgb(11 18 32 / 0.04);
+  --sombra-2: 0 1px 2px rgb(11 18 32 / 0.04), 0 10px 28px -16px rgb(11 18 32 / 0.3);
+  --sombra-3: 0 2px 4px rgb(11 18 32 / 0.05), 0 18px 44px -20px rgb(11 18 32 / 0.38);
+
+  /* Pantallas de acceso: el azul profundo de la marca */
+  --marca: #13254a;
+  --marca-boton: #10264f;
+  --marca-texto: #1f3157;
+  --enlace: #2563d9;
+}
+
+/* Modo oscuro: la misma marca sobre una noche azul. Colores planos, sin degradados */
+.dark {
+  --background: #0e1729;
+  --foreground: #eef2f9;
+  --card: #15213a;
+  --card-foreground: #eef2f9;
+  --popover: #15213a;
+  --popover-foreground: #eef2f9;
+  --secondary: #1e2d4d;
+  --secondary-foreground: #eef2f9;
+  --muted: #1a2742;
+  --muted-foreground: #a9b6cc;
+  --accent: #1e2d4d;
+  --accent-foreground: #eef2f9;
+  --border: #26365a;
+  --input: #2c3d62;
+
+  --marca: #eef2f9;
+  --marca-boton: #2e7cf6;
+  --marca-texto: #c9d4e6;
+  --enlace: #8db6fa;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-titulo: "Montserrat Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-suave: var(--destructive-suave);
+  --color-exito: var(--exito);
+  --color-exito-suave: var(--exito-suave);
+  --color-alerta: var(--alerta);
+  --color-alerta-suave: var(--alerta-suave);
+  --color-turquesa: var(--turquesa);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-barra: var(--barra);
+  --color-barra-2: var(--barra-2);
+  --color-barra-texto: var(--barra-texto);
+  --color-marca: var(--marca);
+  --color-marca-boton: var(--marca-boton);
+  --color-marca-texto: var(--marca-texto);
+  --color-enlace: var(--enlace);
+
+  --shadow-1: var(--sombra-1);
+  --shadow-2: var(--sombra-2);
+  --shadow-3: var(--sombra-3);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}

@@ -13,4 +13,26 @@ Sistema de gestión para Everest, comercio de textiles para el hogar en Chiscas 
 
 Versión 0.5.0: backend completo. Siguiente fase: frontend. El detalle de cada versión está en [`CHANGELOG.md`](CHANGELOG.md).
 
+## Desarrollo local
+
+Backend, desde `backend` (terminal de VS Code):
+
+```
+uv sync
+uv run alembic upgrade head
+uv run uvicorn everest_api.main:app --reload
+```
+
+Frontend, desde `frontend`, en otra terminal:
+
+```
+npm install
+npm run dev
+```
+
+La aplicación queda en http://localhost:5173 y Vite envía las peticiones `/api` al backend.
+Si cambia la API, se regenera el cliente: desde `backend`,
+`uv run python -m everest_api.exportar_openapi ../frontend/openapi.json`, y desde
+`frontend`, `npm run api`.
+
 Las decisiones de arquitectura están documentadas en [`docs/decisiones/`](docs/decisiones/README.md).

@@ -17,7 +17,7 @@ from everest_api.modulos.auth.esquemas import (
     UsuarioActual,
 )
 
-router = APIRouter(prefix="/api/auth", tags=["autenticación"])
+router = APIRouter(prefix="/api/auth", tags=["autenticacion"])
 
 COOKIE_REFRESCO = "everest_refresco"
 _DEMASIADOS = HTTPException(
@@ -27,12 +27,13 @@ _DEMASIADOS = HTTPException(
 )
 
 
-def _poner_cookie(respuesta: Response, token: str) -> None:
+def _poner_cookie(respuesta: Response, token: str, recordar: bool) -> None:
     config = obtener_configuracion()
     respuesta.set_cookie(
         COOKIE_REFRESCO,
         token,
-        max_age=config.dias_token_refresco * 24 * 3600,
+        # Sin max_age es una cookie de sesión: el navegador la borra al cerrarse
+        max_age=config.dias_token_refresco * 24 * 3600 if recordar else None,
         httponly=True,  # JavaScript no puede leerla
         secure=config.cookie_segura,
         samesite="strict",
@@ -47,7 +48,7 @@ def ingresar(
     ip = ip_del_cliente(request)
     try:
         datos, token_refresco = servicio.ingresar(
-            sesion, credenciales.correo, credenciales.contrasena, ip
+            sesion, credenciales.correo, credenciales.contrasena, ip, credenciales.recordarme
         )
     except servicio.UsuarioBloqueado, servicio.DemasiadosIntentos:
         raise _DEMASIADOS from None
@@ -55,7 +56,7 @@ def ingresar(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Correo o contraseña incorrectos"
         ) from None
-    _poner_cookie(response, token_refresco)
+    _poner_cookie(response, token_refresco, credenciales.recordarme)
     return datos
 
 
@@ -68,13 +69,13 @@ def renovar(
     if everest_refresco is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Sin sesión activa")
     try:
-        datos, nuevo_token = servicio.renovar(sesion, everest_refresco)
+        datos, nuevo_token, recordar = servicio.renovar(sesion, everest_refresco)
     except servicio.SesionInvalida:
         response.delete_cookie(COOKIE_REFRESCO, path="/api/auth")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Sesión no válida o vencida"
         ) from None
-    _poner_cookie(response, nuevo_token)
+    _poner_cookie(response, nuevo_token, recordar)
     return datos
 
 

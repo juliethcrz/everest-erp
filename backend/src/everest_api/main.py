@@ -1,7 +1,11 @@
 from collections.abc import Awaitable, Callable
 from importlib.metadata import version
+from pathlib import Path
 
-from fastapi import Depends, FastAPI, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.responses import FileResponse
+from fastapi.routing import APIRoute
+from fastapi.staticfiles import StaticFiles
 
 from everest_api.core.config import Configuracion, obtener_configuracion
 from everest_api.core.errores import registrar_manejadores
@@ -47,6 +51,42 @@ ENCABEZADOS_DE_LA_API = {"Cache-Control": "no-store"}
 CSP_DE_DATOS = "default-src 'none'; frame-ancestors 'none'"
 
 
+CSP_DE_PANTALLAS = (
+    "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
+    "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; "
+    "form-action 'self'; frame-ancestors 'none'"
+)
+
+
+def nombre_de_operacion(ruta: APIRoute) -> str:
+    """Nombre estable de cada operación en el contrato OpenAPI: módulo y función.
+
+    Con esto el cliente generado tiene funciones legibles (`authIngresar`,
+    `ventasRegistrarVenta`) en vez de `ingresar_api_auth_ingresar_post`.
+    """
+    partes = ruta.endpoint.__module__.split(".")
+    if "modulos" not in partes:
+        return ruta.name
+    return f"{partes[partes.index('modulos') + 1]}_{ruta.name}"
+
+
+def servir_pantallas(app: FastAPI, carpeta: Path) -> None:
+    """Entrega el frontend compilado. Cualquier ruta que no sea de la API ni un archivo
+    devuelve index.html, y el enrutador del navegador decide qué pantalla mostrar."""
+    base = carpeta.resolve()
+    app.mount("/assets", StaticFiles(directory=base / "assets"), name="assets")
+
+    @app.get("/{ruta:path}", include_in_schema=False)
+    def pantallas(ruta: str) -> FileResponse:
+        if ruta.startswith("api/"):
+            raise HTTPException(status_code=404, detail="No existe")
+        archivo = (base / ruta).resolve()
+        if ruta and archivo.is_file() and archivo.is_relative_to(base):
+            return FileResponse(archivo)
+        # Sin caché: así una versión nueva llega apenas se publica
+        return FileResponse(base / "index.html", headers={"Cache-Control": "no-cache"})
+
+
 def crear_app(config: Configuracion) -> FastAPI:
     produccion = config.entorno == "produccion"
     app = FastAPI(
@@ -57,6 +97,7 @@ def crear_app(config: Configuracion) -> FastAPI:
         redoc_url=None if produccion else "/redoc",
         openapi_url=None if produccion else "/openapi.json",
         max_body_size=config.max_bytes_peticion,
+        generate_unique_id_function=nombre_de_operacion,
     )
     registrar_manejadores(app)
 
@@ -70,6 +111,11 @@ def crear_app(config: Configuracion) -> FastAPI:
             encabezados |= ENCABEZADOS_DE_LA_API
             if respuesta.headers.get("content-type", "").startswith("application/json"):
                 encabezados["Content-Security-Policy"] = CSP_DE_DATOS
+        elif respuesta.headers.get("content-type", "").startswith("text/html"):
+            encabezados["Content-Security-Policy"] = CSP_DE_PANTALLAS
+        elif request.url.path.startswith("/assets/"):
+            # Los archivos compilados llevan una huella en el nombre: nunca cambian
+            encabezados["Cache-Control"] = "public, max-age=31536000, immutable"
         for nombre, valor in encabezados.items():
             # setdefault: una ruta que ya puso los suyos (las descargas) los conserva
             respuesta.headers.setdefault(nombre, valor)
@@ -113,6 +159,10 @@ def crear_app(config: Configuracion) -> FastAPI:
     @app.get("/salud", tags=["sistema"])
     def revisar_salud() -> dict[str, str]:
         return {"estado": "ok"}
+
+    # Al final: la ruta comodín de las pantallas no puede tapar ninguna de la API
+    if config.carpeta_frontend and Path(config.carpeta_frontend).is_dir():
+        servir_pantallas(app, Path(config.carpeta_frontend))
 
     return app
 

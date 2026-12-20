@@ -119,3 +119,11 @@ def encabezados(crear_usuario: CrearUsuario) -> Encabezados:
         return {"Authorization": f"Bearer {token}"}
 
     return generar
+
+
+@pytest.fixture(autouse=True)
+def correo_sin_envio(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Las pruebas nunca envían correos, aunque el .env local tenga Brevo configurado."""
+    from everest_api.core.config import obtener_configuracion
+
+    monkeypatch.setattr(obtener_configuracion(), "correo_modo", "registro")

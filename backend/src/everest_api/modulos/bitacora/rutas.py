@@ -16,7 +16,7 @@ from everest_api.modulos.bitacora.esquemas import (
     RevertirPedido,
 )
 
-router = APIRouter(prefix="/api/bitacora", tags=["bitácora"])
+router = APIRouter(prefix="/api/bitacora", tags=["bitacora"])
 
 PuedeVer = Annotated[UsuarioActual, Depends(requiere_permiso("bitacora.ver"))]
 

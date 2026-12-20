@@ -1,6 +1,8 @@
 {
   "files.eol": "\n",
-  "editor.rulers": [100],
+  "editor.rulers": [
+    100
+  ],
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.formatOnSave": true,
@@ -10,5 +12,25 @@
     }
   },
   "python.testing.pytestEnabled": true,
-  "python.testing.cwd": "${workspaceFolder}/backend"
+  "python.testing.cwd": "${workspaceFolder}/backend",
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "eslint.workingDirectories": [
+    "./frontend"
+  ],
+  "prettier.prettierPath": "./frontend/node_modules/prettier",
+  "typescript.tsdk": "frontend/node_modules/typescript/lib",
+  "tailwindCSS.experimental.configFile": "frontend/src/index.css"
 }

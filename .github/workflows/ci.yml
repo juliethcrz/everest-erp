@@ -58,9 +58,58 @@ jobs:
       - name: Ejecutar pruebas
         run: uv run pytest
 
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Verificar que el cliente de la API está al día
+        # El cliente se genera del contrato OpenAPI (ADR 011). Si alguien cambió la API sin
+        # regenerarlo, este paso falla y dice qué correr
+        env:
+          DATABASE_URL: postgresql://sin-uso@localhost/sin-uso
+          JWT_SECRETO: secreto-exclusivo-del-ci-no-sirve-en-ningun-otro-lugar
+        run: |
+          (cd ../backend && uv run --locked python -m everest_api.exportar_openapi ../frontend/openapi.json)
+          npm run api
+          git diff --exit-code -- openapi.json src/api/generado || {
+            echo "::error::El cliente de la API no coincide con el backend. Corre el exportador y npm run api."
+            exit 1
+          }
+
+      - name: Revisar estilo
+        run: npm run lint
+
+      - name: Revisar formato
+        run: npm run formato:revisar
+
+      - name: Revisar tipos y compilar
+        run: npm run build
+
+      - name: Ejecutar pruebas
+        run: npm test
+
   imagen:
     name: Imagen Docker
-    needs: backend
+    needs: [backend, frontend]
     runs-on: ubuntu-latest
 
     steps:

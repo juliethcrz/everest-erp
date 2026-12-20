@@ -19,7 +19,7 @@ from everest_api.modulos.catalogo.esquemas import (
     VarianteSalida,
 )
 
-router = APIRouter(prefix="/api/catalogo", tags=["catálogo"])
+router = APIRouter(prefix="/api/catalogo", tags=["catalogo"])
 
 PuedeVer = Annotated[UsuarioActual, Depends(requiere_permiso("catalogo.ver"))]
 PuedeGestionar = Annotated[UsuarioActual, Depends(requiere_permiso("catalogo.gestionar"))]

@@ -151,3 +151,21 @@ def test_requiere_permiso_rechaza_con_403_a_quien_no_lo_tiene() -> None:
     with pytest.raises(HTTPException) as error:
         verificar(_usuario(["ventas.crear"]))
     assert error.value.status_code == 403
+
+
+def test_recordarme_decide_si_la_sesion_sobrevive_al_navegador(
+    cliente: TestClient, crear_usuario: CrearUsuario
+) -> None:
+    crear_usuario()
+    datos = {"correo": CORREO, "contrasena": CLAVE}
+
+    sin_recordar = cliente.post("/api/auth/ingresar", json=datos).headers["set-cookie"]
+    recordando = cliente.post("/api/auth/ingresar", json=datos | {"recordarme": True}).headers[
+        "set-cookie"
+    ]
+
+    assert "Max-Age" not in sin_recordar
+    assert "Max-Age=604800" in recordando
+    # Al renovar, la sesión recordada sigue siendo recordada
+    renovada = cliente.post("/api/auth/renovar").headers["set-cookie"]
+    assert "Max-Age=604800" in renovada

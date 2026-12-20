@@ -17,3 +17,6 @@ Cada archivo documenta una decisión: el contexto, lo que se eligió, sus consec
 | [011](011-contrato-openapi.md) | El contrato OpenAPI como fuente única de tipos |
 | [012](012-respaldo-cifrado.md) | Respaldo diario cifrado fuera de Neon |
 | [013](013-estructura-src-espanol.md) | Estructura src y código en español |
+| [014](014-componentes-shadcn.md) | Componentes de pantalla con shadcn/ui sobre Tailwind |
+| [015](015-graficas-echarts.md) | Gráficas y mapas con Apache ECharts |
+| [016](016-rutas-tanstack-router.md) | Rutas con TanStack Router y datos con TanStack Query |

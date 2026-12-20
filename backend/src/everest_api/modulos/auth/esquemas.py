@@ -6,6 +6,8 @@ from pydantic import BaseModel, Field
 class Credenciales(BaseModel):
     correo: str = Field(min_length=3, max_length=120)
     contrasena: str = Field(min_length=1, max_length=200)
+    # «Recordarme»: la sesión sigue abierta aunque se cierre el navegador
+    recordarme: bool = False
 
 
 class UsuarioActual(BaseModel):

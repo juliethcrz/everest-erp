@@ -13,6 +13,7 @@ from sqlalchemy import (
     String,
     Table,
     func,
+    true,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -135,6 +136,8 @@ class TokenRefresco(ConId, Base):
     expira_en: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revocado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     reemplazado_por: Mapped[uuid.UUID | None]
+    # «Recordarme»: la cookie sobrevive al cierre del navegador. Pasa a cada token que rota
+    recordar: Mapped[bool] = mapped_column(default=True, server_default=true())
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

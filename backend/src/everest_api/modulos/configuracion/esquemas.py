@@ -22,6 +22,17 @@ class EmpresaSalida(EsquemaSalida):
     descuento_maximo_pct: Decimal
 
 
+class Marca(BaseModel):
+    """Lo que muestra la pantalla de ingreso antes de iniciar sesión: nada privado."""
+
+    nombre: str
+    # Cambia con cada logo nuevo: el navegador no se queda con el viejo en caché
+    logo_version: str | None
+    # Para «¿Necesitas ayuda?»: el contacto que la empresa publicó en su configuración
+    correo: str | None
+    telefono: str | None
+
+
 class EmpresaActualizar(BaseModel):
     nombre: str | None = Field(default=None, min_length=2, max_length=150)
     nit: str | None = Field(default=None, max_length=20)

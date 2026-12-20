@@ -21,7 +21,7 @@ from everest_api.modulos.importacion.esquemas import (
 )
 from everest_api.modulos.importacion.lectura import TAMANO_MAXIMO
 
-router = APIRouter(prefix="/api/importacion", tags=["importación"])
+router = APIRouter(prefix="/api/importacion", tags=["importacion"])
 
 PuedeImportar = Annotated[UsuarioActual, Depends(requiere_permiso("datos.importar"))]
 Archivo = Annotated[UploadFile, File(description=".xlsx, .xls o .csv de hasta 5 MB")]

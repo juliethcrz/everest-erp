@@ -70,13 +70,19 @@ def describir_usuario(usuario: Usuario) -> UsuarioActual:
     )
 
 
-def _emitir(sesion: Session, usuario: Usuario) -> tuple[Sesion, str]:
+def _emitir(sesion: Session, usuario: Usuario, recordar: bool) -> tuple[Sesion, str]:
     config = obtener_configuracion()
     token_refresco, hash_refresco = generar_token_refresco()
+    vigencia = (
+        timedelta(days=config.dias_token_refresco)
+        if recordar
+        else timedelta(hours=config.horas_sesion_sin_recordar)
+    )
     registro = TokenRefresco(
         usuario_id=usuario.id,
         hash_token=hash_refresco,
-        expira_en=datetime.now(UTC) + timedelta(days=config.dias_token_refresco),
+        expira_en=datetime.now(UTC) + vigencia,
+        recordar=recordar,
     )
     sesion.add(registro)
     sesion.flush()
@@ -118,7 +124,9 @@ def _registrar_desconocido(sesion: Session, accion: str, correo: str, ip: str | 
     sesion.commit()
 
 
-def ingresar(sesion: Session, correo: str, contrasena: str, ip: str | None) -> tuple[Sesion, str]:
+def ingresar(
+    sesion: Session, correo: str, contrasena: str, ip: str | None, recordar: bool = True
+) -> tuple[Sesion, str]:
     config = obtener_configuracion()
     ahora = datetime.now(UTC)
     _revisar_ip(sesion, ip, "INGRESO_FALLIDO", config.max_fallos_por_ip, config.minutos_ventana_ip)
@@ -152,7 +160,7 @@ def ingresar(sesion: Session, correo: str, contrasena: str, ip: str | None) -> t
     usuario.intentos_fallidos = 0
     usuario.bloqueado_hasta = None
     usuario.ultimo_acceso = ahora
-    respuesta, token_refresco = _emitir(sesion, usuario)
+    respuesta, token_refresco = _emitir(sesion, usuario, recordar)
     auditoria.registrar(
         sesion,
         entidad="Usuario",
@@ -166,7 +174,7 @@ def ingresar(sesion: Session, correo: str, contrasena: str, ip: str | None) -> t
     return respuesta, token_refresco
 
 
-def renovar(sesion: Session, token_refresco: str) -> tuple[Sesion, str]:
+def renovar(sesion: Session, token_refresco: str) -> tuple[Sesion, str, bool]:
     """Rota el token: el usado se revoca y se entrega uno nuevo."""
     ahora = datetime.now(UTC)
     registro = sesion.scalars(
@@ -187,7 +195,7 @@ def renovar(sesion: Session, token_refresco: str) -> tuple[Sesion, str]:
     if registro.expira_en <= ahora or usuario is None:
         raise SesionInvalida
 
-    respuesta, nuevo_token = _emitir(sesion, usuario)
+    respuesta, nuevo_token = _emitir(sesion, usuario, registro.recordar)
     registro.revocado_en = ahora
     registro.reemplazado_por = sesion.scalars(
         select(TokenRefresco.id).where(
@@ -195,7 +203,7 @@ def renovar(sesion: Session, token_refresco: str) -> tuple[Sesion, str]:
         )
     ).one()
     sesion.commit()
-    return respuesta, nuevo_token
+    return respuesta, nuevo_token, registro.recordar
 
 
 def salir(sesion: Session, token_refresco: str | None) -> None:

@@ -7,9 +7,25 @@ catálogo de requisitos del proyecto.
 
 ## [Sin publicar]
 
+### Agregado
+- Base del frontend: React 19, TypeScript estricto, Vite, Tailwind CSS v4 y shadcn/ui con
+  los colores de los mockups.
+- Cliente de la API generado con Orval desde el contrato OpenAPI, con hooks de TanStack
+  Query y validaciones Zod. El CI falla si el cliente no coincide con el backend.
+- Ingreso, recuperación y restablecimiento de contraseña, y cambio obligatorio de la
+  contraseña temporal (RF-005, RF-007, RF-010).
+- Sesión con el token solo en memoria y una única renovación para las peticiones que vencen
+  a la vez.
+- Marco de la aplicación con menú lateral según permisos y módulos activos (RF-004).
+- La API sirve el frontend compilado desde el mismo dominio, con su propia CSP y caché.
+- Pantalla de ingreso rediseñada: vidrio sobre la montaña, modo claro y oscuro, «Recordarme»
+  (la sesión sobrevive al navegador solo si se marca), ayuda con el contacto de la empresa y
+  botones de Google, Microsoft y Apple marcados como próximamente.
+- Logo propio de la empresa: se sube en Configuración y se ve en el ingreso, el menú y los PDF.
+
 ### Por hacer
-- Frontend en React, TypeScript, Vite y Tailwind CSS: las 12 pantallas del diseño, cierre
-  de sesión por inactividad (RF-105) y sugerencia de llenado (RF-107).
+- Las 12 pantallas del diseño, cierre de sesión por inactividad (RF-105) y sugerencia de
+  llenado (RF-107).
 - Despliegue en Google Cloud Run con Secret Manager, Cloud Storage y respaldos diarios.
 - Envíos automáticos por correo: paquete mensual al contador y resúmenes.
 

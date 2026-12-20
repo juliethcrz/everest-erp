@@ -275,3 +275,25 @@ def test_los_pdf_llevan_el_logo_cuando_existe(
 
     assert b"/Subtype /Image" in con_logo
     assert b"/Subtype /Image" not in sin_logo
+
+
+def test_la_pantalla_de_ingreso_ve_la_marca_sin_sesion(
+    cliente: TestClient, encabezados: Encabezados
+) -> None:
+    sin_logo = cliente.get("/api/configuracion/marca").json()
+    assert sin_logo["logo_version"] is None
+    assert cliente.get("/api/configuracion/marca/logo").status_code == 404
+
+    subir(
+        cliente,
+        encabezados("configuracion.gestionar"),
+        foto(300, 120, "PNG"),
+        "logo.png",
+        entidad="EMPRESA",
+    )
+
+    assert cliente.get("/api/configuracion/marca").json()["logo_version"]
+    logo = cliente.get("/api/configuracion/marca/logo")
+    assert logo.status_code == 200
+    assert logo.headers["content-type"] == "image/png"
+    assert Image.open(io.BytesIO(logo.content)).size == (300, 120)

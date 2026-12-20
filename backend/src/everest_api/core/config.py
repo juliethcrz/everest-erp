@@ -19,6 +19,8 @@ class Configuracion(BaseSettings):
     jwt_secreto: SecretStr = Field(min_length=32)
     minutos_token_acceso: int = 15
     dias_token_refresco: int = 7
+    # Sin «Recordarme» la cookie muere al cerrar el navegador y el servidor la acepta menos
+    horas_sesion_sin_recordar: int = 12
     # En producción la cookie solo viaja por HTTPS; las pruebas locales usan HTTP
     cookie_segura: bool = True
     max_intentos_ingreso: int = 5
@@ -32,6 +34,9 @@ class Configuracion(BaseSettings):
     # directa. Solo se cree a los proxies propios: lo demás de X-Forwarded-For lo puede
     # inventar cualquiera
     saltos_proxy: int = 0
+    # Carpeta con el frontend compilado. En la imagen de Docker existe y la API sirve las
+    # pantallas desde el mismo dominio (ADR 004); en desarrollo las sirve Vite
+    carpeta_frontend: str | None = None
     # Límite de cada petición: los adjuntos y las importaciones son de máximo 5 MB
     max_bytes_peticion: int = 6 * 1024 * 1024
 
