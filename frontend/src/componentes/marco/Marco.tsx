@@ -32,12 +32,15 @@ export function Marco() {
   };
 
   return (
-    <div className="flex min-h-dvh">
-      <BarraLateral grupos={grupos} className="sticky top-0 hidden h-dvh shrink-0 xl:flex" />
+    <div className="fondo-app flex min-h-dvh">
+      <BarraLateral
+        grupos={grupos}
+        className="sticky top-3.5 m-3.5 mr-0 hidden h-[calc(100dvh-1.75rem)] shrink-0 xl:flex"
+      />
       <BarraLateral
         grupos={grupos}
         compacta
-        className="sticky top-0 hidden h-dvh shrink-0 md:flex xl:hidden"
+        className="sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-1.5rem)] shrink-0 md:flex xl:hidden"
       />
 
       {menuAbierto && (
@@ -57,7 +60,7 @@ export function Marco() {
           />
           <BarraLateral
             grupos={grupos}
-            className="relative shadow-3"
+            className="relative m-3 h-[calc(100dvh-1.5rem)] shadow-3"
             alNavegar={() => {
               setMenuAbierto(false);
             }}

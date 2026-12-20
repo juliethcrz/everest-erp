@@ -19,7 +19,7 @@ export function BarraInferior({ grupos, alAbrirMenu, className }: Props) {
     <nav
       aria-label="Menú principal"
       className={cn(
-        "fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t bg-barra-clara px-2.5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] print:hidden",
+        "fixed inset-x-0 bottom-0 z-30 flex gap-1 rounded-none border-x-0 border-b-0 vidrio px-2.5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] print:hidden",
         className,
       )}
     >

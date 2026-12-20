@@ -21,7 +21,7 @@ export function MetaDelMes({
     ritmoNecesario !== null && aNumero(meta.ritmo_actual_diario) < aNumero(ritmoNecesario);
   return (
     <section
-      className={`flex min-w-0 flex-col rounded-[20px] bg-[#dce7fc] p-5 text-[#13254a] md:p-[22px] dark:bg-[#1c2d52] dark:text-[#dbe6fb] ${className ?? ""}`}
+      className={`flex min-w-0 flex-col rounded-[20px] tarjeta bg-[#dce7fc] p-5 text-[#13254a] md:p-[22px] dark:bg-[#1c2d52] dark:text-[#dbe6fb] ${className ?? ""}`}
     >
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-[11px]">

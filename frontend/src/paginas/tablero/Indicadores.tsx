@@ -71,7 +71,7 @@ function Indicador({
 }: PropsIndicador) {
   const t = TONOS[tono];
   return (
-    <section className="flex min-w-0 flex-col rounded-[20px] border bg-card p-3.5 md:p-3.5 xl:p-[18px]">
+    <section className="flex min-w-0 flex-col rounded-[20px] tarjeta bg-card p-3.5 md:p-3.5 xl:p-[18px]">
       <div className="flex min-h-[30px] items-center justify-between gap-1.5">
         <h2 className="text-[13px] leading-tight font-medium md:text-xs xl:text-[13px]">
           {titulo}

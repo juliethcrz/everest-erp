@@ -134,3 +134,53 @@
     @apply bg-background text-foreground antialiased;
   }
 }
+
+/*
+ * Fondo de las pantallas internas: niebla de montaña en claro y azul noche en oscuro, para
+ * acompañar al ingreso. Va en una capa fija detrás de todo (también en celulares, donde
+ * background-attachment: fixed no funciona) y no se imprime.
+ */
+@layer components {
+  .fondo-app {
+    position: relative;
+    isolation: isolate;
+  }
+  .fondo-app::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: #e8eef9 url("./assets/fondo-tablero.webp") center / cover no-repeat;
+  }
+  .dark .fondo-app::before {
+    background-color: #16233f;
+    background-image: url("./assets/fondo-tablero-oscuro.webp");
+  }
+  @media print {
+    .fondo-app::before {
+      display: none;
+    }
+  }
+}
+
+/* Vidrio claro de la barra lateral y los menús, como la tarjeta del ingreso */
+@utility vidrio {
+  background-color: rgb(255 255 255 / 0.46);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  backdrop-filter: blur(22px) saturate(1.2);
+  box-shadow: 0 20px 50px -30px rgb(19 37 74 / 0.5);
+  @variant dark {
+    background-color: rgb(17 26 46 / 0.55);
+    border-color: rgb(255 255 255 / 0.08);
+  }
+}
+
+/* Tarjetas del tablero: blancas para que las cifras se lean, con sombra suave sobre el fondo */
+@utility tarjeta {
+  border: 1px solid rgb(255 255 255 / 0.8);
+  box-shadow: 0 12px 32px -20px rgb(19 37 74 / 0.45);
+  @variant dark {
+    border-color: rgb(255 255 255 / 0.06);
+    box-shadow: 0 12px 32px -20px rgb(0 0 0 / 0.6);
+  }
+}

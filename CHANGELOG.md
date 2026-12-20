@@ -29,8 +29,9 @@ catálogo de requisitos del proyecto.
   exportación a PDF con la impresión del navegador.
 - Gráficas con ECharts (ADR 015): solo los módulos que se usan, en un archivo aparte que se
   descarga al abrir la primera pantalla con gráficas.
-- Marco adaptable: barra lateral clara en computador, franja de íconos en tablet y menú
-  inferior con «Más» en celular.
+- Marco adaptable: barra lateral de vidrio en computador, franja de íconos en tablet y menú
+  inferior con «Más» en celular, sobre un fondo propio que acompaña al del ingreso (niebla de
+  montaña en claro, azul noche en oscuro).
 
 ### Cambiado
 - Paleta neutra en el modo claro (fondo gris muy claro, texto casi negro) para seguir el

@@ -38,7 +38,7 @@ export function Encabezado({ nombre, periodo, alCambiarPeriodo, resumen }: Props
         <div
           role="group"
           aria-label="Periodo"
-          className="flex gap-0.5 rounded-full bg-[#ebebee] p-1 dark:bg-muted print:hidden"
+          className="flex gap-0.5 rounded-full border border-white/70 bg-white/45 p-1 backdrop-blur-md dark:border-white/10 dark:bg-white/5 print:hidden"
         >
           {PERIODOS.map(({ valor, texto }) => (
             <button

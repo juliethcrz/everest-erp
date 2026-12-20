@@ -17,7 +17,7 @@ export function Tarjeta({ titulo, subtitulo, accion, className, children }: Prop
   return (
     <section
       className={cn(
-        "flex min-w-0 flex-col rounded-[20px] border bg-card p-5 md:p-[22px]",
+        "flex min-w-0 flex-col rounded-[20px] tarjeta bg-card p-5 md:p-[22px]",
         className,
       )}
     >

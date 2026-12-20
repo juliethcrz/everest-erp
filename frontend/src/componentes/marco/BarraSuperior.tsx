@@ -19,7 +19,7 @@ export function BarraSuperior({ usuario, alSalir }: Props) {
   const tema = useTema();
   const oscuro = tema === "oscuro";
   return (
-    <header className="flex items-center gap-3 border-b bg-barra-clara px-4 py-3 md:border-0 md:bg-transparent md:px-6 md:pt-5 md:pb-0 xl:px-8 print:hidden">
+    <header className="flex items-center gap-3 px-4 py-3 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:vidrio md:px-6 md:pt-5 md:pb-0 xl:px-8 print:hidden">
       <div className="flex min-w-0 items-center gap-2.5 md:hidden">
         <LogoCuadro className="size-9 shadow-none" />
         <p className="truncate text-[17px] font-semibold">{nombre}</p>
