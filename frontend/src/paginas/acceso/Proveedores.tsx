@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
-// Los logos oficiales van en frontend/public/marcas/ con estos nombres (SVG o PNG).
-// Mientras no estén, el botón muestra el nombre del proveedor
+// Los logos van en frontend/public/marcas/ con estos nombres, en SVG o en PNG. Se busca
+// primero el SVG y luego el PNG; si no hay ninguno, el botón muestra el nombre
+const FORMATOS = ["svg", "png"] as const;
 const PROVEEDORES = [
   { clave: "google", nombre: "Google" },
   { clave: "microsoft", nombre: "Microsoft" },
@@ -10,7 +11,8 @@ const PROVEEDORES = [
 ] as const;
 
 function BotonProveedor({ clave, nombre }: { clave: string; nombre: string }) {
-  const [sinLogo, setSinLogo] = useState(false);
+  const [intento, setIntento] = useState(0);
+  const formato = FORMATOS[intento];
   return (
     <button
       type="button"
@@ -18,17 +20,17 @@ function BotonProveedor({ clave, nombre }: { clave: string; nombre: string }) {
       onClick={() => {
         toast.info(`Ingresar con ${nombre} llega en una próxima versión.`);
       }}
-      className="flex size-[52px] items-center justify-center rounded-full bg-white/80 shadow-[0_4px_12px_-6px_rgb(19_37_74/0.35)] transition outline-none hover:bg-white focus-visible:ring-2 focus-visible:ring-enlace/50 dark:bg-white/10 dark:hover:bg-white/15"
+      className="flex size-[52px] items-center justify-center rounded-full bg-white/80 shadow-[0_4px_12px_-6px_rgb(19_37_74/0.35)] transition outline-none hover:bg-white focus-visible:ring-2 focus-visible:ring-enlace/50 dark:bg-white/90 dark:hover:bg-white"
     >
-      {sinLogo ? (
+      {formato === undefined ? (
         <span className="text-[10px] font-medium text-marca-texto">{nombre}</span>
       ) : (
         <img
-          src={`/marcas/${clave}.svg`}
+          src={`/marcas/${clave}.${formato}`}
           alt=""
           className="size-[26px] object-contain"
           onError={() => {
-            setSinLogo(true);
+            setIntento((i) => i + 1);
           }}
         />
       )}

@@ -1,9 +1,9 @@
 # Logos de los proveedores de ingreso
 
-Pon aquí los logos oficiales, descargados del kit de marca de cada empresa:
+`google.svg`, `microsoft.svg` y `apple.svg` vienen del paquete `@iconify-json/logos`
+(colección de Gil Barbara, licencia CC0). Sirven mientras el ingreso con estos proveedores
+está marcado como próximamente.
 
-- `google.svg`
-- `microsoft.svg`
-- `apple.svg`
-
-Mientras falte alguno, su botón muestra el nombre del proveedor.
+Al conectar cada proveedor de verdad, reemplázalos por los oficiales de su guía de marca:
+Google, Microsoft y Apple lo exigen para aprobar la integración. Se aceptan SVG o PNG con el
+mismo nombre.
