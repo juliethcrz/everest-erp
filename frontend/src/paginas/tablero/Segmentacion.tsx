@@ -3,8 +3,14 @@ import { useTableroSegmentacion } from "@/api/generado/tablero/tablero";
 import { paleta } from "@/lib/paleta";
 import { useTema } from "@/lib/tema";
 
-import { Dona } from "./Dona";
-import { Cargando, EnlacePildora, ErrorDeCarga, SinDatos, Tarjeta } from "./Tarjeta";
+import { Dona } from "@/componentes/graficas/Dona";
+import {
+  Cargando,
+  EnlacePildora,
+  ErrorDeCarga,
+  SinDatos,
+  Tarjeta,
+} from "@/componentes/tarjetas/Tarjeta";
 import { SEGMENTOS } from "./calculos";
 
 export function Segmentacion({ className }: { className?: string }) {

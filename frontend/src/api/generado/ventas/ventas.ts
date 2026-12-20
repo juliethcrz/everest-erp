@@ -25,10 +25,12 @@ import type {
   DevolucionVentaSalida,
   HTTPValidationError,
   PaginaVentaResumen,
+  PanoramaVentas,
   Reintegro,
   VentaCrear,
   VentaSalida,
   VentasListarVentasParams,
+  VentasPanoramaDeVentasParams,
 } from "../modelos";
 
 import { pedir } from "../../cliente";
@@ -312,6 +314,177 @@ export function useVentasListarVentas<
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ventasListarVentas>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getVentasPanoramaDeVentasUrl = (params?: VentasPanoramaDeVentasParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/ventas/panorama?${stringifiedParams}`
+    : `/api/ventas/panorama`;
+};
+
+/**
+ * Indicadores, conteo de cada pestaña y los bloques de abajo de la pantalla 2.
+ * @summary Panorama De Ventas
+ */
+export const ventasPanoramaDeVentas = async (
+  params?: VentasPanoramaDeVentasParams,
+  options?: Parameters<typeof pedir>[1],
+): Promise<PanoramaVentas> => {
+  return pedir<PanoramaVentas>(getVentasPanoramaDeVentasUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getVentasPanoramaDeVentasQueryKey = (params?: VentasPanoramaDeVentasParams) => {
+  const queryKey = [`/api/ventas/panorama`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof ventasPanoramaDeVentas>>,
+    HTTPValidationError
+  >;
+};
+
+export const getVentasPanoramaDeVentasQueryOptions = <
+  TData = Awaited<ReturnType<typeof ventasPanoramaDeVentas>>,
+  TError = HTTPValidationError,
+>(
+  params?: VentasPanoramaDeVentasParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ventasPanoramaDeVentas>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getVentasPanoramaDeVentasQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof ventasPanoramaDeVentas>>> = ({ signal }) =>
+    ventasPanoramaDeVentas(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof ventasPanoramaDeVentas>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ventasPanoramaDeVentas>>, TError> };
+};
+
+export type VentasPanoramaDeVentasQueryResult = NonNullable<
+  Awaited<ReturnType<typeof ventasPanoramaDeVentas>>
+>;
+export type VentasPanoramaDeVentasQueryError = HTTPValidationError;
+
+/**
+ * Indicadores, conteo de cada pestaña y los bloques de abajo de la pantalla 2.
+ * @summary Panorama De Ventas
+ */
+export function useVentasPanoramaDeVentas<
+  TData = Awaited<ReturnType<typeof ventasPanoramaDeVentas>>,
+  TError = HTTPValidationError,
+>(
+  params: undefined | VentasPanoramaDeVentasParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ventasPanoramaDeVentas>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ventasPanoramaDeVentas>>,
+          TError,
+          Awaited<ReturnType<typeof ventasPanoramaDeVentas>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ventasPanoramaDeVentas>>, TError>;
+};
+/**
+ * Indicadores, conteo de cada pestaña y los bloques de abajo de la pantalla 2.
+ * @summary Panorama De Ventas
+ */
+export function useVentasPanoramaDeVentas<
+  TData = Awaited<ReturnType<typeof ventasPanoramaDeVentas>>,
+  TError = HTTPValidationError,
+>(
+  params?: VentasPanoramaDeVentasParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ventasPanoramaDeVentas>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ventasPanoramaDeVentas>>,
+          TError,
+          Awaited<ReturnType<typeof ventasPanoramaDeVentas>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ventasPanoramaDeVentas>>, TError>;
+};
+/**
+ * Indicadores, conteo de cada pestaña y los bloques de abajo de la pantalla 2.
+ * @summary Panorama De Ventas
+ */
+export function useVentasPanoramaDeVentas<
+  TData = Awaited<ReturnType<typeof ventasPanoramaDeVentas>>,
+  TError = HTTPValidationError,
+>(
+  params?: VentasPanoramaDeVentasParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ventasPanoramaDeVentas>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ventasPanoramaDeVentas>>, TError>;
+};
+/**
+ * Indicadores, conteo de cada pestaña y los bloques de abajo de la pantalla 2.
+ * @summary Panorama De Ventas
+ */
+export function useVentasPanoramaDeVentas<
+  TData = Awaited<ReturnType<typeof ventasPanoramaDeVentas>>,
+  TError = HTTPValidationError,
+>(
+  params?: VentasPanoramaDeVentasParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ventasPanoramaDeVentas>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ventasPanoramaDeVentas>>, TError>;
+} {
+  const queryOptions = getVentasPanoramaDeVentasQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ventasPanoramaDeVentas>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

@@ -4,8 +4,8 @@ import { aNumero, pesosCortos, porcentaje } from "@/lib/formato";
 import { coloresDeSerie, paleta } from "@/lib/paleta";
 import { useTema } from "@/lib/tema";
 
-import { Dona } from "./Dona";
-import { Cargando, Cuerpo, ErrorDeCarga, SinDatos, Tarjeta } from "./Tarjeta";
+import { Dona } from "@/componentes/graficas/Dona";
+import { Cargando, Cuerpo, ErrorDeCarga, SinDatos, Tarjeta } from "@/componentes/tarjetas/Tarjeta";
 
 const MAXIMO = 6;
 

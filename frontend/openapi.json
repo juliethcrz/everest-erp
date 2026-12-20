@@ -3531,19 +3531,19 @@
             }
           },
           {
-            "name": "estado",
+            "name": "situacion",
             "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/EstadoVenta"
+                  "$ref": "#/components/schemas/SituacionVenta"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "title": "Estado"
+              "title": "Situacion"
             }
           },
           {
@@ -3561,6 +3561,25 @@
               ],
               "title": "Medio Pago"
             }
+          },
+          {
+            "name": "buscar",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Cliente, número o producto",
+              "title": "Buscar"
+            },
+            "description": "Cliente, número o producto"
           },
           {
             "name": "limite",
@@ -3593,6 +3612,112 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Pagina_VentaResumen_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ventas/panorama": {
+      "get": {
+        "tags": [
+          "ventas"
+        ],
+        "summary": "Panorama De Ventas",
+        "description": "Indicadores, conteo de cada pestaña y los bloques de abajo de la pantalla 2.",
+        "operationId": "ventas_panorama_de_ventas",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "name": "medio_pago",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/MedioPago"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Medio Pago"
+            }
+          },
+          {
+            "name": "buscar",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Buscar"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanoramaVentas"
                 }
               }
             }
@@ -8920,6 +9045,39 @@
         ],
         "title": "AplicacionSalida"
       },
+      "AvisoVentas": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "title": "Tipo"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "detalle": {
+            "type": "string",
+            "title": "Detalle"
+          },
+          "accion": {
+            "type": "string",
+            "title": "Accion"
+          },
+          "enlace": {
+            "type": "string",
+            "title": "Enlace"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "titulo",
+          "detalle",
+          "accion",
+          "enlace"
+        ],
+        "title": "AvisoVentas"
+      },
       "Balance": {
         "properties": {
           "fecha": {
@@ -13353,6 +13511,47 @@
         ],
         "title": "IndicadorCartera"
       },
+      "IndicadorHistorico": {
+        "properties": {
+          "total": {
+            "type": "string",
+            "title": "Total"
+          },
+          "numero_ventas": {
+            "type": "integer",
+            "title": "Numero Ventas"
+          },
+          "primera_venta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primera Venta"
+          },
+          "cobrado": {
+            "type": "string",
+            "title": "Cobrado"
+          },
+          "pendiente": {
+            "type": "string",
+            "title": "Pendiente"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "numero_ventas",
+          "primera_venta",
+          "cobrado",
+          "pendiente"
+        ],
+        "title": "IndicadorHistorico"
+      },
       "IndicadorMargen": {
         "properties": {
           "margen_pct": {
@@ -13375,6 +13574,106 @@
           "diferencia_pts"
         ],
         "title": "IndicadorMargen"
+      },
+      "IndicadorMargenVentas": {
+        "properties": {
+          "margen_pct": {
+            "type": "string",
+            "title": "Margen Pct"
+          },
+          "objetivo_pct": {
+            "type": "string",
+            "title": "Objetivo Pct"
+          },
+          "diferencia_pts": {
+            "type": "string",
+            "title": "Diferencia Pts"
+          },
+          "costo": {
+            "type": "string",
+            "title": "Costo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "margen_pct",
+          "objetivo_pct",
+          "diferencia_pts",
+          "costo"
+        ],
+        "title": "IndicadorMargenVentas"
+      },
+      "IndicadorMes": {
+        "properties": {
+          "total": {
+            "type": "string",
+            "title": "Total"
+          },
+          "numero_ventas": {
+            "type": "integer",
+            "title": "Numero Ventas"
+          },
+          "variacion_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variacion Pct"
+          },
+          "meta": {
+            "type": "string",
+            "title": "Meta"
+          },
+          "meta_diaria": {
+            "type": "string",
+            "title": "Meta Diaria"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "numero_ventas",
+          "variacion_pct",
+          "meta",
+          "meta_diaria"
+        ],
+        "title": "IndicadorMes"
+      },
+      "IndicadorTicket": {
+        "properties": {
+          "promedio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promedio"
+          },
+          "variacion_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variacion Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "promedio",
+          "variacion_pct"
+        ],
+        "title": "IndicadorTicket"
       },
       "IndicadorVentas": {
         "properties": {
@@ -14233,6 +14532,35 @@
         ],
         "title": "MedioPago",
         "description": "Por dónde entra o sale la plata: lo usan ventas, cartera y pagos a proveedores."
+      },
+      "MejorCliente": {
+        "properties": {
+          "cliente_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Cliente Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "compras": {
+            "type": "integer",
+            "title": "Compras"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cliente_id",
+          "nombre",
+          "compras",
+          "total"
+        ],
+        "title": "MejorCliente"
       },
       "MensajeWhatsApp": {
         "properties": {
@@ -15737,6 +16065,97 @@
         ],
         "title": "PagoProveedorSalida"
       },
+      "PanoramaVentas": {
+        "properties": {
+          "desde": {
+            "type": "string",
+            "format": "date",
+            "title": "Desde"
+          },
+          "hasta": {
+            "type": "string",
+            "format": "date",
+            "title": "Hasta"
+          },
+          "mes": {
+            "$ref": "#/components/schemas/IndicadorMes"
+          },
+          "margen": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IndicadorMargenVentas"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ticket": {
+            "$ref": "#/components/schemas/IndicadorTicket"
+          },
+          "historico": {
+            "$ref": "#/components/schemas/IndicadorHistorico"
+          },
+          "conteos": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/SituacionVenta"
+            },
+            "type": "object",
+            "title": "Conteos"
+          },
+          "totales": {
+            "$ref": "#/components/schemas/TotalesFiltro"
+          },
+          "por_dia": {
+            "items": {
+              "$ref": "#/components/schemas/VentaDelDia"
+            },
+            "type": "array",
+            "title": "Por Dia"
+          },
+          "medios": {
+            "items": {
+              "$ref": "#/components/schemas/ParticipacionMedio"
+            },
+            "type": "array",
+            "title": "Medios"
+          },
+          "mejores_clientes": {
+            "items": {
+              "$ref": "#/components/schemas/MejorCliente"
+            },
+            "type": "array",
+            "title": "Mejores Clientes"
+          },
+          "avisos": {
+            "items": {
+              "$ref": "#/components/schemas/AvisoVentas"
+            },
+            "type": "array",
+            "title": "Avisos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "desde",
+          "hasta",
+          "mes",
+          "margen",
+          "ticket",
+          "historico",
+          "conteos",
+          "totales",
+          "por_dia",
+          "medios",
+          "mejores_clientes",
+          "avisos"
+        ],
+        "title": "PanoramaVentas",
+        "description": "Lo de arriba y lo de abajo de la lista de ventas, para un rango de fechas."
+      },
       "PaquetePedido": {
         "properties": {
           "mes": {
@@ -15851,6 +16270,30 @@
           "participacion_pct"
         ],
         "title": "ParticipacionCategoria"
+      },
+      "ParticipacionMedio": {
+        "properties": {
+          "medio": {
+            "type": "string",
+            "title": "Medio",
+            "description": "Un medio de pago, o CREDITO para lo vendido fiado"
+          },
+          "valor": {
+            "type": "string",
+            "title": "Valor"
+          },
+          "participacion_pct": {
+            "type": "string",
+            "title": "Participacion Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "medio",
+          "valor",
+          "participacion_pct"
+        ],
+        "title": "ParticipacionMedio"
       },
       "Partida": {
         "properties": {
@@ -18507,6 +18950,17 @@
         ],
         "title": "Severidad"
       },
+      "SituacionVenta": {
+        "type": "string",
+        "enum": [
+          "COBRADA",
+          "PENDIENTE",
+          "CREDITO",
+          "ANULADA"
+        ],
+        "title": "SituacionVenta",
+        "description": "Cómo va el cobro de una venta, para las pestañas de la lista (pantalla 2)."
+      },
       "SolicitudRecuperacion": {
         "properties": {
           "correo": {
@@ -19050,6 +19504,29 @@
           "DATOS_INCOMPLETOS"
         ],
         "title": "TipoRecomendacion"
+      },
+      "TotalesFiltro": {
+        "properties": {
+          "total": {
+            "type": "string",
+            "title": "Total"
+          },
+          "cobrado": {
+            "type": "string",
+            "title": "Cobrado"
+          },
+          "pendiente": {
+            "type": "string",
+            "title": "Pendiente"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "cobrado",
+          "pendiente"
+        ],
+        "title": "TotalesFiltro"
       },
       "TramoAntiguedad": {
         "type": "string",
@@ -19697,6 +20174,25 @@
         ],
         "title": "VentaCrear"
       },
+      "VentaDelDia": {
+        "properties": {
+          "dia": {
+            "type": "string",
+            "format": "date",
+            "title": "Dia"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dia",
+          "total"
+        ],
+        "title": "VentaDelDia"
+      },
       "VentaResumen": {
         "properties": {
           "id": {
@@ -19712,6 +20208,11 @@
             "type": "string",
             "format": "date-time",
             "title": "Fecha"
+          },
+          "cliente_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Cliente Id"
           },
           "cliente_nombre": {
             "type": "string",
@@ -19730,9 +20231,63 @@
           "estado": {
             "$ref": "#/components/schemas/EstadoVenta"
           },
+          "situacion": {
+            "$ref": "#/components/schemas/SituacionVenta"
+          },
           "total": {
             "type": "string",
             "title": "Total"
+          },
+          "saldo": {
+            "type": "string",
+            "title": "Saldo"
+          },
+          "vence": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vence"
+          },
+          "unidades": {
+            "type": "integer",
+            "title": "Unidades"
+          },
+          "lineas": {
+            "type": "integer",
+            "title": "Lineas"
+          },
+          "producto": {
+            "type": "string",
+            "title": "Producto",
+            "description": "El primer producto; con varios, la lista dice cuántos"
+          },
+          "ganancia": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ganancia"
+          },
+          "margen_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margen Pct"
           }
         },
         "type": "object",
@@ -19740,11 +20295,20 @@
           "id",
           "numero",
           "fecha",
+          "cliente_id",
           "cliente_nombre",
           "forma_pago",
           "medios_pago",
           "estado",
-          "total"
+          "situacion",
+          "total",
+          "saldo",
+          "vence",
+          "unidades",
+          "lineas",
+          "producto",
+          "ganancia",
+          "margen_pct"
         ],
         "title": "VentaResumen"
       },

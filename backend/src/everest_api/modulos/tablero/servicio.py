@@ -83,7 +83,7 @@ def _comparable(tipo: TipoPeriodo, periodo: Periodo) -> Periodo:
     return periodo.anterior()
 
 
-def _ventas_por_dia(sesion: Session, periodo: Periodo) -> dict[date, Decimal]:
+def ventas_por_dia(sesion: Session, periodo: Periodo) -> dict[date, Decimal]:
     dia_venta = cast(func.timezone("America/Bogota", Venta.fecha), Date)
     dia_devolucion = cast(func.timezone("America/Bogota", DevolucionVenta.fecha), Date)
     vendido = sesion.execute(
@@ -120,7 +120,7 @@ def _serie(sesion: Session, tipo: TipoPeriodo, periodo: Periodo) -> list[PuntoSe
         if tipo == TipoPeriodo.HOY
         else periodo
     )
-    dias = _ventas_por_dia(sesion, rango)
+    dias = ventas_por_dia(sesion, rango)
     total = (rango.hasta - rango.desde).days + 1
     return [
         PuntoSerie(

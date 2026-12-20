@@ -113,6 +113,7 @@ const EnConstruccionPerezosa = lazyRouteComponent(
 // Las pantallas ya construidas; las demás muestran «en construcción»
 const CONSTRUIDAS: Record<string, ReturnType<typeof lazyRouteComponent>> = {
   "/configuracion": lazyRouteComponent(() => import("@/paginas/Configuracion"), "Configuracion"),
+  "/ventas": lazyRouteComponent(() => import("@/paginas/ventas/Ventas"), "Ventas"),
 };
 
 // Cada opción del menú es una ruta; sin el permiso, se vuelve al inicio
@@ -128,12 +129,23 @@ const pantallas = TODAS_LAS_OPCIONES.filter((o) => o.ruta !== "/").map((opcion) 
   }),
 );
 
+// Nueva venta (pantalla 3): la ruta existe para que el botón de Ventas funcione desde ya
+const nuevaVentaRuta = createRoute({
+  getParentRoute: () => app,
+  path: "/ventas/nueva",
+  beforeLoad: () => {
+    if (!tienePermiso(obtenerSesion().usuario, "ventas.crear")) throw redirect({ to: "/" });
+  },
+  component: EnConstruccionPerezosa,
+  staticData: { titulo: "Nueva venta" },
+});
+
 const arbol = raiz.addChildren([
   ingresarRuta,
   recuperarRuta,
   restablecerRuta,
   cambiarContrasenaRuta,
-  app.addChildren([inicioRuta, ...pantallas]),
+  app.addChildren([inicioRuta, ...pantallas, nuevaVentaRuta]),
 ]);
 
 export function crearEnrutador(queryClient: QueryClient, history?: RouterHistory) {

@@ -2,7 +2,13 @@ import type { TipoPeriodo } from "@/api/generado/modelos";
 import { useTableroProductos } from "@/api/generado/tablero/tablero";
 import { aNumero, pesosCortos } from "@/lib/formato";
 
-import { Cargando, EnlacePildora, ErrorDeCarga, SinDatos, Tarjeta } from "./Tarjeta";
+import {
+  Cargando,
+  EnlacePildora,
+  ErrorDeCarga,
+  SinDatos,
+  Tarjeta,
+} from "@/componentes/tarjetas/Tarjeta";
 
 export function Productos({ periodo, className }: { periodo: TipoPeriodo; className?: string }) {
   const { data, error, isPending } = useTableroProductos({ periodo, limite: 7 });

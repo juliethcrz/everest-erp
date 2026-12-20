@@ -339,4 +339,6 @@ def test_el_logo_pierde_las_sombras_suaves() -> None:
     limpio = Image.open(io.BytesIO(archivos.limpiar(salida.getvalue(), es_logo=True).contenido))
 
     assert limpio.size[0] <= 106
-    assert limpio.getpixel((0, 0))[3] == 0
+    esquina = limpio.getpixel((0, 0))
+    assert isinstance(esquina, tuple)
+    assert esquina[3] == 0

@@ -20,7 +20,7 @@ import { MetaDelMes } from "./MetaDelMes";
 import { MixCategorias } from "./MixCategorias";
 import { Productos } from "./Productos";
 import { Segmentacion } from "./Segmentacion";
-import { ErrorDeCarga, Tarjeta } from "./Tarjeta";
+import { ErrorDeCarga, Tarjeta } from "@/componentes/tarjetas/Tarjeta";
 import { Territorio } from "./Territorio";
 
 /*

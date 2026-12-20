@@ -1,6 +1,7 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
+from enum import StrEnum
 from typing import Annotated, Self
 
 from pydantic import BaseModel, Field, model_validator
@@ -148,12 +149,110 @@ class VentaSalida(BaseModel):
     items: list[ItemVentaSalida]
 
 
+class SituacionVenta(StrEnum):
+    """Cómo va el cobro de una venta, para las pestañas de la lista (pantalla 2)."""
+
+    COBRADA = "COBRADA"
+    # A crédito con abonos: ya pagó una parte
+    PENDIENTE = "PENDIENTE"
+    # A crédito sin ningún abono
+    CREDITO = "CREDITO"
+    ANULADA = "ANULADA"
+
+
 class VentaResumen(BaseModel):
     id: uuid.UUID
     numero: str
     fecha: datetime
+    cliente_id: uuid.UUID
     cliente_nombre: str
     forma_pago: FormaPago
     medios_pago: list[MedioPago]
     estado: EstadoVenta
+    situacion: SituacionVenta
     total: Decimal
+    saldo: Decimal
+    vence: date | None
+    unidades: int
+    lineas: int
+    producto: str = Field(description="El primer producto; con varios, la lista dice cuántos")
+    # Solo con el permiso costos.ver
+    ganancia: Decimal | None
+    margen_pct: Decimal | None
+
+
+class IndicadorMes(BaseModel):
+    total: Decimal
+    numero_ventas: int
+    variacion_pct: Decimal | None
+    meta: Decimal
+    meta_diaria: Decimal
+
+
+class IndicadorMargenVentas(BaseModel):
+    margen_pct: Decimal
+    objetivo_pct: Decimal
+    diferencia_pts: Decimal
+    costo: Decimal
+
+
+class IndicadorTicket(BaseModel):
+    promedio: Decimal | None
+    variacion_pct: Decimal | None
+
+
+class IndicadorHistorico(BaseModel):
+    total: Decimal
+    numero_ventas: int
+    primera_venta: date | None
+    cobrado: Decimal
+    pendiente: Decimal
+
+
+class TotalesFiltro(BaseModel):
+    total: Decimal
+    cobrado: Decimal
+    pendiente: Decimal
+
+
+class VentaDelDia(BaseModel):
+    dia: date
+    total: Decimal
+
+
+class ParticipacionMedio(BaseModel):
+    medio: str = Field(description="Un medio de pago, o CREDITO para lo vendido fiado")
+    valor: Decimal
+    participacion_pct: Decimal
+
+
+class MejorCliente(BaseModel):
+    cliente_id: uuid.UUID
+    nombre: str
+    compras: int
+    total: Decimal
+
+
+class AvisoVentas(BaseModel):
+    tipo: str
+    titulo: str
+    detalle: str
+    accion: str
+    enlace: str
+
+
+class PanoramaVentas(BaseModel):
+    """Lo de arriba y lo de abajo de la lista de ventas, para un rango de fechas."""
+
+    desde: date
+    hasta: date
+    mes: IndicadorMes
+    margen: IndicadorMargenVentas | None
+    ticket: IndicadorTicket
+    historico: IndicadorHistorico
+    conteos: dict[SituacionVenta, int]
+    totales: TotalesFiltro
+    por_dia: list[VentaDelDia]
+    medios: list[ParticipacionMedio]
+    mejores_clientes: list[MejorCliente]
+    avisos: list[AvisoVentas]

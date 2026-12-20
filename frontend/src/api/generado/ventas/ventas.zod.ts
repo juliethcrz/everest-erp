@@ -182,6 +182,8 @@ export const VentasRegistrarVentaResponse = zod.object({
 /**
  * @summary Listar Ventas
  */
+export const ventasListarVentasQueryBuscarOneMax = 60;
+
 export const ventasListarVentasQueryLimiteDefault = 25;
 export const ventasListarVentasQueryLimiteMin = 1;
 export const ventasListarVentasQueryLimiteMax = 100;
@@ -194,7 +196,14 @@ export const VentasListarVentasQueryParams = zod.object({
   cliente_id: zod.union([zod.uuid(), zod.null()]).optional(),
   desde: zod.union([zod.iso.date(), zod.null()]).optional(),
   hasta: zod.union([zod.iso.date(), zod.null()]).optional(),
-  estado: zod.union([zod.enum(["CONFIRMADA", "ANULADA"]), zod.null()]).optional(),
+  situacion: zod
+    .union([
+      zod
+        .enum(["COBRADA", "PENDIENTE", "CREDITO", "ANULADA"])
+        .describe("Cómo va el cobro de una venta, para las pestañas de la lista (pantalla 2)."),
+      zod.null(),
+    ])
+    .optional(),
   medio_pago: zod
     .union([
       zod
@@ -205,6 +214,10 @@ export const VentasListarVentasQueryParams = zod.object({
       zod.null(),
     ])
     .optional(),
+  buscar: zod
+    .union([zod.string().max(ventasListarVentasQueryBuscarOneMax), zod.null()])
+    .optional()
+    .describe("Cliente, número o producto"),
   limite: zod
     .int()
     .min(ventasListarVentasQueryLimiteMin)
@@ -222,6 +235,7 @@ export const VentasListarVentasResponse = zod.object({
       id: zod.uuid(),
       numero: zod.string(),
       fecha: zod.iso.datetime({ offset: true }),
+      cliente_id: zod.uuid(),
       cliente_nombre: zod.string(),
       forma_pago: zod.enum(["CONTADO", "CREDITO"]),
       medios_pago: zod.array(
@@ -232,11 +246,115 @@ export const VentasListarVentasResponse = zod.object({
           ),
       ),
       estado: zod.enum(["CONFIRMADA", "ANULADA"]),
+      situacion: zod
+        .enum(["COBRADA", "PENDIENTE", "CREDITO", "ANULADA"])
+        .describe("Cómo va el cobro de una venta, para las pestañas de la lista (pantalla 2)."),
       total: zod.string(),
+      saldo: zod.string(),
+      vence: zod.union([zod.iso.date(), zod.null()]),
+      unidades: zod.int(),
+      lineas: zod.int(),
+      producto: zod.string().describe("El primer producto; con varios, la lista dice cuántos"),
+      ganancia: zod.union([zod.string(), zod.null()]),
+      margen_pct: zod.union([zod.string(), zod.null()]),
     }),
   ),
   total: zod.int(),
 });
+
+/**
+ * Indicadores, conteo de cada pestaña y los bloques de abajo de la pantalla 2.
+ * @summary Panorama De Ventas
+ */
+export const ventasPanoramaDeVentasQueryBuscarOneMax = 60;
+
+export const VentasPanoramaDeVentasQueryParams = zod.object({
+  desde: zod.union([zod.iso.date(), zod.null()]).optional(),
+  hasta: zod.union([zod.iso.date(), zod.null()]).optional(),
+  medio_pago: zod
+    .union([
+      zod
+        .enum(["EFECTIVO", "NEQUI", "DAVIPLATA", "TRANSFERENCIA", "TARJETA"])
+        .describe(
+          "Por dónde entra o sale la plata: lo usan ventas, cartera y pagos a proveedores.",
+        ),
+      zod.null(),
+    ])
+    .optional(),
+  buscar: zod
+    .union([zod.string().max(ventasPanoramaDeVentasQueryBuscarOneMax), zod.null()])
+    .optional(),
+});
+
+export const VentasPanoramaDeVentasResponse = zod
+  .object({
+    desde: zod.iso.date(),
+    hasta: zod.iso.date(),
+    mes: zod.object({
+      total: zod.string(),
+      numero_ventas: zod.int(),
+      variacion_pct: zod.union([zod.string(), zod.null()]),
+      meta: zod.string(),
+      meta_diaria: zod.string(),
+    }),
+    margen: zod.union([
+      zod.object({
+        margen_pct: zod.string(),
+        objetivo_pct: zod.string(),
+        diferencia_pts: zod.string(),
+        costo: zod.string(),
+      }),
+      zod.null(),
+    ]),
+    ticket: zod.object({
+      promedio: zod.union([zod.string(), zod.null()]),
+      variacion_pct: zod.union([zod.string(), zod.null()]),
+    }),
+    historico: zod.object({
+      total: zod.string(),
+      numero_ventas: zod.int(),
+      primera_venta: zod.union([zod.iso.date(), zod.null()]),
+      cobrado: zod.string(),
+      pendiente: zod.string(),
+    }),
+    conteos: zod.record(zod.string(), zod.int()),
+    totales: zod.object({
+      total: zod.string(),
+      cobrado: zod.string(),
+      pendiente: zod.string(),
+    }),
+    por_dia: zod.array(
+      zod.object({
+        dia: zod.iso.date(),
+        total: zod.string(),
+      }),
+    ),
+    medios: zod.array(
+      zod.object({
+        medio: zod.string().describe("Un medio de pago, o CREDITO para lo vendido fiado"),
+        valor: zod.string(),
+        participacion_pct: zod.string(),
+      }),
+    ),
+    mejores_clientes: zod.array(
+      zod.object({
+        cliente_id: zod.uuid(),
+        nombre: zod.string(),
+        compras: zod.int(),
+        total: zod.string(),
+      }),
+    ),
+    avisos: zod.array(
+      zod.object({
+        tipo: zod.string(),
+        titulo: zod.string(),
+        detalle: zod.string(),
+        accion: zod.string(),
+        enlace: zod.string(),
+      }),
+    ),
+  })
+  .describe("Lo de arriba y lo de abajo de la lista de ventas, para un rango de fechas.");
 
 /**
  * @summary Obtener Venta

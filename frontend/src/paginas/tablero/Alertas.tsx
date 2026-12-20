@@ -5,7 +5,7 @@ import { useTableroListarAlertas } from "@/api/generado/tablero/tablero";
 import type { Severidad } from "@/api/generado/modelos";
 import { cn } from "@/lib/utils";
 
-import { Cargando, ErrorDeCarga, SinDatos, Tarjeta } from "./Tarjeta";
+import { Cargando, ErrorDeCarga, SinDatos, Tarjeta } from "@/componentes/tarjetas/Tarjeta";
 
 const ESTILO: Record<Severidad, { Icono: typeof CircleAlert; clase: string }> = {
   CRITICA: { Icono: CircleAlert, clase: "bg-[#fdecec] text-[#d93a3a]" },

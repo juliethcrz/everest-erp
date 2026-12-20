@@ -11,11 +11,11 @@ primera, encuentra el lote en cero y se rechaza. El inventario nunca queda negat
 """
 
 import uuid
-from datetime import UTC, date, datetime, time
+from datetime import UTC, datetime
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import ColumnElement, func, select
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
@@ -37,7 +37,6 @@ from everest_api.modulos.ventas.esquemas import (
     ItemVentaSalida,
     PagoCrear,
     VentaCrear,
-    VentaResumen,
     VentaSalida,
 )
 from everest_api.modulos.ventas.liquidacion import liquidar
@@ -45,7 +44,6 @@ from everest_api.modulos.ventas.modelos import (
     EstadoVenta,
     FormaPago,
     ItemVenta,
-    MedioPago,
     PagoVenta,
     Venta,
 )
@@ -96,19 +94,6 @@ def describir(venta: Venta, ver_costos: bool) -> VentaSalida:
     )
 
 
-def resumir(venta: Venta) -> VentaResumen:
-    return VentaResumen(
-        id=venta.id,
-        numero=venta.numero,
-        fecha=venta.fecha,
-        cliente_nombre=venta.cliente_nombre,
-        forma_pago=venta.forma_pago,
-        medios_pago=[p.medio_pago for p in venta.pagos],
-        estado=venta.estado,
-        total=venta.total,
-    )
-
-
 def obtener_venta(sesion: Session, venta_id: uuid.UUID) -> Venta:
     venta = sesion.scalars(
         select(Venta)
@@ -118,44 +103,6 @@ def obtener_venta(sesion: Session, venta_id: uuid.UUID) -> Venta:
     if venta is None:
         raise NoEncontrado("La venta no existe")
     return venta
-
-
-def listar_ventas(
-    sesion: Session,
-    sede_id: uuid.UUID | None,
-    cliente_id: uuid.UUID | None,
-    desde: date | None,
-    hasta: date | None,
-    estado: EstadoVenta | None,
-    medio_pago: MedioPago | None,
-    limite: int,
-    desplazamiento: int,
-) -> tuple[list[Venta], int]:
-    """Filtros de RF-048: fechas, cliente, estado y medio de pago."""
-    filtros: list[ColumnElement[bool]] = []
-    if estado:
-        filtros.append(Venta.estado == estado)
-    if medio_pago:
-        filtros.append(Venta.pagos.any(PagoVenta.medio_pago == medio_pago))
-    if sede_id:
-        filtros.append(Venta.sede_id == sede_id)
-    if cliente_id:
-        filtros.append(Venta.cliente_id == cliente_id)
-    if desde:
-        filtros.append(Venta.fecha >= datetime.combine(desde, time.min, BOGOTA))
-    if hasta:
-        filtros.append(Venta.fecha <= datetime.combine(hasta, time.max, BOGOTA))
-
-    total = sesion.scalar(select(func.count()).select_from(Venta).where(*filtros)) or 0
-    ventas = sesion.scalars(
-        select(Venta)
-        .options(selectinload(Venta.pagos))
-        .where(*filtros)
-        .order_by(Venta.fecha.desc(), Venta.numero.desc())
-        .limit(limite)
-        .offset(desplazamiento)
-    )
-    return list(ventas), total
 
 
 def _buscar_por_clave(sesion: Session, clave: str) -> Venta | None:

@@ -6,7 +6,7 @@ import { aNumero, pesosCortos } from "@/lib/formato";
 import { useTema } from "@/lib/tema";
 import { cn } from "@/lib/utils";
 
-import { Cargando, ErrorDeCarga, Tarjeta } from "./Tarjeta";
+import { Cargando, ErrorDeCarga, Tarjeta } from "@/componentes/tarjetas/Tarjeta";
 
 const ESCALA = ["#e8effd", "#b9d0fa", "#7fa9f4", "#2e7cf6", "#13254a"];
 // En modo oscuro el tono más alto se aclara para no perderse en el fondo

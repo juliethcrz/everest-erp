@@ -57,7 +57,7 @@ export const SistemaReiniciarBody = zod.object({
 export const SistemaReiniciarResponse = zod.object({
   respaldo: zod.object({
     id: zod.uuid(),
-    entidad: zod.enum(["COMPRA", "GASTO", "EMPRESA", "RESPALDO"]),
+    entidad: zod.enum(["COMPRA", "GASTO", "EMPRESA", "LOGO_OSCURO", "RESPALDO"]),
     entidad_id: zod.uuid(),
     nombre: zod.string(),
     tipo: zod.string(),
@@ -73,7 +73,7 @@ export const SistemaReiniciarResponse = zod.object({
  */
 export const SistemaListarRespaldosResponseItem = zod.object({
   id: zod.uuid(),
-  entidad: zod.enum(["COMPRA", "GASTO", "EMPRESA", "RESPALDO"]),
+  entidad: zod.enum(["COMPRA", "GASTO", "EMPRESA", "LOGO_OSCURO", "RESPALDO"]),
   entidad_id: zod.uuid(),
   nombre: zod.string(),
   tipo: zod.string(),

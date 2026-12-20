@@ -7,14 +7,25 @@
 import type { EstadoVenta } from "./estadoVenta";
 import type { FormaPago } from "./formaPago";
 import type { MedioPago } from "./medioPago";
+import type { SituacionVenta } from "./situacionVenta";
 
 export interface VentaResumen {
   id: string;
   numero: string;
   fecha: string;
+  cliente_id: string;
   cliente_nombre: string;
   forma_pago: FormaPago;
   medios_pago: MedioPago[];
   estado: EstadoVenta;
+  situacion: SituacionVenta;
   total: string;
+  saldo: string;
+  vence: string | null;
+  unidades: number;
+  lineas: number;
+  /** El primer producto; con varios, la lista dice cuántos */
+  producto: string;
+  ganancia: string | null;
+  margen_pct: string | null;
 }

@@ -4,7 +4,13 @@ import { useCarteraListarDeudores } from "@/api/generado/cartera/cartera";
 import type { DeudorSalida } from "@/api/generado/modelos";
 import { aNumero, pesos } from "@/lib/formato";
 
-import { Cargando, EnlacePildora, ErrorDeCarga, SinDatos, Tarjeta } from "./Tarjeta";
+import {
+  Cargando,
+  EnlacePildora,
+  ErrorDeCarga,
+  SinDatos,
+  Tarjeta,
+} from "@/componentes/tarjetas/Tarjeta";
 import { enlaceWhatsApp } from "./calculos";
 
 function Estado({ deudor }: { deudor: DeudorSalida }) {

@@ -6,7 +6,15 @@ import { aNumero, mesCorto, pesosCortos, porcentaje } from "@/lib/formato";
 import { paleta } from "@/lib/paleta";
 import { useTema } from "@/lib/tema";
 
-import { Cargando, Cuerpo, ErrorDeCarga, Leyenda, Mosaicos, SinDatos, Tarjeta } from "./Tarjeta";
+import {
+  Cargando,
+  Cuerpo,
+  ErrorDeCarga,
+  Leyenda,
+  Mosaicos,
+  SinDatos,
+  Tarjeta,
+} from "@/componentes/tarjetas/Tarjeta";
 
 /** Ventas por mes en área, margen como puntos negros, meta punteada y el mejor mes señalado. */
 export function Historial({ className }: { className?: string }) {

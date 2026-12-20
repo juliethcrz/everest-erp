@@ -4,16 +4,18 @@
  * Everest ERP
  * OpenAPI spec version: 0.5.0
  */
-import type { EstadoVenta } from "./estadoVenta";
 import type { MedioPago } from "./medioPago";
+import type { SituacionVenta } from "./situacionVenta";
 
 export type VentasListarVentasParams = {
   sede_id?: string | null;
   cliente_id?: string | null;
   desde?: string | null;
   hasta?: string | null;
-  estado?: EstadoVenta | null;
+  situacion?: SituacionVenta | null;
   medio_pago?: MedioPago | null;
+  /** Cliente, número o producto */
+  buscar?: string | null;
   /**
    * @minimum 1
    * @maximum 100

@@ -7,16 +7,18 @@ from fastapi import APIRouter, Depends, Header, Query, Response, status
 from everest_api.core.esquemas import Pagina
 from everest_api.modulos.auth.dependencias import SesionBD, requiere_permiso
 from everest_api.modulos.auth.esquemas import UsuarioActual
-from everest_api.modulos.ventas import devoluciones, servicio
+from everest_api.modulos.ventas import devoluciones, lista, panorama, servicio
 from everest_api.modulos.ventas.esquemas import (
     DevolucionVentaCrear,
     DevolucionVentaSalida,
+    PanoramaVentas,
     Reintegro,
+    SituacionVenta,
     VentaCrear,
     VentaResumen,
     VentaSalida,
 )
-from everest_api.modulos.ventas.modelos import EstadoVenta, MedioPago
+from everest_api.modulos.ventas.modelos import MedioPago
 
 router = APIRouter(prefix="/api/ventas", tags=["ventas"])
 
@@ -50,23 +52,36 @@ def registrar_venta(
 @router.get("")
 def listar_ventas(
     sesion: SesionBD,
-    _: PuedeVer,
+    usuario: PuedeVer,
     sede_id: uuid.UUID | None = None,
     cliente_id: uuid.UUID | None = None,
     desde: date | None = None,
     hasta: date | None = None,
-    estado: EstadoVenta | None = None,
+    situacion: SituacionVenta | None = None,
     medio_pago: MedioPago | None = None,
+    buscar: Annotated[
+        str | None, Query(max_length=60, description="Cliente, número o producto")
+    ] = None,
     limite: Annotated[int, Query(ge=1, le=100)] = 25,
     desplazamiento: Annotated[int, Query(ge=0)] = 0,
 ) -> Pagina[VentaResumen]:
-    ventas, total = servicio.listar_ventas(
-        sesion, sede_id, cliente_id, desde, hasta, estado, medio_pago, limite, desplazamiento
-    )
-    return Pagina(
-        elementos=[servicio.resumir(v) for v in ventas],
-        total=total,
-    )
+    condiciones = lista.filtros(desde, hasta, cliente_id, sede_id, medio_pago, buscar)
+    filas, total = lista.listar(sesion, condiciones, situacion, limite, desplazamiento)
+    ver_costos = _ve_costos(usuario)
+    return Pagina(elementos=[lista.resumir(v, c, ver_costos) for v, c in filas], total=total)
+
+
+@router.get("/panorama")
+def panorama_de_ventas(
+    sesion: SesionBD,
+    usuario: PuedeVer,
+    desde: date | None = None,
+    hasta: date | None = None,
+    medio_pago: MedioPago | None = None,
+    buscar: Annotated[str | None, Query(max_length=60)] = None,
+) -> PanoramaVentas:
+    """Indicadores, conteo de cada pestaña y los bloques de abajo de la pantalla 2."""
+    return panorama.calcular(sesion, desde, hasta, medio_pago, buscar, _ve_costos(usuario))
 
 
 @router.get("/{venta_id}")
