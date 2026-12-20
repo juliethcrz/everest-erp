@@ -20,6 +20,8 @@ from everest_api.modulos.nucleo import auditoria
 from everest_api.modulos.nucleo.modelos import Empresa
 
 MAX_POR_REGISTRO = 10
+# Las dos versiones del logo: para fondos claros (EMPRESA) y para fondos oscuros
+LOGOS = (EntidadAdjunto.EMPRESA, EntidadAdjunto.LOGO_OSCURO)
 registro = logging.getLogger("everest_api.adjuntos")
 
 
@@ -36,6 +38,7 @@ REGLAS = {
     EntidadAdjunto.GASTO: Reglas(ver="gastos.ver", gestionar="gastos.registrar"),
     # El logo lo ve cualquiera que haya iniciado sesión: sale en pantallas y documentos
     EntidadAdjunto.EMPRESA: Reglas(ver=None, gestionar="configuracion.gestionar"),
+    EntidadAdjunto.LOGO_OSCURO: Reglas(ver=None, gestionar="configuracion.gestionar"),
     # Un respaldo trae todos los datos del negocio: solo quien puede reiniciar lo descarga
     EntidadAdjunto.RESPALDO: Reglas(ver="sistema.reiniciar", gestionar="sistema.reiniciar"),
 }
@@ -63,7 +66,7 @@ def _nombre_seguro(nombre: str | None, extension: str) -> str:
 def _id_del_registro(
     sesion: Session, entidad: EntidadAdjunto, entidad_id: uuid.UUID | None
 ) -> uuid.UUID:
-    if entidad in (EntidadAdjunto.EMPRESA, EntidadAdjunto.RESPALDO):
+    if entidad in (*LOGOS, EntidadAdjunto.RESPALDO):
         empresa_id: uuid.UUID | None = sesion.scalar(select(Empresa.id))
         if empresa_id is None:
             raise NoEncontrado("La empresa aún no está configurada")
@@ -113,7 +116,7 @@ def subir(
         raise ErrorDeNegocio("Los respaldos solo los crea el sistema al reiniciar")
     exigir(actor, REGLAS[entidad].gestionar)
     registro_id = _id_del_registro(sesion, entidad, entidad_id)
-    es_logo = entidad is EntidadAdjunto.EMPRESA
+    es_logo = entidad in LOGOS
     anteriores = _activos(sesion, entidad, registro_id)
     if not es_logo and len(anteriores) >= MAX_POR_REGISTRO:
         raise ErrorDeNegocio(f"Cada registro admite máximo {MAX_POR_REGISTRO} adjuntos")
@@ -175,15 +178,16 @@ def descargar(
     return adjunto, contenido
 
 
-def logo(sesion: Session) -> Adjunto | None:
-    return sesion.scalars(
-        select(Adjunto).where(Adjunto.entidad == EntidadAdjunto.EMPRESA, Adjunto.activo)
-    ).first()
+def logo(sesion: Session, version: EntidadAdjunto = EntidadAdjunto.EMPRESA) -> Adjunto | None:
+    return sesion.scalars(select(Adjunto).where(Adjunto.entidad == version, Adjunto.activo)).first()
 
 
-def logo_en_bytes(sesion: Session) -> bytes | None:
-    """Para los PDF: si el logo falta o no se puede leer, el documento sale sin él."""
-    actual = logo(sesion)
+def logo_en_bytes(
+    sesion: Session, version: EntidadAdjunto = EntidadAdjunto.EMPRESA
+) -> bytes | None:
+    """Para los PDF y la pantalla de ingreso: si el logo falta o no se puede leer, se sigue
+    sin él. Los PDF son papel blanco: usan siempre la versión para fondos claros."""
+    actual = logo(sesion, version)
     if actual is None:
         return None
     try:
@@ -205,7 +209,7 @@ def _cambiar_estado(
     if adjunto.activo == activo:
         return adjunto
     if activo:
-        if adjunto.entidad is EntidadAdjunto.EMPRESA:
+        if adjunto.entidad in LOGOS:
             for otro in _activos(sesion, adjunto.entidad, adjunto.entidad_id):
                 otro.activo = False
         elif adjunto.entidad is not EntidadAdjunto.RESPALDO:

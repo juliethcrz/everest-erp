@@ -1,8 +1,9 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 
 from everest_api.modulos.adjuntos import servicio as adjuntos
+from everest_api.modulos.adjuntos.modelos import EntidadAdjunto
 from everest_api.modulos.auth.dependencias import SesionBD, UsuarioHabilitado, requiere_permiso
 from everest_api.modulos.auth.esquemas import UsuarioActual
 from everest_api.modulos.configuracion import servicio
@@ -30,18 +31,21 @@ def actualizar(datos: EmpresaActualizar, sesion: SesionBD, actor: PuedeGestionar
 @router.get("/marca")
 def marca(sesion: SesionBD) -> Marca:
     empresa = servicio.obtener_empresa(sesion)
-    logo = adjuntos.logo(sesion)
+    claro = adjuntos.logo(sesion, EntidadAdjunto.EMPRESA)
+    oscuro = adjuntos.logo(sesion, EntidadAdjunto.LOGO_OSCURO)
     return Marca(
         nombre=empresa.nombre,
-        logo_version=logo.sha256[:12] if logo else None,
+        logo_version=claro.sha256[:12] if claro else None,
+        logo_oscuro_version=oscuro.sha256[:12] if oscuro else None,
         correo=empresa.correo,
         telefono=empresa.telefono,
     )
 
 
 @router.get("/marca/logo", responses={200: {"content": {"image/png": {}}}})
-def logo_publico(sesion: SesionBD) -> Response:
-    contenido = adjuntos.logo_en_bytes(sesion)
+def logo_publico(sesion: SesionBD, fondo: Literal["claro", "oscuro"] = "claro") -> Response:
+    version = EntidadAdjunto.LOGO_OSCURO if fondo == "oscuro" else EntidadAdjunto.EMPRESA
+    contenido = adjuntos.logo_en_bytes(sesion, version)
     if contenido is None:
         raise HTTPException(status_code=404, detail="La empresa no tiene logo")
     return Response(

@@ -1,48 +1,87 @@
 import { Link } from "@tanstack/react-router";
 
-import { LogoCuadro } from "@/componentes/marca/LogoEmpresa";
+import { LogoCuadro, LogoMarca } from "@/componentes/marca/LogoEmpresa";
 import { useMarca } from "@/componentes/marca/useMarca";
 import type { GrupoMenu } from "@/navegacion/menu";
 import { cn } from "@/lib/utils";
 
 interface Props {
   grupos: GrupoMenu[];
+  /** Solo íconos: la franja de la tablet. */
+  compacta?: boolean;
   alNavegar?: () => void;
   className?: string;
 }
 
-export function BarraLateral({ grupos, alNavegar, className }: Props) {
-  const { nombre } = useMarca();
+const ACTIVO = "bg-card font-medium text-foreground! shadow-1 hover:bg-card";
+
+/** Barra lateral clara; el ítem activo es una píldora blanca. */
+export function BarraLateral({ grupos, compacta, alNavegar, className }: Props) {
+  const { nombre, logoPara } = useMarca();
+  const tieneLogo = logoPara("claro") !== null;
   return (
-    <aside className={cn("flex h-full w-60 flex-col bg-barra text-barra-texto", className)}>
-      <div className="flex flex-col items-center gap-3 pt-8 pb-7">
-        <LogoCuadro className="size-20 rounded-[20px] ring-1 ring-white/15" />
-        <p className="max-w-full truncate px-4 font-titulo text-sm font-semibold tracking-[0.25em] text-white uppercase">
-          {nombre}
-        </p>
+    <aside
+      className={cn(
+        "flex h-full flex-col border-r bg-barra-clara print:hidden",
+        compacta ? "w-[76px] items-center" : "w-[232px]",
+        className,
+      )}
+    >
+      <div
+        className={cn(
+          "flex items-center gap-2.5",
+          compacta ? "justify-center pt-6 pb-5" : "px-6 pt-7 pb-6",
+        )}
+      >
+        {compacta ? (
+          <LogoCuadro className="size-9 shadow-none" />
+        ) : (
+          <>
+            <LogoMarca
+              fondo="claro"
+              className="max-h-14 max-w-[180px]"
+              respaldo={<LogoCuadro className="size-9 shadow-none" />}
+            />
+            {!tieneLogo && (
+              <div className="min-w-0">
+                <p className="truncate text-[17px] font-semibold">{nombre}</p>
+                <p className="text-[11px] text-muted-foreground">Números claros. Decide mejor.</p>
+              </div>
+            )}
+          </>
+        )}
       </div>
-      <nav aria-label="Menú principal" className="flex-1 overflow-y-auto px-3 pb-6">
+      <nav
+        aria-label="Menú principal"
+        className={cn("flex-1 overflow-y-auto pb-6", compacta ? "px-2" : "px-4")}
+      >
         {grupos.map((grupo, i) => (
-          <div key={grupo.titulo ?? i} className={cn(i > 0 && "mt-6")}>
-            {grupo.titulo && (
-              <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider uppercase opacity-70">
+          <div
+            key={grupo.titulo ?? i}
+            className={cn(i > 0 && (compacta ? "mt-3 border-t pt-3" : "mt-6"))}
+          >
+            {grupo.titulo && !compacta && (
+              <p className="mb-2 px-3 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
                 {grupo.titulo}
               </p>
             )}
-            <ul className="space-y-1">
+            <ul className={cn("space-y-1", compacta && "flex flex-col items-center")}>
               {grupo.opciones.map(({ ruta, titulo, icono: Icono }) => (
                 <li key={ruta}>
                   <Link
                     to={ruta}
                     onClick={alNavegar}
+                    title={compacta ? titulo : undefined}
+                    aria-label={compacta ? titulo : undefined}
                     activeOptions={{ exact: ruta === "/" }}
-                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-barra-2 hover:text-white"
-                    activeProps={{
-                      className: "bg-white font-semibold text-foreground! hover:bg-white shadow-2",
-                    }}
+                    className={cn(
+                      "flex items-center rounded-full text-sm text-[#2b2d31] transition-colors hover:bg-black/5 dark:text-muted-foreground dark:hover:bg-white/5",
+                      compacta ? "size-11 justify-center" : "gap-3 px-3 py-2.5",
+                    )}
+                    activeProps={{ className: ACTIVO }}
                   >
-                    <Icono className="size-4" aria-hidden="true" />
-                    {titulo}
+                    <Icono className="size-[17px] shrink-0" aria-hidden="true" />
+                    {!compacta && titulo}
                   </Link>
                 </li>
               ))}

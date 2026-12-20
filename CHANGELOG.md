@@ -22,6 +22,19 @@ catálogo de requisitos del proyecto.
   (la sesión sobrevive al navegador solo si se marca), ayuda con el contacto de la empresa y
   botones de Google, Microsoft y Apple marcados como próximamente.
 - Logo propio de la empresa: se sube en Configuración y se ve en el ingreso, el menú y los PDF.
+- Tablero (pantalla 1) con datos reales: cinco indicadores (ventas, flujo de caja, margen,
+  cartera y punto de equilibrio), meta del mes con ritmo diario, historial de ventas y margen,
+  mix de categorías, territorio, flujo de caja, productos que más mueven, segmentación de
+  clientes, alertas y los cobros más antiguos con enlace de WhatsApp. Filtro por periodo y
+  exportación a PDF con la impresión del navegador.
+- Gráficas con ECharts (ADR 015): solo los módulos que se usan, en un archivo aparte que se
+  descarga al abrir la primera pantalla con gráficas.
+- Marco adaptable: barra lateral clara en computador, franja de íconos en tablet y menú
+  inferior con «Más» en celular.
+
+### Cambiado
+- Paleta neutra en el modo claro (fondo gris muy claro, texto casi negro) para seguir el
+  diseño aprobado del tablero.
 
 ### Por hacer
 - Las 12 pantallas del diseño, cierre de sesión por inactividad (RF-105) y sugerencia de

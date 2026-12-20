@@ -2,13 +2,17 @@ import { Outlet, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
 import { useSistemaListarModulos } from "@/api/generado/sistema/sistema";
+import { BarraInferior } from "@/componentes/marco/BarraInferior";
 import { BarraLateral } from "@/componentes/marco/BarraLateral";
 import { BarraSuperior } from "@/componentes/marco/BarraSuperior";
 import { menuVisible } from "@/navegacion/menu";
 import { salir } from "@/sesion/acciones";
 import { useSesion } from "@/sesion/useSesion";
 
-/** Estructura de todas las pantallas internas: barra lateral, barra superior y contenido. */
+/**
+ * Estructura de las pantallas internas. Computador: barra lateral completa. Tablet: franja de
+ * íconos. Celular: menú inferior con «Más», que abre la barra completa encima.
+ */
 export function Marco() {
   const { usuario } = useSesion();
   const navegar = useNavigate();
@@ -29,10 +33,20 @@ export function Marco() {
 
   return (
     <div className="flex min-h-dvh">
-      <BarraLateral grupos={grupos} className="sticky top-0 hidden h-dvh shrink-0 lg:flex" />
+      <BarraLateral grupos={grupos} className="sticky top-0 hidden h-dvh shrink-0 xl:flex" />
+      <BarraLateral
+        grupos={grupos}
+        compacta
+        className="sticky top-0 hidden h-dvh shrink-0 md:flex xl:hidden"
+      />
 
       {menuAbierto && (
-        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true">
+        <div
+          className="fixed inset-0 z-40 md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menú"
+        >
           <button
             type="button"
             aria-label="Cerrar el menú"
@@ -52,16 +66,17 @@ export function Marco() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <BarraSuperior
-          usuario={usuario}
+        <BarraSuperior usuario={usuario} alSalir={() => void cerrarSesion()} />
+        <main className="flex-1 px-4 pt-5 pb-28 md:px-6 md:pb-8 xl:px-8">
+          <Outlet />
+        </main>
+        <BarraInferior
+          grupos={grupos}
+          className="md:hidden"
           alAbrirMenu={() => {
             setMenuAbierto(true);
           }}
-          alSalir={() => void cerrarSesion()}
         />
-        <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
-          <Outlet />
-        </main>
       </div>
     </div>
   );

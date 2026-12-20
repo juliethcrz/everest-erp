@@ -297,3 +297,46 @@ def test_la_pantalla_de_ingreso_ve_la_marca_sin_sesion(
     assert logo.status_code == 200
     assert logo.headers["content-type"] == "image/png"
     assert Image.open(io.BytesIO(logo.content)).size == (300, 120)
+
+
+def test_el_logo_pierde_el_espacio_vacio_que_lo_rodea() -> None:
+    # Un dibujo de 200×100 en medio de un lienzo transparente de 800×800
+    lienzo = Image.new("RGBA", (800, 800), (0, 0, 0, 0))
+    lienzo.paste(Image.new("RGBA", (200, 100), (19, 37, 74, 255)), (300, 350))
+    salida = io.BytesIO()
+    lienzo.save(salida, "PNG")
+
+    limpio = archivos.limpiar(salida.getvalue(), es_logo=True)
+
+    ancho, alto = Image.open(io.BytesIO(limpio.contenido)).size
+    # Solo queda el dibujo más un margen pequeño
+    assert 200 <= ancho <= 212 and 100 <= alto <= 112
+
+
+def test_el_logo_para_fondos_oscuros_es_aparte(
+    cliente: TestClient, encabezados: Encabezados
+) -> None:
+    admin = encabezados("configuracion.gestionar")
+    subir(cliente, admin, foto(300, 120, "PNG"), "claro.png", entidad="EMPRESA")
+    subir(cliente, admin, foto(120, 120, "PNG"), "oscuro.png", entidad="LOGO_OSCURO")
+
+    marca = cliente.get("/api/configuracion/marca").json()
+    claro = cliente.get("/api/configuracion/marca/logo")
+    oscuro = cliente.get("/api/configuracion/marca/logo?fondo=oscuro")
+
+    assert marca["logo_version"] != marca["logo_oscuro_version"]
+    assert Image.open(io.BytesIO(claro.content)).size == (300, 120)
+    assert Image.open(io.BytesIO(oscuro.content)).size == (120, 120)
+
+
+def test_el_logo_pierde_las_sombras_suaves() -> None:
+    lienzo = Image.new("RGBA", (400, 400), (0, 0, 0, 0))
+    lienzo.paste(Image.new("RGBA", (360, 360), (0, 0, 0, 40)), (20, 20))  # sombra
+    lienzo.paste(Image.new("RGBA", (100, 100), (255, 255, 255, 255)), (150, 150))
+    salida = io.BytesIO()
+    lienzo.save(salida, "PNG")
+
+    limpio = Image.open(io.BytesIO(archivos.limpiar(salida.getvalue(), es_logo=True).contenido))
+
+    assert limpio.size[0] <= 106
+    assert limpio.getpixel((0, 0))[3] == 0

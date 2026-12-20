@@ -28,6 +28,8 @@ class Marca(BaseModel):
     nombre: str
     # Cambia con cada logo nuevo: el navegador no se queda con el viejo en caché
     logo_version: str | None
+    # La versión para fondos oscuros: el menú lateral y el modo oscuro
+    logo_oscuro_version: str | None
     # Para «¿Necesitas ayuda?»: el contacto que la empresa publicó en su configuración
     correo: str | None
     telefono: str | None

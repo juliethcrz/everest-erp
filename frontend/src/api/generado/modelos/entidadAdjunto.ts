@@ -11,5 +11,6 @@ export const EntidadAdjunto = {
   COMPRA: "COMPRA",
   GASTO: "GASTO",
   EMPRESA: "EMPRESA",
+  LOGO_OSCURO: "LOGO_OSCURO",
   RESPALDO: "RESPALDO",
 } as const;

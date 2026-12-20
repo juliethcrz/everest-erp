@@ -19,6 +19,17 @@ export default defineConfig({
   build: {
     target: "es2022",
     sourcemap: false,
+    // ECharts va en su propio archivo: solo se descarga al abrir una pantalla con gráficas y
+    // queda en caché entre versiones. Con lo justo registrado pesa ~190 kB comprimido, por eso
+    // el aviso sube de 500 a 600 kB sin comprimir (ADR 015)
+    chunkSizeWarningLimit: 600,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: "graficas", test: /node_modules[\\/](echarts|zrender)[\\/]/ }],
+        },
+      },
+    },
   },
   test: {
     environment: "jsdom",

@@ -64,6 +64,8 @@ export * from "./comprasListarOrdenesParams";
 export * from "./comprasListarPorPagarParams";
 export * from "./comprasSugerenciasDeCompraParams";
 export * from "./concentracion";
+export * from "./configuracionLogoPublicoFondo";
+export * from "./configuracionLogoPublicoParams";
 export * from "./costoDeAgotarse";
 export * from "./credenciales";
 export * from "./cuantoPuedoSacar";

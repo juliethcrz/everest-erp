@@ -11,6 +11,7 @@
 export interface Marca {
   nombre: string;
   logo_version: string | null;
+  logo_oscuro_version: string | null;
   correo: string | null;
   telefono: string | null;
 }

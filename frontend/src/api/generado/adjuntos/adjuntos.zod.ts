@@ -10,14 +10,14 @@ import * as zod from "zod";
  * @summary Subir
  */
 export const AdjuntosSubirBody = zod.object({
-  entidad: zod.enum(["COMPRA", "GASTO", "EMPRESA", "RESPALDO"]),
+  entidad: zod.enum(["COMPRA", "GASTO", "EMPRESA", "LOGO_OSCURO", "RESPALDO"]),
   archivo: zod.instanceof(Blob),
   entidad_id: zod.union([zod.uuid(), zod.null()]).optional(),
 });
 
 export const AdjuntosSubirResponse = zod.object({
   id: zod.uuid(),
-  entidad: zod.enum(["COMPRA", "GASTO", "EMPRESA", "RESPALDO"]),
+  entidad: zod.enum(["COMPRA", "GASTO", "EMPRESA", "LOGO_OSCURO", "RESPALDO"]),
   entidad_id: zod.uuid(),
   nombre: zod.string(),
   tipo: zod.string(),
@@ -30,13 +30,13 @@ export const AdjuntosSubirResponse = zod.object({
  * @summary Listar
  */
 export const AdjuntosListarQueryParams = zod.object({
-  entidad: zod.enum(["COMPRA", "GASTO", "EMPRESA", "RESPALDO"]),
+  entidad: zod.enum(["COMPRA", "GASTO", "EMPRESA", "LOGO_OSCURO", "RESPALDO"]),
   entidad_id: zod.uuid(),
 });
 
 export const AdjuntosListarResponseItem = zod.object({
   id: zod.uuid(),
-  entidad: zod.enum(["COMPRA", "GASTO", "EMPRESA", "RESPALDO"]),
+  entidad: zod.enum(["COMPRA", "GASTO", "EMPRESA", "LOGO_OSCURO", "RESPALDO"]),
   entidad_id: zod.uuid(),
   nombre: zod.string(),
   tipo: zod.string(),
@@ -69,7 +69,7 @@ export const AdjuntosEliminarParams = zod.object({
 
 export const AdjuntosEliminarResponse = zod.object({
   id: zod.uuid(),
-  entidad: zod.enum(["COMPRA", "GASTO", "EMPRESA", "RESPALDO"]),
+  entidad: zod.enum(["COMPRA", "GASTO", "EMPRESA", "LOGO_OSCURO", "RESPALDO"]),
   entidad_id: zod.uuid(),
   nombre: zod.string(),
   tipo: zod.string(),
@@ -87,7 +87,7 @@ export const AdjuntosRestaurarParams = zod.object({
 
 export const AdjuntosRestaurarResponse = zod.object({
   id: zod.uuid(),
-  entidad: zod.enum(["COMPRA", "GASTO", "EMPRESA", "RESPALDO"]),
+  entidad: zod.enum(["COMPRA", "GASTO", "EMPRESA", "LOGO_OSCURO", "RESPALDO"]),
   entidad_id: zod.uuid(),
   nombre: zod.string(),
   tipo: zod.string(),

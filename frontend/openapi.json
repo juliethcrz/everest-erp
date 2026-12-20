@@ -4040,6 +4040,22 @@
         ],
         "summary": "Logo Publico",
         "operationId": "configuracion_logo_publico",
+        "parameters": [
+          {
+            "name": "fondo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "claro",
+                "oscuro"
+              ],
+              "type": "string",
+              "default": "claro",
+              "title": "Fondo"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -4048,6 +4064,16 @@
                 "schema": {}
               },
               "image/png": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
             }
           }
         }
@@ -12198,6 +12224,7 @@
           "COMPRA",
           "GASTO",
           "EMPRESA",
+          "LOGO_OSCURO",
           "RESPALDO"
         ],
         "title": "EntidadAdjunto"
@@ -14090,6 +14117,17 @@
             ],
             "title": "Logo Version"
           },
+          "logo_oscuro_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Oscuro Version"
+          },
           "correo": {
             "anyOf": [
               {
@@ -14117,6 +14155,7 @@
         "required": [
           "nombre",
           "logo_version",
+          "logo_oscuro_version",
           "correo",
           "telefono"
         ],

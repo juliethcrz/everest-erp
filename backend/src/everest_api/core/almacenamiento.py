@@ -13,7 +13,7 @@ from typing import Protocol
 
 from everest_api.core.config import obtener_configuracion
 
-CLAVE_VALIDA = re.compile(r"^[a-z]+/[0-9a-f-]{36}/[0-9a-f-]{36}\.(jpg|png|pdf|zip)$")
+CLAVE_VALIDA = re.compile(r"^[a-z_]+/[0-9a-f-]{36}/[0-9a-f-]{36}\.(jpg|png|pdf|zip)$")
 
 
 class ArchivoNoEncontrado(Exception):

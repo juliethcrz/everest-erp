@@ -1,4 +1,6 @@
-import { useMarca } from "@/componentes/marca/useMarca";
+import type * as React from "react";
+
+import { type Fondo, useMarca } from "@/componentes/marca/useMarca";
 import { cn } from "@/lib/utils";
 
 /** La montaña de Everest: se usa mientras la empresa no suba su propio logo. */
@@ -10,14 +12,42 @@ export function MontanaEverest({ className }: { className?: string }) {
   );
 }
 
-/** Logo grande de la pantalla de ingreso: el de la empresa o la marca Everest ERP. */
-export function LogoCompleto({ className }: { className?: string }) {
-  const { logo, nombre } = useMarca();
-  if (logo) {
-    return (
-      <img src={logo} alt={nombre} className={cn("max-h-28 w-auto object-contain", className)} />
-    );
-  }
+/** El cuadro azul con la montaña: la marca por defecto mientras no haya logo propio. */
+export function LogoCuadro({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "flex items-center justify-center rounded-[18px] bg-[#13254a] text-white shadow-[0_12px_26px_-12px_rgb(19_37_74/0.7)] dark:bg-[#2e7cf6]",
+        className,
+      )}
+    >
+      <MontanaEverest className="w-[64%]" />
+    </div>
+  );
+}
+
+interface PropsLogo {
+  /** Sobre qué fondo se ve: decide cuál de las dos versiones del logo usar. */
+  fondo: Fondo;
+  className?: string;
+  /** Lo que se muestra si la empresa no ha subido ningún logo. */
+  respaldo: React.ReactNode;
+}
+
+/**
+ * El logo de la empresa tal cual, sin marco ni fondo: su tamaño lo limita el contenedor y
+ * conserva sus proporciones, sea redondo, cuadrado o alargado.
+ */
+export function LogoMarca({ fondo, className, respaldo }: PropsLogo) {
+  const { logoPara, nombre } = useMarca();
+  const logo = logoPara(fondo);
+  if (!logo) return <>{respaldo}</>;
+  return <img src={logo} alt={nombre} className={cn("h-auto w-auto object-contain", className)} />;
+}
+
+/** La marca Everest ERP completa, para la pantalla de ingreso sin logo propio. */
+export function MarcaEverest({ className }: { className?: string }) {
   return (
     <div className={cn("flex w-52 flex-col items-center text-marca", className)}>
       <MontanaEverest className="h-12 w-24" />
@@ -31,29 +61,6 @@ export function LogoCompleto({ className }: { className?: string }) {
         </span>
         <span className="h-px flex-1 bg-current opacity-55" />
       </div>
-    </div>
-  );
-}
-
-/** El cuadro del logo en la tarjeta de ingreso y en la barra lateral. */
-export function LogoCuadro({ className }: { className?: string }) {
-  const { logo, nombre } = useMarca();
-  return (
-    <div
-      className={cn(
-        "flex items-center justify-center overflow-hidden rounded-[18px]",
-        // El logo propio se muestra tal cual, sin marco ni relleno: así no parece un recorte
-        logo
-          ? "drop-shadow-[0_10px_18px_rgb(11_18_32/0.35)]"
-          : "bg-[#13254a] text-white shadow-[0_12px_26px_-12px_rgb(19_37_74/0.7)] dark:bg-[#2e7cf6]",
-        className,
-      )}
-    >
-      {logo ? (
-        <img src={logo} alt={nombre} className="size-full rounded-[inherit] object-contain" />
-      ) : (
-        <MontanaEverest className="w-[64%]" />
-      )}
     </div>
   );
 }

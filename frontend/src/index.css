@@ -11,20 +11,20 @@
 :root {
   --radius: 0.75rem;
 
-  --background: #f7f9fc;
-  --foreground: #1a2744;
+  --background: #f7f7f8;
+  --foreground: #111214;
   --card: #ffffff;
-  --card-foreground: #1a2744;
+  --card-foreground: #111214;
   --popover: #ffffff;
-  --popover-foreground: #1a2744;
+  --popover-foreground: #111214;
 
   --primary: #2e7cf6;
   --primary-foreground: #ffffff;
   --secondary: #e8effb;
   --secondary-foreground: #1a2744;
-  --muted: #f2f5f9;
-  --muted-foreground: #6b7791;
-  --accent: #f2f6fd;
+  --muted: #f1f1f3;
+  --muted-foreground: #6b6e76;
+  --accent: #f1f1f3;
   --accent-foreground: #1a2744;
 
   --destructive: #e2504f;
@@ -35,13 +35,14 @@
   --alerta-suave: #fdf3e0;
   --turquesa: #29adb2;
 
-  --border: #e3e8f0;
-  --input: #dde3ec;
+  --border: #ececef;
+  --input: #e3e4e8;
   --ring: #2e7cf6;
 
   --barra: #1b2a47;
   --barra-2: #243352;
   --barra-texto: #93a6c4;
+  --barra-clara: #f4f4f5;
 
   --sombra-1: 0 1px 2px rgb(11 18 32 / 0.04);
   --sombra-2: 0 1px 2px rgb(11 18 32 / 0.04), 0 10px 28px -16px rgb(11 18 32 / 0.3);
@@ -71,6 +72,7 @@
   --border: #26365a;
   --input: #2c3d62;
 
+  --barra-clara: #111a2e;
   --marca: #eef2f9;
   --marca-boton: #2e7cf6;
   --marca-texto: #c9d4e6;
@@ -113,6 +115,7 @@
   --color-barra: var(--barra);
   --color-barra-2: var(--barra-2);
   --color-barra-texto: var(--barra-texto);
+  --color-barra-clara: var(--barra-clara);
   --color-marca: var(--marca);
   --color-marca-boton: var(--marca-boton);
   --color-marca-texto: var(--marca-texto);

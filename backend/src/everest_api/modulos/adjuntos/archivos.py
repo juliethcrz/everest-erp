@@ -18,7 +18,9 @@ MAX_BYTES = 5 * 1024 * 1024
 # Una imagen pequeña en disco puede ocupar gigas al abrirla: se rechaza antes de abrirla
 MAX_PIXELES = 40_000_000
 LADO_COMPROBANTE = 2000
-LADO_LOGO = 600
+LADO_LOGO = 800
+# Lo que se deja alrededor del dibujo al recortar el espacio vacío del logo
+MARGEN_LOGO = 0.02
 
 FIRMAS_IMAGEN = (b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n")
 # Partes de un PDF que ejecutan código o abren otros archivos: un comprobante no las necesita
@@ -58,13 +60,42 @@ def _limpiar_comprobante(datos: bytes) -> ArchivoLimpio:
     return ArchivoLimpio(salida.getvalue(), "image/jpeg", "jpg")
 
 
+# Por debajo de esta opacidad un píxel es sombra o resplandor, no parte del dibujo
+ALFA_MINIMO = 96
+
+
+def _recortar_vacio(imagen: Image.Image) -> Image.Image:
+    """Quita las sombras suaves y el espacio transparente alrededor del dibujo.
+
+    Una sombra pensada para fondo blanco se ve como una mancha gris sobre el menú azul, y el
+    espacio vacío hace que el logo se vea pequeño dentro de un cuadro.
+    """
+    alfa = imagen.getchannel("A").point(lambda v: v if v >= ALFA_MINIMO else 0)
+    imagen.putalpha(alfa)
+    caja = alfa.getbbox()
+    if caja is None:
+        return imagen
+    margen = round(max(caja[2] - caja[0], caja[3] - caja[1]) * MARGEN_LOGO)
+    return imagen.crop(
+        (
+            max(caja[0] - margen, 0),
+            max(caja[1] - margen, 0),
+            min(caja[2] + margen, imagen.width),
+            min(caja[3] + margen, imagen.height),
+        )
+    )
+
+
 def _limpiar_logo(datos: bytes) -> ArchivoLimpio:
     imagen = _abrir_imagen(datos)
-    imagen.thumbnail((LADO_LOGO, LADO_LOGO))
     # PNG conserva el fondo transparente del logo
-    modo = "RGBA" if "A" in imagen.getbands() or "transparency" in imagen.info else "RGB"
+    transparente = "A" in imagen.getbands() or "transparency" in imagen.info
+    imagen = imagen.convert("RGBA" if transparente else "RGB")
+    if transparente:
+        imagen = _recortar_vacio(imagen)
+    imagen.thumbnail((LADO_LOGO, LADO_LOGO))
     salida = io.BytesIO()
-    imagen.convert(modo).save(salida, "PNG")
+    imagen.save(salida, "PNG")
     return ArchivoLimpio(salida.getvalue(), "image/png", "png")
 
 

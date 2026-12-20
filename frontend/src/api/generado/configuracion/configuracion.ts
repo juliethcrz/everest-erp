@@ -20,7 +20,13 @@ import type {
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { EmpresaActualizar, EmpresaSalida, HTTPValidationError, Marca } from "../modelos";
+import type {
+  ConfiguracionLogoPublicoParams,
+  EmpresaActualizar,
+  EmpresaSalida,
+  HTTPValidationError,
+  Marca,
+} from "../modelos";
 
 import { pedir } from "../../cliente";
 
@@ -424,47 +430,63 @@ export function useConfiguracionMarca<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getConfiguracionLogoPublicoUrl = () => {
-  return `/api/configuracion/marca/logo`;
+export const getConfiguracionLogoPublicoUrl = (params?: ConfiguracionLogoPublicoParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/configuracion/marca/logo?${stringifiedParams}`
+    : `/api/configuracion/marca/logo`;
 };
 
 /**
  * @summary Logo Publico
  */
 export const configuracionLogoPublico = async (
+  params?: ConfiguracionLogoPublicoParams,
   options?: Parameters<typeof pedir>[1],
 ): Promise<unknown | Blob> => {
-  return pedir<unknown | Blob>(getConfiguracionLogoPublicoUrl(), {
+  return pedir<unknown | Blob>(getConfiguracionLogoPublicoUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getConfiguracionLogoPublicoQueryKey = () => {
-  const queryKey = [`/api/configuracion/marca/logo`] as const;
+export const getConfiguracionLogoPublicoQueryKey = (params?: ConfiguracionLogoPublicoParams) => {
+  const queryKey = [`/api/configuracion/marca/logo`, ...(params ? [params] : [])] as const;
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof configuracionLogoPublico>>,
-    unknown
+    HTTPValidationError
   >;
 };
 
 export const getConfiguracionLogoPublicoQueryOptions = <
   TData = Awaited<ReturnType<typeof configuracionLogoPublico>>,
-  TError = unknown,
->(options?: {
-  query?: Partial<
-    UseQueryOptions<Awaited<ReturnType<typeof configuracionLogoPublico>>, TError, TData>
-  >;
-  request?: SecondParameter<typeof pedir>;
-}) => {
+  TError = HTTPValidationError,
+>(
+  params?: ConfiguracionLogoPublicoParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof configuracionLogoPublico>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getConfiguracionLogoPublicoQueryKey();
+  const queryKey = queryOptions?.queryKey ?? getConfiguracionLogoPublicoQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof configuracionLogoPublico>>> = ({
     signal,
-  }) => configuracionLogoPublico({ signal, ...requestOptions });
+  }) => configuracionLogoPublico(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof configuracionLogoPublico>>,
@@ -476,13 +498,14 @@ export const getConfiguracionLogoPublicoQueryOptions = <
 export type ConfiguracionLogoPublicoQueryResult = NonNullable<
   Awaited<ReturnType<typeof configuracionLogoPublico>>
 >;
-export type ConfiguracionLogoPublicoQueryError = unknown;
+export type ConfiguracionLogoPublicoQueryError = HTTPValidationError;
 
 /** @summary Logo Publico */
 export function useConfiguracionLogoPublico<
   TData = Awaited<ReturnType<typeof configuracionLogoPublico>>,
-  TError = unknown,
+  TError = HTTPValidationError,
 >(
+  params: undefined | ConfiguracionLogoPublicoParams,
   options: {
     query: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof configuracionLogoPublico>>, TError, TData>
@@ -504,8 +527,9 @@ export function useConfiguracionLogoPublico<
 /** @summary Logo Publico */
 export function useConfiguracionLogoPublico<
   TData = Awaited<ReturnType<typeof configuracionLogoPublico>>,
-  TError = unknown,
+  TError = HTTPValidationError,
 >(
+  params?: ConfiguracionLogoPublicoParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof configuracionLogoPublico>>, TError, TData>
@@ -527,8 +551,9 @@ export function useConfiguracionLogoPublico<
 /** @summary Logo Publico */
 export function useConfiguracionLogoPublico<
   TData = Awaited<ReturnType<typeof configuracionLogoPublico>>,
-  TError = unknown,
+  TError = HTTPValidationError,
 >(
+  params?: ConfiguracionLogoPublicoParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof configuracionLogoPublico>>, TError, TData>
@@ -542,8 +567,9 @@ export function useConfiguracionLogoPublico<
 /** @summary Logo Publico */
 export function useConfiguracionLogoPublico<
   TData = Awaited<ReturnType<typeof configuracionLogoPublico>>,
-  TError = unknown,
+  TError = HTTPValidationError,
 >(
+  params?: ConfiguracionLogoPublicoParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof configuracionLogoPublico>>, TError, TData>
@@ -554,7 +580,7 @@ export function useConfiguracionLogoPublico<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof configuracionLogoPublico>>, TError>;
 } {
-  const queryOptions = getConfiguracionLogoPublicoQueryOptions(options);
+  const queryOptions = getConfiguracionLogoPublicoQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof configuracionLogoPublico>>, TError>;

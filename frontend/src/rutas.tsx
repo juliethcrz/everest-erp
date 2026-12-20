@@ -100,7 +100,7 @@ const inicioRuta = createRoute({
     );
     if (primera) throw redirect({ to: primera.ruta });
   },
-  component: lazyRouteComponent(() => import("@/paginas/Inicio"), "Inicio"),
+  component: lazyRouteComponent(() => import("@/paginas/tablero/Tablero"), "Tablero"),
 });
 
 // Cada pantalla se descarga cuando se abre por primera vez: el ingreso no carga el

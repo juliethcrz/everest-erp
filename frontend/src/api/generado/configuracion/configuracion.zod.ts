@@ -131,6 +131,7 @@ export const ConfiguracionMarcaResponse = zod
   .object({
     nombre: zod.string(),
     logo_version: zod.union([zod.string(), zod.null()]),
+    logo_oscuro_version: zod.union([zod.string(), zod.null()]),
     correo: zod.union([zod.string(), zod.null()]),
     telefono: zod.union([zod.string(), zod.null()]),
   })
@@ -139,4 +140,10 @@ export const ConfiguracionMarcaResponse = zod
 /**
  * @summary Logo Publico
  */
+export const configuracionLogoPublicoQueryFondoDefault = `claro`;
+
+export const ConfiguracionLogoPublicoQueryParams = zod.object({
+  fondo: zod.enum(["claro", "oscuro"]).default(configuracionLogoPublicoQueryFondoDefault),
+});
+
 export const ConfiguracionLogoPublicoResponse = zod.unknown();
