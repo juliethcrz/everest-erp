@@ -6751,6 +6751,127 @@
         ]
       }
     },
+    "/api/cartera/panorama": {
+      "get": {
+        "tags": [
+          "cartera"
+        ],
+        "summary": "Panorama De Cartera",
+        "operationId": "cartera_panorama_de_cartera",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanoramaCartera"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/cartera/clientes": {
+      "get": {
+        "tags": [
+          "cartera"
+        ],
+        "summary": "Clientes Con Deuda",
+        "description": "Quién debe, en qué estado (en mora, por vencer, al día) y cuándo abonó por última vez.",
+        "operationId": "cartera_clientes_con_deuda",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "buscar",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Buscar"
+            }
+          },
+          {
+            "name": "filtro",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/EstadoDeudor"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Filtro"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limite"
+            }
+          },
+          {
+            "name": "desplazamiento",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Desplazamiento"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDeudores"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/cartera/deudores": {
       "get": {
         "tags": [
@@ -12324,6 +12445,91 @@
         ],
         "title": "DeudaConProveedor"
       },
+      "DeudorCartera": {
+        "properties": {
+          "cliente_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Cliente Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "celular": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Celular"
+          },
+          "autoriza_tratamiento_datos": {
+            "type": "boolean",
+            "title": "Autoriza Tratamiento Datos"
+          },
+          "deuda": {
+            "type": "string",
+            "title": "Deuda"
+          },
+          "vencido": {
+            "type": "string",
+            "title": "Vencido"
+          },
+          "por_vencer": {
+            "type": "string",
+            "title": "Por Vencer",
+            "description": "Lo que vence en los próximos 7 días"
+          },
+          "cuentas": {
+            "type": "integer",
+            "title": "Cuentas"
+          },
+          "proximo_vencimiento": {
+            "type": "string",
+            "format": "date",
+            "title": "Proximo Vencimiento"
+          },
+          "dias_mora": {
+            "type": "integer",
+            "title": "Dias Mora"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoDeudor"
+          },
+          "ultimo_abono": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultimo Abono"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cliente_id",
+          "nombre",
+          "celular",
+          "autoriza_tratamiento_datos",
+          "deuda",
+          "vencido",
+          "por_vencer",
+          "cuentas",
+          "proximo_vencimiento",
+          "dias_mora",
+          "estado",
+          "ultimo_abono"
+        ],
+        "title": "DeudorCartera"
+      },
       "DeudorSalida": {
         "properties": {
           "cliente_id": {
@@ -13180,6 +13386,15 @@
         ],
         "title": "EstadoDeResultados",
         "description": "La versión formal, la que pide un banco o un contador. Todo sin IVA."
+      },
+      "EstadoDeudor": {
+        "type": "string",
+        "enum": [
+          "MORA",
+          "POR_VENCER",
+          "AL_DIA"
+        ],
+        "title": "EstadoDeudor"
       },
       "EstadoGasto": {
         "type": "string",
@@ -16271,6 +16486,43 @@
         ],
         "title": "OrdenSalida"
       },
+      "PaginaDeudores": {
+        "properties": {
+          "elementos": {
+            "items": {
+              "$ref": "#/components/schemas/DeudorCartera"
+            },
+            "type": "array",
+            "title": "Elementos"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "todos": {
+            "type": "integer",
+            "title": "Todos"
+          },
+          "conteos": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/EstadoDeudor"
+            },
+            "type": "object",
+            "title": "Conteos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "elementos",
+          "total",
+          "todos",
+          "conteos"
+        ],
+        "title": "PaginaDeudores"
+      },
       "PaginaExistencias": {
         "properties": {
           "elementos": {
@@ -16774,6 +17026,94 @@
           "motivo_anulacion"
         ],
         "title": "PagoProveedorSalida"
+      },
+      "PanoramaCartera": {
+        "properties": {
+          "total": {
+            "type": "string",
+            "title": "Total"
+          },
+          "vencido": {
+            "type": "string",
+            "title": "Vencido"
+          },
+          "por_vencer_7_dias": {
+            "type": "string",
+            "title": "Por Vencer 7 Dias"
+          },
+          "clientes_con_deuda": {
+            "type": "integer",
+            "title": "Clientes Con Deuda"
+          },
+          "clientes_en_mora": {
+            "type": "integer",
+            "title": "Clientes En Mora"
+          },
+          "recaudado_mes": {
+            "type": "string",
+            "title": "Recaudado Mes"
+          },
+          "recibos_mes": {
+            "type": "integer",
+            "title": "Recibos Mes"
+          },
+          "recaudado_variacion_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recaudado Variacion Pct",
+            "description": "Contra el mismo tramo del mes anterior"
+          },
+          "antiguedad": {
+            "items": {
+              "$ref": "#/components/schemas/SaldoPorTramo"
+            },
+            "type": "array",
+            "title": "Antiguedad"
+          },
+          "recaudo_por_dia": {
+            "items": {
+              "$ref": "#/components/schemas/RecaudoDelDia"
+            },
+            "type": "array",
+            "title": "Recaudo Por Dia"
+          },
+          "proximos_vencimientos": {
+            "items": {
+              "$ref": "#/components/schemas/ProximoVencimiento"
+            },
+            "type": "array",
+            "title": "Proximos Vencimientos"
+          },
+          "recibos_recientes": {
+            "items": {
+              "$ref": "#/components/schemas/ReciboResumen"
+            },
+            "type": "array",
+            "title": "Recibos Recientes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "vencido",
+          "por_vencer_7_dias",
+          "clientes_con_deuda",
+          "clientes_en_mora",
+          "recaudado_mes",
+          "recibos_mes",
+          "recaudado_variacion_pct",
+          "antiguedad",
+          "recaudo_por_dia",
+          "proximos_vencimientos",
+          "recibos_recientes"
+        ],
+        "title": "PanoramaCartera"
       },
       "PanoramaInventario": {
         "properties": {
@@ -18325,6 +18665,47 @@
         ],
         "title": "ProveedorSalida"
       },
+      "ProximoVencimiento": {
+        "properties": {
+          "cliente_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Cliente Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "venta_numero": {
+            "type": "string",
+            "title": "Venta Numero"
+          },
+          "saldo": {
+            "type": "string",
+            "title": "Saldo"
+          },
+          "vence": {
+            "type": "string",
+            "format": "date",
+            "title": "Vence"
+          },
+          "dias": {
+            "type": "integer",
+            "title": "Dias",
+            "description": "Días que faltan; 0 es hoy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cliente_id",
+          "nombre",
+          "venta_numero",
+          "saldo",
+          "vence",
+          "dias"
+        ],
+        "title": "ProximoVencimiento"
+      },
       "Proyeccion": {
         "properties": {
           "escenario": {
@@ -18642,6 +19023,25 @@
           "valor"
         ],
         "title": "PuntoSerie"
+      },
+      "RecaudoDelDia": {
+        "properties": {
+          "dia": {
+            "type": "string",
+            "format": "date",
+            "title": "Dia"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dia",
+          "total"
+        ],
+        "title": "RecaudoDelDia"
       },
       "RecepcionCrear": {
         "properties": {
@@ -19796,6 +20196,28 @@
         ],
         "title": "RotacionProducto"
       },
+      "SaldoPorTramo": {
+        "properties": {
+          "tramo": {
+            "$ref": "#/components/schemas/TramoDeMora"
+          },
+          "valor": {
+            "type": "string",
+            "title": "Valor"
+          },
+          "cuentas": {
+            "type": "integer",
+            "title": "Cuentas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tramo",
+          "valor",
+          "cuentas"
+        ],
+        "title": "SaldoPorTramo"
+      },
       "SaldoProveedor": {
         "properties": {
           "proveedor_id": {
@@ -20505,6 +20927,17 @@
           "MAS_DE_90"
         ],
         "title": "TramoAntiguedad"
+      },
+      "TramoDeMora": {
+        "type": "string",
+        "enum": [
+          "AL_DIA",
+          "HASTA_30",
+          "HASTA_60",
+          "HASTA_90",
+          "MAS_DE_90"
+        ],
+        "title": "TramoDeMora"
       },
       "Ubicacion": {
         "properties": {

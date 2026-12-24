@@ -22,13 +22,16 @@ import type {
 
 import type {
   AbonoCrear,
+  CarteraClientesConDeudaParams,
   CarteraListarDeudoresParams,
   CarteraListarRecibosParams,
   Eliminacion,
   EstadoCuentaCliente,
   HTTPValidationError,
   PaginaDeudorSalida,
+  PaginaDeudores,
   PaginaReciboResumen,
+  PanoramaCartera,
   ReciboSalida,
   ResumenCartera,
 } from "../modelos";
@@ -204,6 +207,317 @@ export function useCarteraResumen<
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof carteraResumen>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCarteraPanoramaDeCarteraUrl = () => {
+  return `/api/cartera/panorama`;
+};
+
+/**
+ * @summary Panorama De Cartera
+ */
+export const carteraPanoramaDeCartera = async (
+  options?: Parameters<typeof pedir>[1],
+): Promise<PanoramaCartera> => {
+  return pedir<PanoramaCartera>(getCarteraPanoramaDeCarteraUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getCarteraPanoramaDeCarteraQueryKey = () => {
+  const queryKey = [`/api/cartera/panorama`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof carteraPanoramaDeCartera>>,
+    unknown
+  >;
+};
+
+export const getCarteraPanoramaDeCarteraQueryOptions = <
+  TData = Awaited<ReturnType<typeof carteraPanoramaDeCartera>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof carteraPanoramaDeCartera>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof pedir>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getCarteraPanoramaDeCarteraQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof carteraPanoramaDeCartera>>> = ({
+    signal,
+  }) => carteraPanoramaDeCartera({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof carteraPanoramaDeCartera>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof carteraPanoramaDeCartera>>, TError> };
+};
+
+export type CarteraPanoramaDeCarteraQueryResult = NonNullable<
+  Awaited<ReturnType<typeof carteraPanoramaDeCartera>>
+>;
+export type CarteraPanoramaDeCarteraQueryError = unknown;
+
+/** @summary Panorama De Cartera */
+export function useCarteraPanoramaDeCartera<
+  TData = Awaited<ReturnType<typeof carteraPanoramaDeCartera>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof carteraPanoramaDeCartera>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof carteraPanoramaDeCartera>>,
+          TError,
+          Awaited<ReturnType<typeof carteraPanoramaDeCartera>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof carteraPanoramaDeCartera>>, TError>;
+};
+/** @summary Panorama De Cartera */
+export function useCarteraPanoramaDeCartera<
+  TData = Awaited<ReturnType<typeof carteraPanoramaDeCartera>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof carteraPanoramaDeCartera>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof carteraPanoramaDeCartera>>,
+          TError,
+          Awaited<ReturnType<typeof carteraPanoramaDeCartera>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof carteraPanoramaDeCartera>>, TError>;
+};
+/** @summary Panorama De Cartera */
+export function useCarteraPanoramaDeCartera<
+  TData = Awaited<ReturnType<typeof carteraPanoramaDeCartera>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof carteraPanoramaDeCartera>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof carteraPanoramaDeCartera>>, TError>;
+};
+/** @summary Panorama De Cartera */
+export function useCarteraPanoramaDeCartera<
+  TData = Awaited<ReturnType<typeof carteraPanoramaDeCartera>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof carteraPanoramaDeCartera>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof carteraPanoramaDeCartera>>, TError>;
+} {
+  const queryOptions = getCarteraPanoramaDeCarteraQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof carteraPanoramaDeCartera>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCarteraClientesConDeudaUrl = (params?: CarteraClientesConDeudaParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/cartera/clientes?${stringifiedParams}`
+    : `/api/cartera/clientes`;
+};
+
+/**
+ * Quién debe, en qué estado (en mora, por vencer, al día) y cuándo abonó por última vez.
+ * @summary Clientes Con Deuda
+ */
+export const carteraClientesConDeuda = async (
+  params?: CarteraClientesConDeudaParams,
+  options?: Parameters<typeof pedir>[1],
+): Promise<PaginaDeudores> => {
+  return pedir<PaginaDeudores>(getCarteraClientesConDeudaUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getCarteraClientesConDeudaQueryKey = (params?: CarteraClientesConDeudaParams) => {
+  const queryKey = [`/api/cartera/clientes`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof carteraClientesConDeuda>>,
+    HTTPValidationError
+  >;
+};
+
+export const getCarteraClientesConDeudaQueryOptions = <
+  TData = Awaited<ReturnType<typeof carteraClientesConDeuda>>,
+  TError = HTTPValidationError,
+>(
+  params?: CarteraClientesConDeudaParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof carteraClientesConDeuda>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getCarteraClientesConDeudaQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof carteraClientesConDeuda>>> = ({
+    signal,
+  }) => carteraClientesConDeuda(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof carteraClientesConDeuda>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof carteraClientesConDeuda>>, TError> };
+};
+
+export type CarteraClientesConDeudaQueryResult = NonNullable<
+  Awaited<ReturnType<typeof carteraClientesConDeuda>>
+>;
+export type CarteraClientesConDeudaQueryError = HTTPValidationError;
+
+/**
+ * Quién debe, en qué estado (en mora, por vencer, al día) y cuándo abonó por última vez.
+ * @summary Clientes Con Deuda
+ */
+export function useCarteraClientesConDeuda<
+  TData = Awaited<ReturnType<typeof carteraClientesConDeuda>>,
+  TError = HTTPValidationError,
+>(
+  params: undefined | CarteraClientesConDeudaParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof carteraClientesConDeuda>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof carteraClientesConDeuda>>,
+          TError,
+          Awaited<ReturnType<typeof carteraClientesConDeuda>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof carteraClientesConDeuda>>, TError>;
+};
+/**
+ * Quién debe, en qué estado (en mora, por vencer, al día) y cuándo abonó por última vez.
+ * @summary Clientes Con Deuda
+ */
+export function useCarteraClientesConDeuda<
+  TData = Awaited<ReturnType<typeof carteraClientesConDeuda>>,
+  TError = HTTPValidationError,
+>(
+  params?: CarteraClientesConDeudaParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof carteraClientesConDeuda>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof carteraClientesConDeuda>>,
+          TError,
+          Awaited<ReturnType<typeof carteraClientesConDeuda>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof carteraClientesConDeuda>>, TError>;
+};
+/**
+ * Quién debe, en qué estado (en mora, por vencer, al día) y cuándo abonó por última vez.
+ * @summary Clientes Con Deuda
+ */
+export function useCarteraClientesConDeuda<
+  TData = Awaited<ReturnType<typeof carteraClientesConDeuda>>,
+  TError = HTTPValidationError,
+>(
+  params?: CarteraClientesConDeudaParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof carteraClientesConDeuda>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof carteraClientesConDeuda>>, TError>;
+};
+/**
+ * Quién debe, en qué estado (en mora, por vencer, al día) y cuándo abonó por última vez.
+ * @summary Clientes Con Deuda
+ */
+export function useCarteraClientesConDeuda<
+  TData = Awaited<ReturnType<typeof carteraClientesConDeuda>>,
+  TError = HTTPValidationError,
+>(
+  params?: CarteraClientesConDeudaParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof carteraClientesConDeuda>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof carteraClientesConDeuda>>, TError>;
+} {
+  const queryOptions = getCarteraClientesConDeudaQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof carteraClientesConDeuda>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

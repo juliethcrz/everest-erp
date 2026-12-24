@@ -17,6 +17,114 @@ export const CarteraResumenResponse = zod.object({
 });
 
 /**
+ * @summary Panorama De Cartera
+ */
+export const CarteraPanoramaDeCarteraResponse = zod.object({
+  total: zod.string(),
+  vencido: zod.string(),
+  por_vencer_7_dias: zod.string(),
+  clientes_con_deuda: zod.int(),
+  clientes_en_mora: zod.int(),
+  recaudado_mes: zod.string(),
+  recibos_mes: zod.int(),
+  recaudado_variacion_pct: zod
+    .union([zod.string(), zod.null()])
+    .describe("Contra el mismo tramo del mes anterior"),
+  antiguedad: zod.array(
+    zod.object({
+      tramo: zod.enum(["AL_DIA", "HASTA_30", "HASTA_60", "HASTA_90", "MAS_DE_90"]),
+      valor: zod.string(),
+      cuentas: zod.int(),
+    }),
+  ),
+  recaudo_por_dia: zod.array(
+    zod.object({
+      dia: zod.iso.date(),
+      total: zod.string(),
+    }),
+  ),
+  proximos_vencimientos: zod.array(
+    zod.object({
+      cliente_id: zod.uuid(),
+      nombre: zod.string(),
+      venta_numero: zod.string(),
+      saldo: zod.string(),
+      vence: zod.iso.date(),
+      dias: zod.int().describe("Días que faltan; 0 es hoy"),
+    }),
+  ),
+  recibos_recientes: zod.array(
+    zod.object({
+      id: zod.uuid(),
+      numero: zod.string(),
+      fecha: zod.iso.datetime({ offset: true }),
+      cliente_id: zod.uuid(),
+      cliente_nombre: zod.string(),
+      valor: zod.string(),
+      medio_pago: zod
+        .enum(["EFECTIVO", "NEQUI", "DAVIPLATA", "TRANSFERENCIA", "TARJETA"])
+        .describe(
+          "Por dónde entra o sale la plata: lo usan ventas, cartera y pagos a proveedores.",
+        ),
+      referencia: zod.union([zod.string(), zod.null()]),
+      eliminado_en: zod.union([zod.iso.datetime({ offset: true }), zod.null()]),
+      motivo_eliminacion: zod.union([zod.string(), zod.null()]),
+    }),
+  ),
+});
+
+/**
+ * Quién debe, en qué estado (en mora, por vencer, al día) y cuándo abonó por última vez.
+ * @summary Clientes Con Deuda
+ */
+export const carteraClientesConDeudaQueryBuscarOneMax = 60;
+
+export const carteraClientesConDeudaQueryLimiteDefault = 25;
+export const carteraClientesConDeudaQueryLimiteMin = 1;
+export const carteraClientesConDeudaQueryLimiteMax = 100;
+
+export const carteraClientesConDeudaQueryDesplazamientoDefault = 0;
+export const carteraClientesConDeudaQueryDesplazamientoMin = 0;
+
+export const CarteraClientesConDeudaQueryParams = zod.object({
+  buscar: zod
+    .union([zod.string().max(carteraClientesConDeudaQueryBuscarOneMax), zod.null()])
+    .optional(),
+  filtro: zod.union([zod.enum(["MORA", "POR_VENCER", "AL_DIA"]), zod.null()]).optional(),
+  limite: zod
+    .int()
+    .min(carteraClientesConDeudaQueryLimiteMin)
+    .max(carteraClientesConDeudaQueryLimiteMax)
+    .default(carteraClientesConDeudaQueryLimiteDefault),
+  desplazamiento: zod
+    .int()
+    .min(carteraClientesConDeudaQueryDesplazamientoMin)
+    .default(carteraClientesConDeudaQueryDesplazamientoDefault),
+});
+
+export const CarteraClientesConDeudaResponse = zod.object({
+  elementos: zod.array(
+    zod.object({
+      cliente_id: zod.uuid(),
+      nombre: zod.string(),
+      celular: zod.union([zod.string(), zod.null()]),
+      autoriza_tratamiento_datos: zod.boolean(),
+      deuda: zod.string(),
+      vencido: zod.string(),
+      por_vencer: zod.string().describe("Lo que vence en los próximos 7 días"),
+      cuentas: zod.int(),
+      proximo_vencimiento: zod.iso.date(),
+      dias_mora: zod.int(),
+      estado: zod.enum(["MORA", "POR_VENCER", "AL_DIA"]),
+      ultimo_abono: zod.union([zod.iso.datetime({ offset: true }), zod.null()]),
+    }),
+  ),
+  total: zod.int(),
+  todos: zod.int(),
+  conteos: zod.record(zod.string(), zod.int()),
+});
+
+/**
  * @summary Listar Deudores
  */
 export const carteraListarDeudoresQueryBuscarOneMax = 60;

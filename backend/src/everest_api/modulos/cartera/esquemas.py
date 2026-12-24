@@ -1,6 +1,7 @@
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
@@ -87,3 +88,79 @@ class ReciboResumen(BaseModel):
     referencia: str | None
     eliminado_en: datetime | None
     motivo_eliminacion: str | None
+
+
+# --- Pantalla de cartera ----------------------------------------------------------------
+
+
+class EstadoDeudor(StrEnum):
+    MORA = "MORA"
+    POR_VENCER = "POR_VENCER"
+    AL_DIA = "AL_DIA"
+
+
+class DeudorCartera(BaseModel):
+    cliente_id: uuid.UUID
+    nombre: str
+    celular: str | None
+    autoriza_tratamiento_datos: bool
+    deuda: Decimal
+    vencido: Decimal
+    por_vencer: Decimal = Field(description="Lo que vence en los próximos 7 días")
+    cuentas: int
+    proximo_vencimiento: date
+    dias_mora: int
+    estado: EstadoDeudor
+    ultimo_abono: datetime | None
+
+
+class PaginaDeudores(BaseModel):
+    elementos: list[DeudorCartera]
+    total: int
+    todos: int
+    conteos: dict[EstadoDeudor, int]
+
+
+class TramoDeMora(StrEnum):
+    AL_DIA = "AL_DIA"
+    HASTA_30 = "HASTA_30"
+    HASTA_60 = "HASTA_60"
+    HASTA_90 = "HASTA_90"
+    MAS_DE_90 = "MAS_DE_90"
+
+
+class SaldoPorTramo(BaseModel):
+    tramo: TramoDeMora
+    valor: Decimal
+    cuentas: int
+
+
+class RecaudoDelDia(BaseModel):
+    dia: date
+    total: Decimal
+
+
+class ProximoVencimiento(BaseModel):
+    cliente_id: uuid.UUID
+    nombre: str
+    venta_numero: str
+    saldo: Decimal
+    vence: date
+    dias: int = Field(description="Días que faltan; 0 es hoy")
+
+
+class PanoramaCartera(BaseModel):
+    total: Decimal
+    vencido: Decimal
+    por_vencer_7_dias: Decimal
+    clientes_con_deuda: int
+    clientes_en_mora: int
+    recaudado_mes: Decimal
+    recibos_mes: int
+    recaudado_variacion_pct: Decimal | None = Field(
+        description="Contra el mismo tramo del mes anterior"
+    )
+    antiguedad: list[SaldoPorTramo]
+    recaudo_por_dia: list[RecaudoDelDia]
+    proximos_vencimientos: list[ProximoVencimiento]
+    recibos_recientes: list[ReciboResumen]

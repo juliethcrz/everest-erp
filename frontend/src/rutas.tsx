@@ -115,6 +115,7 @@ const CONSTRUIDAS: Record<string, ReturnType<typeof lazyRouteComponent>> = {
   "/configuracion": lazyRouteComponent(() => import("@/paginas/Configuracion"), "Configuracion"),
   "/ventas": lazyRouteComponent(() => import("@/paginas/ventas/Ventas"), "Ventas"),
   "/inventario": lazyRouteComponent(() => import("@/paginas/inventario/Inventario"), "Inventario"),
+  "/cartera": lazyRouteComponent(() => import("@/paginas/cartera/Cartera"), "Cartera"),
 };
 
 // Cada opción del menú es una ruta; sin el permiso, se vuelve al inicio

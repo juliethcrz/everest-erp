@@ -6,12 +6,15 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from everest_api.core.esquemas import Pagina
 from everest_api.modulos.auth.dependencias import SesionBD, requiere_permiso
 from everest_api.modulos.auth.esquemas import UsuarioActual
-from everest_api.modulos.cartera import servicio
+from everest_api.modulos.cartera import panorama, servicio
 from everest_api.modulos.cartera.esquemas import (
     AbonoCrear,
     DeudorSalida,
     Eliminacion,
     EstadoCuentaCliente,
+    EstadoDeudor,
+    PaginaDeudores,
+    PanoramaCartera,
     ReciboResumen,
     ReciboSalida,
     ResumenCartera,
@@ -27,6 +30,24 @@ PuedeAbonar = Annotated[UsuarioActual, Depends(requiere_permiso("cartera.abonar"
 @router.get("/resumen")
 def resumen(sesion: SesionBD, _: PuedeVer) -> ResumenCartera:
     return servicio.resumen(sesion)
+
+
+@router.get("/panorama")
+def panorama_de_cartera(sesion: SesionBD, _: PuedeVer) -> PanoramaCartera:
+    return panorama.panorama(sesion)
+
+
+@router.get("/clientes")
+def clientes_con_deuda(
+    sesion: SesionBD,
+    _: PuedeVer,
+    buscar: Annotated[str | None, Query(max_length=60)] = None,
+    filtro: EstadoDeudor | None = None,
+    limite: Annotated[int, Query(ge=1, le=100)] = 25,
+    desplazamiento: Annotated[int, Query(ge=0)] = 0,
+) -> PaginaDeudores:
+    """Quién debe, en qué estado (en mora, por vencer, al día) y cuándo abonó por última vez."""
+    return panorama.listar(sesion, buscar, filtro, limite, desplazamiento)
 
 
 @router.get("/deudores")

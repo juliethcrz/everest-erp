@@ -32,6 +32,12 @@ catálogo de requisitos del proyecto.
 - Marco adaptable: barra lateral de vidrio en computador, franja de íconos en tablet y menú
   inferior con «Más» en celular, sobre un fondo propio que acompaña al del ingreso (niebla de
   montaña en claro, azul noche en oscuro).
+- Pantalla de Cartera: por cobrar, vencido, lo que vence esta semana y lo recaudado en el
+  mes; quién debe con pestañas por estado (en mora, por vencer, al día) y su estado de cuenta;
+  cobro por WhatsApp; abonos que se reparten solos desde la deuda más antigua, con recibo en
+  PDF y por WhatsApp; antigüedad por tramos, recaudo de 30 días, próximos vencimientos y
+  abonos recientes, que se pueden eliminar con motivo.
+- API `GET /api/cartera/panorama` y `GET /api/cartera/clientes`.
 - Pantalla de Inventario: valor en bodega (a costo PEPS para quien ve costos), unidades,
   productos por reponer y plata quieta sin ventas en 90 días; existencias con pestañas por
   estado, nivel frente al mínimo y detalle con los lotes en orden PEPS y los últimos
