@@ -137,6 +137,10 @@ class Compra(ConId, ConFechas, ConAutor, Base):
     )
     proveedor: Mapped["Tercero"] = relationship()  # noqa: UP037
 
+    @property
+    def proveedor_nombre(self) -> str:
+        return self.proveedor.nombre
+
 
 class ItemCompra(ConId, Base):
     __tablename__ = "items_compra"

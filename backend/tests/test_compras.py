@@ -319,3 +319,16 @@ def test_no_se_devuelve_mercancia_de_una_compra_anulada(
     )
 
     assert _devolver(cliente, cabecera, compra_id, escenario.sabana).status_code == 422
+
+
+def test_la_lista_trae_el_proveedor_y_el_detalle_el_nombre_de_cada_producto(
+    cliente: TestClient, encabezados: Encabezados, escenario: Escenario
+) -> None:
+    cabecera = encabezados(*COMPRADOR)
+    compra = _registrar(cliente, cabecera, escenario).json()
+
+    pagina = cliente.get("/api/compras", headers=cabecera).json()
+    detalle = cliente.get(f"/api/compras/{compra['id']}", headers=cabecera).json()
+
+    assert pagina["elementos"][0]["proveedor_nombre"] == escenario.proveedor.nombre
+    assert [i["descripcion"] for i in detalle["items"]] == ["Sábana", "Edredón"]

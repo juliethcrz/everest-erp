@@ -74,6 +74,7 @@ class Anulacion(BaseModel):
 class ItemCompraSalida(BaseModel):
     variante_id: uuid.UUID
     sku: str
+    descripcion: str
     cantidad: int
     costo_unitario: Decimal
     costo_unitario_final: Decimal
@@ -109,6 +110,7 @@ class CompraResumen(EsquemaSalida):
     numero: str
     fecha: datetime
     proveedor_id: uuid.UUID
+    proveedor_nombre: str
     forma_pago: FormaPagoCompra
     estado: EstadoCompra
     factura_proveedor: str | None

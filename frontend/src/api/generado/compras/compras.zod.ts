@@ -309,6 +309,7 @@ export const ComprasRegistrarLlegadaResponse = zod.object({
     zod.object({
       variante_id: zod.uuid(),
       sku: zod.string(),
+      descripcion: zod.string(),
       cantidad: zod.int(),
       costo_unitario: zod.string(),
       costo_unitario_final: zod.string(),
@@ -439,6 +440,7 @@ export const ComprasListarComprasResponse = zod.object({
       numero: zod.string(),
       fecha: zod.iso.datetime({ offset: true }),
       proveedor_id: zod.uuid(),
+      proveedor_nombre: zod.string(),
       forma_pago: zod.enum(["CONTADO", "CREDITO"]),
       estado: zod.enum(["REGISTRADA", "ANULADA"]),
       factura_proveedor: zod.union([zod.string(), zod.null()]),
@@ -560,6 +562,7 @@ export const ComprasRegistrarCompraResponse = zod.object({
     zod.object({
       variante_id: zod.uuid(),
       sku: zod.string(),
+      descripcion: zod.string(),
       cantidad: zod.int(),
       costo_unitario: zod.string(),
       costo_unitario_final: zod.string(),
@@ -600,6 +603,7 @@ export const ComprasObtenerCompraResponse = zod.object({
     zod.object({
       variante_id: zod.uuid(),
       sku: zod.string(),
+      descripcion: zod.string(),
       cantidad: zod.int(),
       costo_unitario: zod.string(),
       costo_unitario_final: zod.string(),
@@ -647,6 +651,7 @@ export const ComprasAnularCompraResponse = zod.object({
     zod.object({
       variante_id: zod.uuid(),
       sku: zod.string(),
+      descripcion: zod.string(),
       cantidad: zod.int(),
       costo_unitario: zod.string(),
       costo_unitario_final: zod.string(),

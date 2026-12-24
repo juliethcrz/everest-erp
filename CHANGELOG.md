@@ -32,6 +32,12 @@ catálogo de requisitos del proyecto.
 - Marco adaptable: barra lateral de vidrio en computador, franja de íconos en tablet y menú
   inferior con «Más» en celular, sobre un fondo propio que acompaña al del ingreso (niebla de
   montaña en claro, azul noche en oscuro).
+- Pantalla de Compras: comprado en el mes, por recibir, por pagar y flete; qué pedir según
+  lo que se vende, agrupado por proveedor para crear la orden con un clic; órdenes con su
+  avance y registro de cada llegada (también lo que no estaba en la orden); compras con el
+  costo real de cada producto con el flete repartido por valor o por unidades, que se ve
+  antes de guardar; anulación con motivo; facturas por pagar y pagos a proveedores.
+- La lista de compras trae el nombre del proveedor y el detalle, el nombre de cada producto.
 - Pantalla de Cartera: por cobrar, vencido, lo que vence esta semana y lo recaudado en el
   mes; quién debe con pestañas por estado (en mora, por vencer, al día) y su estado de cuenta;
   cobro por WhatsApp; abonos que se reparten solos desde la deuda más antigua, con recibo en

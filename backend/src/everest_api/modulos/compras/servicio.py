@@ -55,6 +55,11 @@ DOCUMENTO = "COMPRA"
 DEVOLUCION = "DEVOLUCION_COMPRA"
 
 
+def _nombre(variante: Variante) -> str:
+    detalle = " ".join(str(v) for v in variante.atributos.values())
+    return f"{variante.producto.nombre} {detalle}".strip()
+
+
 def costos_con_transporte(
     items: list[ItemCompraCrear],
     transporte: Decimal,
@@ -110,6 +115,7 @@ def describir(compra: Compra) -> CompraSalida:
             ItemCompraSalida(
                 variante_id=item.variante_id,
                 sku=item.variante.sku,
+                descripcion=_nombre(item.variante),
                 cantidad=item.cantidad,
                 costo_unitario=item.costo_unitario,
                 costo_unitario_final=item.costo_unitario_final,
@@ -141,6 +147,8 @@ def listar_compras(
     total = sesion.scalar(select(func.count()).select_from(Compra).where(*filtros)) or 0
     compras = sesion.scalars(
         select(Compra)
+        # El nombre del proveedor va en cada fila: se carga de una vez, no compra por compra
+        .options(selectinload(Compra.proveedor))
         .where(*filtros)
         .order_by(Compra.fecha.desc(), Compra.numero.desc())
         .limit(limite)
@@ -153,7 +161,9 @@ def obtener_compra(sesion: Session, compra_id: uuid.UUID) -> Compra:
     compra = sesion.scalars(
         select(Compra)
         .options(
-            selectinload(Compra.items).selectinload(ItemCompra.variante),
+            selectinload(Compra.items)
+            .selectinload(ItemCompra.variante)
+            .selectinload(Variante.producto),
             selectinload(Compra.proveedor),
         )
         .where(Compra.id == compra_id)
@@ -435,7 +445,11 @@ def registrar_devolucion(
     """
     compra = sesion.scalars(
         select(Compra)
-        .options(selectinload(Compra.items).selectinload(ItemCompra.variante))
+        .options(
+            selectinload(Compra.items)
+            .selectinload(ItemCompra.variante)
+            .selectinload(Variante.producto)
+        )
         .where(Compra.id == compra_id)
         .with_for_update()
     ).one_or_none()

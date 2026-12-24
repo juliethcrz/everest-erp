@@ -8,6 +8,7 @@
 export interface ItemCompraSalida {
   variante_id: string;
   sku: string;
+  descripcion: string;
   cantidad: number;
   costo_unitario: string;
   costo_unitario_final: string;

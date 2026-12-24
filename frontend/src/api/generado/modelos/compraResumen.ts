@@ -12,6 +12,7 @@ export interface CompraResumen {
   numero: string;
   fecha: string;
   proveedor_id: string;
+  proveedor_nombre: string;
   forma_pago: FormaPagoCompra;
   estado: EstadoCompra;
   factura_proveedor: string | null;

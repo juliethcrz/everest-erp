@@ -11546,6 +11546,10 @@
             "format": "uuid",
             "title": "Proveedor Id"
           },
+          "proveedor_nombre": {
+            "type": "string",
+            "title": "Proveedor Nombre"
+          },
           "forma_pago": {
             "$ref": "#/components/schemas/FormaPagoCompra"
           },
@@ -11582,6 +11586,7 @@
           "numero",
           "fecha",
           "proveedor_id",
+          "proveedor_nombre",
           "forma_pago",
           "estado",
           "factura_proveedor",
@@ -14638,6 +14643,10 @@
             "type": "string",
             "title": "Sku"
           },
+          "descripcion": {
+            "type": "string",
+            "title": "Descripcion"
+          },
           "cantidad": {
             "type": "integer",
             "title": "Cantidad"
@@ -14663,6 +14672,7 @@
         "required": [
           "variante_id",
           "sku",
+          "descripcion",
           "cantidad",
           "costo_unitario",
           "costo_unitario_final",
