@@ -3629,6 +3629,129 @@
         }
       }
     },
+    "/api/ventas/productos": {
+      "get": {
+        "tags": [
+          "ventas"
+        ],
+        "summary": "Productos Para Vender",
+        "description": "El buscador de la nueva venta: precio de catálogo y unidades en la sede.",
+        "operationId": "ventas_productos_para_vender",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sede_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sede Id"
+            }
+          },
+          {
+            "name": "buscar",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60,
+              "title": "Buscar"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "default": 8,
+              "title": "Limite"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductoParaVender"
+                  },
+                  "title": "Response Ventas Productos Para Vender"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ventas/cotizacion": {
+      "post": {
+        "tags": [
+          "ventas"
+        ],
+        "summary": "Cotizar",
+        "description": "Totales, stock y ganancia de una venta en preparación. No registra nada.",
+        "operationId": "ventas_cotizar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CotizacionPedido"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cotizacion"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/ventas/panorama": {
       "get": {
         "tags": [
@@ -11354,6 +11477,132 @@
         ],
         "title": "CostoDeAgotarse"
       },
+      "Cotizacion": {
+        "properties": {
+          "lineas": {
+            "items": {
+              "$ref": "#/components/schemas/LineaCotizada"
+            },
+            "type": "array",
+            "title": "Lineas"
+          },
+          "unidades": {
+            "type": "integer",
+            "title": "Unidades"
+          },
+          "subtotal": {
+            "type": "string",
+            "title": "Subtotal"
+          },
+          "descuento": {
+            "type": "string",
+            "title": "Descuento"
+          },
+          "iva": {
+            "type": "string",
+            "title": "Iva"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          },
+          "costo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costo"
+          },
+          "ganancia": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ganancia"
+          },
+          "margen_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margen Pct"
+          },
+          "descuento_maximo_pct": {
+            "type": "string",
+            "title": "Descuento Maximo Pct"
+          },
+          "valida": {
+            "type": "boolean",
+            "title": "Valida"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lineas",
+          "unidades",
+          "subtotal",
+          "descuento",
+          "iva",
+          "total",
+          "costo",
+          "ganancia",
+          "margen_pct",
+          "descuento_maximo_pct",
+          "valida"
+        ],
+        "title": "Cotizacion",
+        "description": "Los mismos cálculos de la venta, sin registrar nada: la pantalla nunca suma precios."
+      },
+      "CotizacionPedido": {
+        "properties": {
+          "sede_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sede Id"
+          },
+          "descuento_global_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Descuento Global Pct",
+            "default": "0"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemVentaCrear"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sede_id",
+          "items"
+        ],
+        "title": "CotizacionPedido"
+      },
       "Credenciales": {
         "properties": {
           "correo": {
@@ -14290,6 +14539,107 @@
         ],
         "title": "Kardex"
       },
+      "LineaCotizada": {
+        "properties": {
+          "variante_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Variante Id"
+          },
+          "sku": {
+            "type": "string",
+            "title": "Sku"
+          },
+          "descripcion": {
+            "type": "string",
+            "title": "Descripcion"
+          },
+          "cantidad": {
+            "type": "integer",
+            "title": "Cantidad"
+          },
+          "precio_unitario": {
+            "type": "string",
+            "title": "Precio Unitario"
+          },
+          "bruto": {
+            "type": "string",
+            "title": "Bruto"
+          },
+          "descuento": {
+            "type": "string",
+            "title": "Descuento"
+          },
+          "descuento_pct": {
+            "type": "string",
+            "title": "Descuento Pct"
+          },
+          "iva": {
+            "type": "string",
+            "title": "Iva"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          },
+          "disponible": {
+            "type": "integer",
+            "title": "Disponible"
+          },
+          "costo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costo"
+          },
+          "ganancia": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ganancia"
+          },
+          "problema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problema",
+            "description": "Por qué esta línea no se puede vender así"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variante_id",
+          "sku",
+          "descripcion",
+          "cantidad",
+          "precio_unitario",
+          "bruto",
+          "descuento",
+          "descuento_pct",
+          "iva",
+          "total",
+          "disponible",
+          "costo",
+          "ganancia",
+          "problema"
+        ],
+        "title": "LineaCotizada"
+      },
       "LineaKardex": {
         "properties": {
           "fecha": {
@@ -16893,6 +17243,56 @@
           "total"
         ],
         "title": "ProductoFavorito"
+      },
+      "ProductoParaVender": {
+        "properties": {
+          "variante_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Variante Id"
+          },
+          "sku": {
+            "type": "string",
+            "title": "Sku"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "detalle": {
+            "type": "string",
+            "title": "Detalle"
+          },
+          "precio": {
+            "type": "string",
+            "title": "Precio"
+          },
+          "iva_pct": {
+            "type": "string",
+            "title": "Iva Pct"
+          },
+          "disponible": {
+            "type": "integer",
+            "title": "Disponible"
+          },
+          "stock_minimo": {
+            "type": "integer",
+            "title": "Stock Minimo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variante_id",
+          "sku",
+          "nombre",
+          "detalle",
+          "precio",
+          "iva_pct",
+          "disponible",
+          "stock_minimo"
+        ],
+        "title": "ProductoParaVender",
+        "description": "Lo que el buscador de la venta muestra de cada variante, con el stock de la sede."
       },
       "ProductoQueMueve": {
         "properties": {

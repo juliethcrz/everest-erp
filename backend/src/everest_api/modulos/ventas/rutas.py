@@ -7,11 +7,14 @@ from fastapi import APIRouter, Depends, Header, Query, Response, status
 from everest_api.core.esquemas import Pagina
 from everest_api.modulos.auth.dependencias import SesionBD, requiere_permiso
 from everest_api.modulos.auth.esquemas import UsuarioActual
-from everest_api.modulos.ventas import devoluciones, lista, panorama, servicio
+from everest_api.modulos.ventas import cotizacion, devoluciones, lista, panorama, servicio
 from everest_api.modulos.ventas.esquemas import (
+    Cotizacion,
+    CotizacionPedido,
     DevolucionVentaCrear,
     DevolucionVentaSalida,
     PanoramaVentas,
+    ProductoParaVender,
     Reintegro,
     SituacionVenta,
     VentaCrear,
@@ -47,6 +50,24 @@ def registrar_venta(
         # Un reintento no crea nada: responde 200 con la venta que ya existía
         respuesta.status_code = status.HTTP_200_OK
     return servicio.describir(venta, _ve_costos(actor))
+
+
+@router.get("/productos")
+def productos_para_vender(
+    sede_id: uuid.UUID,
+    sesion: SesionBD,
+    _: PuedeVender,
+    buscar: Annotated[str, Query(min_length=1, max_length=60)],
+    limite: Annotated[int, Query(ge=1, le=20)] = 8,
+) -> list[ProductoParaVender]:
+    """El buscador de la nueva venta: precio de catálogo y unidades en la sede."""
+    return cotizacion.buscar_productos(sesion, sede_id, buscar, limite)
+
+
+@router.post("/cotizacion")
+def cotizar(pedido: CotizacionPedido, sesion: SesionBD, actor: PuedeVender) -> Cotizacion:
+    """Totales, stock y ganancia de una venta en preparación. No registra nada."""
+    return cotizacion.cotizar(sesion, pedido, actor)
 
 
 @router.get("")

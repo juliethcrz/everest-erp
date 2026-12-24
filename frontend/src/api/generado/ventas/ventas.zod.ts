@@ -263,6 +263,137 @@ export const VentasListarVentasResponse = zod.object({
 });
 
 /**
+ * El buscador de la nueva venta: precio de catálogo y unidades en la sede.
+ * @summary Productos Para Vender
+ */
+export const ventasProductosParaVenderQueryBuscarMin = 1;
+export const ventasProductosParaVenderQueryBuscarMax = 60;
+
+export const ventasProductosParaVenderQueryLimiteDefault = 8;
+export const ventasProductosParaVenderQueryLimiteMin = 1;
+export const ventasProductosParaVenderQueryLimiteMax = 20;
+
+export const VentasProductosParaVenderQueryParams = zod.object({
+  sede_id: zod.uuid(),
+  buscar: zod
+    .string()
+    .min(ventasProductosParaVenderQueryBuscarMin)
+    .max(ventasProductosParaVenderQueryBuscarMax),
+  limite: zod
+    .int()
+    .min(ventasProductosParaVenderQueryLimiteMin)
+    .max(ventasProductosParaVenderQueryLimiteMax)
+    .default(ventasProductosParaVenderQueryLimiteDefault),
+});
+
+export const VentasProductosParaVenderResponseItem = zod
+  .object({
+    variante_id: zod.uuid(),
+    sku: zod.string(),
+    nombre: zod.string(),
+    detalle: zod.string(),
+    precio: zod.string(),
+    iva_pct: zod.string(),
+    disponible: zod.int(),
+    stock_minimo: zod.int(),
+  })
+  .describe("Lo que el buscador de la venta muestra de cada variante, con el stock de la sede.");
+export const VentasProductosParaVenderResponse = zod.array(VentasProductosParaVenderResponseItem);
+
+/**
+ * Totales, stock y ganancia de una venta en preparación. No registra nada.
+ * @summary Cotizar
+ */
+export const ventasCotizarBodyDescuentoGlobalPctOneMin = 0;
+export const ventasCotizarBodyDescuentoGlobalPctOneMax = 100;
+
+export const ventasCotizarBodyDescuentoGlobalPctDefault = `0`;
+export const ventasCotizarBodyItemsItemCantidadExclusiveMin = 0;
+export const ventasCotizarBodyItemsItemCantidadMax = 1000;
+
+export const ventasCotizarBodyItemsItemDescuentoPctOneMin = 0;
+export const ventasCotizarBodyItemsItemDescuentoPctOneMax = 100;
+
+export const ventasCotizarBodyItemsItemDescuentoPctDefault = `0`;
+export const ventasCotizarBodyItemsItemDescuentoValorOneMin = 0;
+
+export const ventasCotizarBodyItemsItemDescuentoValorDefault = `0.00`;
+export const ventasCotizarBodyItemsMin = 1;
+export const ventasCotizarBodyItemsMax = 100;
+
+export const VentasCotizarBody = zod.object({
+  sede_id: zod.uuid(),
+  descuento_global_pct: zod
+    .union([
+      zod
+        .number()
+        .min(ventasCotizarBodyDescuentoGlobalPctOneMin)
+        .max(ventasCotizarBodyDescuentoGlobalPctOneMax),
+      zod.string(),
+    ])
+    .default(ventasCotizarBodyDescuentoGlobalPctDefault),
+  items: zod
+    .array(
+      zod.object({
+        variante_id: zod.uuid(),
+        cantidad: zod
+          .int()
+          .gt(ventasCotizarBodyItemsItemCantidadExclusiveMin)
+          .max(ventasCotizarBodyItemsItemCantidadMax),
+        descuento_pct: zod
+          .union([
+            zod
+              .number()
+              .min(ventasCotizarBodyItemsItemDescuentoPctOneMin)
+              .max(ventasCotizarBodyItemsItemDescuentoPctOneMax),
+            zod.string(),
+          ])
+          .default(ventasCotizarBodyItemsItemDescuentoPctDefault),
+        descuento_valor: zod
+          .union([zod.number().min(ventasCotizarBodyItemsItemDescuentoValorOneMin), zod.string()])
+          .default(ventasCotizarBodyItemsItemDescuentoValorDefault),
+      }),
+    )
+    .min(ventasCotizarBodyItemsMin)
+    .max(ventasCotizarBodyItemsMax),
+});
+
+export const VentasCotizarResponse = zod
+  .object({
+    lineas: zod.array(
+      zod.object({
+        variante_id: zod.uuid(),
+        sku: zod.string(),
+        descripcion: zod.string(),
+        cantidad: zod.int(),
+        precio_unitario: zod.string(),
+        bruto: zod.string(),
+        descuento: zod.string(),
+        descuento_pct: zod.string(),
+        iva: zod.string(),
+        total: zod.string(),
+        disponible: zod.int(),
+        costo: zod.union([zod.string(), zod.null()]),
+        ganancia: zod.union([zod.string(), zod.null()]),
+        problema: zod
+          .union([zod.string(), zod.null()])
+          .describe("Por qué esta línea no se puede vender así"),
+      }),
+    ),
+    unidades: zod.int(),
+    subtotal: zod.string(),
+    descuento: zod.string(),
+    iva: zod.string(),
+    total: zod.string(),
+    costo: zod.union([zod.string(), zod.null()]),
+    ganancia: zod.union([zod.string(), zod.null()]),
+    margen_pct: zod.union([zod.string(), zod.null()]),
+    descuento_maximo_pct: zod.string(),
+    valida: zod.boolean(),
+  })
+  .describe("Los mismos cálculos de la venta, sin registrar nada: la pantalla nunca suma precios.");
+
+/**
  * Indicadores, conteo de cada pestaña y los bloques de abajo de la pantalla 2.
  * @summary Panorama De Ventas
  */

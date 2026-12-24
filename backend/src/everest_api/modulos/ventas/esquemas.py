@@ -35,6 +35,12 @@ class PagoCrear(BaseModel):
     valor: Precio = Field(gt=0)
 
 
+def sin_repetidos(items: list[ItemVentaCrear]) -> None:
+    variantes = [item.variante_id for item in items]
+    if len(variantes) != len(set(variantes)):
+        raise ValueError("Cada variante va una sola vez; suma las cantidades")
+
+
 class VentaCrear(BaseModel):
     sede_id: uuid.UUID
     # Toda venta queda ligada a un cliente con celular: no hay cliente «Mostrador» (RF-016)
@@ -57,11 +63,10 @@ class VentaCrear(BaseModel):
 
     @model_validator(mode="after")
     def _sin_repetidos(self) -> Self:
-        variantes = [item.variante_id for item in self.items]
-        if len(variantes) != len(set(variantes)):
-            raise ValueError("Cada variante va una sola vez; suma las cantidades")
-        if self.forma_pago == FormaPago.CREDITO and (self.medio_pago or self.pagos):
-            raise ValueError("Una venta a crédito no lleva medio de pago: se paga con abonos")
+        sin_repetidos(self.items)
+        if self.forma_pago == FormaPago.CREDITO and self.medio_pago:
+            # Lo que la clienta paga el día de la venta a crédito (abono inicial) va en pagos
+            raise ValueError("En una venta a crédito, lo que se paga hoy va en pagos")
         if self.medio_pago and self.pagos:
             raise ValueError("Indica un solo medio de pago o el pago repartido, no ambos")
         if self.pagos and len({p.medio_pago for p in self.pagos}) != len(self.pagos):
@@ -256,3 +261,63 @@ class PanoramaVentas(BaseModel):
     medios: list[ParticipacionMedio]
     mejores_clientes: list[MejorCliente]
     avisos: list[AvisoVentas]
+
+
+# --- Nueva venta ------------------------------------------------------------------------
+
+
+class ProductoParaVender(BaseModel):
+    """Lo que el buscador de la venta muestra de cada variante, con el stock de la sede."""
+
+    variante_id: uuid.UUID
+    sku: str
+    nombre: str
+    detalle: str
+    precio: Decimal
+    iva_pct: Decimal
+    disponible: int
+    stock_minimo: int
+
+
+class CotizacionPedido(BaseModel):
+    sede_id: uuid.UUID
+    descuento_global_pct: Porcentaje = Decimal(0)
+    items: list[ItemVentaCrear] = Field(min_length=1, max_length=100)
+
+    @model_validator(mode="after")
+    def _sin_repetidos(self) -> Self:
+        sin_repetidos(self.items)
+        return self
+
+
+class LineaCotizada(BaseModel):
+    variante_id: uuid.UUID
+    sku: str
+    descripcion: str
+    cantidad: int
+    precio_unitario: Decimal
+    bruto: Decimal
+    descuento: Decimal
+    descuento_pct: Decimal
+    iva: Decimal
+    total: Decimal
+    disponible: int
+    costo: Decimal | None
+    ganancia: Decimal | None
+    problema: str | None = Field(description="Por qué esta línea no se puede vender así")
+
+
+class Cotizacion(BaseModel):
+    """Los mismos cálculos de la venta, sin registrar nada: la pantalla nunca suma precios."""
+
+    lineas: list[LineaCotizada]
+    unidades: int
+    subtotal: Decimal
+    descuento: Decimal
+    iva: Decimal
+    total: Decimal
+    costo: Decimal | None
+    ganancia: Decimal | None
+    margen_pct: Decimal | None
+    descuento_maximo_pct: Decimal
+    valida: bool

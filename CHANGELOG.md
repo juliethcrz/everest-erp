@@ -32,6 +32,14 @@ catálogo de requisitos del proyecto.
 - Marco adaptable: barra lateral de vidrio en computador, franja de íconos en tablet y menú
   inferior con «Más» en celular, sobre un fondo propio que acompaña al del ingreso (niebla de
   montaña en claro, azul noche en oscuro).
+- Pantalla de Nueva venta en tres pasos: cliente (con su cupo, saldo a favor y cuentas
+  vencidas, o uno nuevo sin salir de la venta), productos con el stock de la sede y
+  descuento en porcentaje o en pesos, y pago de contado, repartido en dos medios o a crédito
+  con abono. Los totales y la ganancia los calcula el servidor; Ctrl + Enter confirma.
+- API `GET /api/ventas/productos` (buscador con stock de la sede) y `POST /api/ventas/cotizacion`
+  (los cálculos de la venta sin registrar nada).
+- La venta a crédito acepta un abono el mismo día: solo el resto pasa a Cartera y cuenta
+  contra el cupo.
 - Pantalla de Ventas: cuatro indicadores del mes, historial con pestañas por situación de
   cobro (cobrada, pendiente, crédito, anulada), búsqueda sin tildes, filtro por medio de pago
   y paginación; el detalle de cada venta abre el comprobante PDF, lo envía por WhatsApp o la

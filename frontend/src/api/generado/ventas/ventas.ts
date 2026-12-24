@@ -21,16 +21,20 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  Cotizacion,
+  CotizacionPedido,
   DevolucionVentaCrear,
   DevolucionVentaSalida,
   HTTPValidationError,
   PaginaVentaResumen,
   PanoramaVentas,
+  ProductoParaVender,
   Reintegro,
   VentaCrear,
   VentaSalida,
   VentasListarVentasParams,
   VentasPanoramaDeVentasParams,
+  VentasProductosParaVenderParams,
 } from "../modelos";
 
 import { pedir } from "../../cliente";
@@ -319,6 +323,266 @@ export function useVentasListarVentas<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getVentasProductosParaVenderUrl = (params: VentasProductosParaVenderParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/ventas/productos?${stringifiedParams}`
+    : `/api/ventas/productos`;
+};
+
+/**
+ * El buscador de la nueva venta: precio de catálogo y unidades en la sede.
+ * @summary Productos Para Vender
+ */
+export const ventasProductosParaVender = async (
+  params: VentasProductosParaVenderParams,
+  options?: Parameters<typeof pedir>[1],
+): Promise<ProductoParaVender[]> => {
+  return pedir<ProductoParaVender[]>(getVentasProductosParaVenderUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getVentasProductosParaVenderQueryKey = (params?: VentasProductosParaVenderParams) => {
+  const queryKey = [`/api/ventas/productos`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof ventasProductosParaVender>>,
+    HTTPValidationError
+  >;
+};
+
+export const getVentasProductosParaVenderQueryOptions = <
+  TData = Awaited<ReturnType<typeof ventasProductosParaVender>>,
+  TError = HTTPValidationError,
+>(
+  params: VentasProductosParaVenderParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ventasProductosParaVender>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getVentasProductosParaVenderQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof ventasProductosParaVender>>> = ({
+    signal,
+  }) => ventasProductosParaVender(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof ventasProductosParaVender>>,
+    TError,
+    TData
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ventasProductosParaVender>>, TError>;
+  };
+};
+
+export type VentasProductosParaVenderQueryResult = NonNullable<
+  Awaited<ReturnType<typeof ventasProductosParaVender>>
+>;
+export type VentasProductosParaVenderQueryError = HTTPValidationError;
+
+/**
+ * El buscador de la nueva venta: precio de catálogo y unidades en la sede.
+ * @summary Productos Para Vender
+ */
+export function useVentasProductosParaVender<
+  TData = Awaited<ReturnType<typeof ventasProductosParaVender>>,
+  TError = HTTPValidationError,
+>(
+  params: VentasProductosParaVenderParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ventasProductosParaVender>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ventasProductosParaVender>>,
+          TError,
+          Awaited<ReturnType<typeof ventasProductosParaVender>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ventasProductosParaVender>>, TError>;
+};
+/**
+ * El buscador de la nueva venta: precio de catálogo y unidades en la sede.
+ * @summary Productos Para Vender
+ */
+export function useVentasProductosParaVender<
+  TData = Awaited<ReturnType<typeof ventasProductosParaVender>>,
+  TError = HTTPValidationError,
+>(
+  params: VentasProductosParaVenderParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ventasProductosParaVender>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ventasProductosParaVender>>,
+          TError,
+          Awaited<ReturnType<typeof ventasProductosParaVender>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ventasProductosParaVender>>, TError>;
+};
+/**
+ * El buscador de la nueva venta: precio de catálogo y unidades en la sede.
+ * @summary Productos Para Vender
+ */
+export function useVentasProductosParaVender<
+  TData = Awaited<ReturnType<typeof ventasProductosParaVender>>,
+  TError = HTTPValidationError,
+>(
+  params: VentasProductosParaVenderParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ventasProductosParaVender>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ventasProductosParaVender>>, TError>;
+};
+/**
+ * El buscador de la nueva venta: precio de catálogo y unidades en la sede.
+ * @summary Productos Para Vender
+ */
+export function useVentasProductosParaVender<
+  TData = Awaited<ReturnType<typeof ventasProductosParaVender>>,
+  TError = HTTPValidationError,
+>(
+  params: VentasProductosParaVenderParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ventasProductosParaVender>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ventasProductosParaVender>>, TError>;
+} {
+  const queryOptions = getVentasProductosParaVenderQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ventasProductosParaVender>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getVentasCotizarUrl = () => {
+  return `/api/ventas/cotizacion`;
+};
+
+/**
+ * Totales, stock y ganancia de una venta en preparación. No registra nada.
+ * @summary Cotizar
+ */
+export const ventasCotizar = async (
+  cotizacionPedido: CotizacionPedido,
+  options?: Parameters<typeof pedir>[1],
+): Promise<Cotizacion> => {
+  return pedir<Cotizacion>(getVentasCotizarUrl(), {
+    ...options,
+    method: "POST",
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
+    body: JSON.stringify(cotizacionPedido),
+  });
+};
+
+export const getVentasCotizarMutationKey = () => ["ventasCotizar"] as const;
+
+export const getVentasCotizarMutationOptions = <
+  TError = HTTPValidationError,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof ventasCotizar>>,
+    TError,
+    VentasCotizarMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof pedir>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof ventasCotizar>>,
+  TError,
+  VentasCotizarMutationVariables,
+  TContext
+> => {
+  const mutationKey = getVentasCotizarMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof ventasCotizar>>,
+    VentasCotizarMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return ventasCotizar(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type VentasCotizarMutationResult = NonNullable<Awaited<ReturnType<typeof ventasCotizar>>>;
+export type VentasCotizarMutationBody = CotizacionPedido;
+export type VentasCotizarMutationError = HTTPValidationError;
+export type VentasCotizarMutationVariables = { data: CotizacionPedido };
+
+/**
+ * Totales, stock y ganancia de una venta en preparación. No registra nada.
+ * @summary Cotizar
+ */
+export const useVentasCotizar = <TError = HTTPValidationError, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof ventasCotizar>>,
+      TError,
+      VentasCotizarMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof ventasCotizar>>,
+  TError,
+  VentasCotizarMutationVariables,
+  TContext
+> => {
+  return useMutation(getVentasCotizarMutationOptions(options), queryClient);
+};
 export const getVentasPanoramaDeVentasUrl = (params?: VentasPanoramaDeVentasParams) => {
   const normalizedParams = new URLSearchParams();
 

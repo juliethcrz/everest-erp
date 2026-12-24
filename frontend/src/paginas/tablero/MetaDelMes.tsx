@@ -1,9 +1,9 @@
 import { Zap } from "lucide-react";
 
-import montana from "@/assets/fondo-ingreso-movil.webp";
-
 import type { EverestApiModulosTableroEsquemasMetaDelMes as Meta } from "@/api/generado/modelos";
+import { FondoMontana } from "@/componentes/tarjetas/FondoMontana";
 import { aNumero, nombreDelMes, pesos, porcentaje } from "@/lib/formato";
+
 import { finDelArco } from "./calculos";
 
 /**
@@ -28,17 +28,7 @@ export function MetaDelMes({
     <section
       className={`relative isolate flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-[#0f2347] p-5 text-white shadow-[0_18px_40px_-22px_rgb(15_35_71/0.9)] md:p-[22px] ${className ?? ""}`}
     >
-      {/* La montaña del ingreso teñida de azul noche; el velo deja legible el texto */}
-      <img
-        src={montana}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 -z-20 h-full w-full object-cover object-[40%_75%] opacity-90 mix-blend-luminosity"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-linear-to-br from-[#0f2347] via-[#0f2347]/70 to-[#0f2347]/10"
-      />
+      <FondoMontana />
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-[11px] text-white/85">
           <span className="flex size-[18px] items-center justify-center rounded-full bg-white">

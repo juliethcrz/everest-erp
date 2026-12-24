@@ -129,14 +129,14 @@ const pantallas = TODAS_LAS_OPCIONES.filter((o) => o.ruta !== "/").map((opcion) 
   }),
 );
 
-// Nueva venta (pantalla 3): la ruta existe para que el botón de Ventas funcione desde ya
+// Nueva venta (pantalla 3): cuelga de Ventas pero tiene su propio permiso
 const nuevaVentaRuta = createRoute({
   getParentRoute: () => app,
   path: "/ventas/nueva",
   beforeLoad: () => {
     if (!tienePermiso(obtenerSesion().usuario, "ventas.crear")) throw redirect({ to: "/" });
   },
-  component: EnConstruccionPerezosa,
+  component: lazyRouteComponent(() => import("@/paginas/nueva-venta/NuevaVenta"), "NuevaVenta"),
   staticData: { titulo: "Nueva venta" },
 });
 

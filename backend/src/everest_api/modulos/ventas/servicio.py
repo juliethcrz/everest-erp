@@ -1,4 +1,4 @@
-"""Ventas de contado.
+"""Ventas de contado y a crédito.
 
 Una venta, en una sola transacción:
 1. valida precios y descuentos contra el catálogo y el tope permitido,
@@ -119,7 +119,7 @@ def _cliente(sesion: Session, cliente_id: uuid.UUID, bloquear: bool) -> Tercero:
     return cliente
 
 
-def _variantes(sesion: Session, ids: list[uuid.UUID]) -> dict[uuid.UUID, Variante]:
+def variantes_activas(sesion: Session, ids: list[uuid.UUID]) -> dict[uuid.UUID, Variante]:
     variantes = {
         v.id: v
         for v in sesion.scalars(
@@ -134,17 +134,21 @@ def _variantes(sesion: Session, ids: list[uuid.UUID]) -> dict[uuid.UUID, Variant
     return variantes
 
 
-def _bloquear_lotes(
-    sesion: Session, sede_id: uuid.UUID, ids: list[uuid.UUID]
+def lotes_disponibles(
+    sesion: Session, sede_id: uuid.UUID, ids: list[uuid.UUID], bloquear: bool = True
 ) -> dict[uuid.UUID, list[Lote]]:
+    """Los lotes con unidades, del más antiguo al más nuevo (PEPS).
+
+    La venta los bloquea; la cotización solo los lee, sin hacer esperar a nadie.
+    """
     # Siempre en el mismo orden: dos ventas que compiten por los mismos lotes los piden en
     # igual secuencia y una simplemente espera a la otra, sin bloqueo mutuo (deadlock)
-    lotes = sesion.scalars(
+    consulta = (
         select(Lote)
         .where(Lote.variante_id.in_(ids), Lote.sede_id == sede_id, Lote.cantidad_disponible > 0)
         .order_by(Lote.variante_id, Lote.fecha_entrada, Lote.creado_en, Lote.id)
-        .with_for_update()
     )
+    lotes = sesion.scalars(consulta.with_for_update() if bloquear else consulta)
     por_variante: dict[uuid.UUID, list[Lote]] = {i: [] for i in ids}
     for lote in lotes:
         por_variante[lote.variante_id].append(lote)
@@ -164,13 +168,13 @@ def registrar_venta(
         raise ErrorDeNegocio("Para vender a crédito hay que activar el módulo de Cartera")
     cliente = _cliente(sesion, datos.cliente_id, bloquear=a_credito or datos.saldo_aplicado > 0)
     ids = [item.variante_id for item in datos.items]
-    variantes = _variantes(sesion, ids)
+    variantes = variantes_activas(sesion, ids)
     tope = obtener_empresa(sesion).descuento_maximo_pct
     puede_sin_tope = PERMISO_SIN_TOPE in actor.permisos
 
     # Primera pasada: se valida todo sin tocar nada. Si un ítem falla, el inventario sigue
     # intacto y no se gasta un consecutivo
-    lotes = _bloquear_lotes(sesion, datos.sede_id, ids)
+    lotes = lotes_disponibles(sesion, datos.sede_id, ids)
     preparadas = []
     for pedido in datos.items:
         variante = variantes[pedido.variante_id]
@@ -243,7 +247,7 @@ def registrar_venta(
             ItemVenta(
                 variante_id=variante.id,
                 sku=variante.sku,
-                descripcion=_descripcion(variante),
+                descripcion=descripcion(variante),
                 cantidad=pedido.cantidad,
                 precio_unitario=variante.precio_venta,
                 descuento=linea.descuento,
@@ -347,6 +351,11 @@ def _validar_pago(
 
     if por_cobrar == 0:
         raise ErrorDeNegocio("El saldo a favor cubre toda la venta: regístrala de contado")
+    # El abono inicial: lo que paga el día de la venta. Solo el resto queda fiado
+    abono = sum((p.valor for p in datos.pagos or []), Decimal(0))
+    if abono >= por_cobrar:
+        raise ErrorDeNegocio("Lo que paga hoy cubre toda la venta: regístrala de contado")
+    por_cobrar -= abono
 
     # Política de Everest: el crédito se da solo a quien el administrador le asignó cupo
     cupo = cliente.cupo_credito or Decimal(0)
@@ -358,9 +367,9 @@ def _validar_pago(
             f"La venta supera el cupo de {cliente.nombre}: debe {debe}, su cupo es {cupo} "
             f"y le quedan {max(cupo - debe, Decimal(0))}. Pide autorización a un administrador"
         )
-    return por_cobrar, []
+    return por_cobrar, datos.pagos or []
 
 
-def _descripcion(variante: Variante) -> str:
+def descripcion(variante: Variante) -> str:
     detalle = " ".join(str(valor) for valor in variante.atributos.values())
     return f"{variante.producto.nombre} {detalle}".strip()[:200]
