@@ -23,6 +23,7 @@ LADO_LOGO = 800
 MARGEN_LOGO = 0.02
 
 FIRMAS_IMAGEN = (b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n")
+FORMATOS_IMAGEN = ("JPEG", "PNG", "WEBP")
 # Partes de un PDF que ejecutan código o abren otros archivos: un comprobante no las necesita
 PDF_PELIGROSO = re.compile(rb"/(JavaScript|JS|Launch|EmbeddedFile|OpenAction|AA|RichMedia)\b")
 
@@ -43,7 +44,9 @@ def _abrir_imagen(datos: bytes) -> Image.Image:
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
-            imagen = Image.open(io.BytesIO(datos))
+            # Solo los formatos que se aceptan: Pillow no prueba otros decodificadores (TIFF,
+            # PSD…) aunque alguien cambie la revisión de la firma del archivo
+            imagen = Image.open(io.BytesIO(datos), formats=FORMATOS_IMAGEN)
             imagen.load()
     except UnidentifiedImageError, Image.DecompressionBombError, Image.DecompressionBombWarning:
         raise ErrorDeNegocio("La imagen está dañada o es demasiado grande") from None

@@ -23,11 +23,17 @@ import type {
 import type {
   AjusteCrear,
   AjusteSalida,
+  FichaInventario,
   HTTPValidationError,
+  InventarioFichaDeInventarioParams,
   InventarioListarExistenciasParams,
   InventarioObtenerKardexParams,
+  InventarioPanoramaDeInventarioParams,
+  InventarioProductosEnBodegaParams,
   Kardex,
   PaginaExistencia,
+  PaginaExistencias,
+  PanoramaInventario,
   SedeSalida,
 } from "../modelos";
 
@@ -381,6 +387,538 @@ export function useInventarioListarExistencias<
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioListarExistencias>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getInventarioProductosEnBodegaUrl = (params: InventarioProductosEnBodegaParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/inventario/productos?${stringifiedParams}`
+    : `/api/inventario/productos`;
+};
+
+/**
+ * Existencias de la pantalla de inventario: estado, valor y ventas de cada variante.
+ * @summary Productos En Bodega
+ */
+export const inventarioProductosEnBodega = async (
+  params: InventarioProductosEnBodegaParams,
+  options?: Parameters<typeof pedir>[1],
+): Promise<PaginaExistencias> => {
+  return pedir<PaginaExistencias>(getInventarioProductosEnBodegaUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getInventarioProductosEnBodegaQueryKey = (
+  params?: InventarioProductosEnBodegaParams,
+) => {
+  const queryKey = [`/api/inventario/productos`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof inventarioProductosEnBodega>>,
+    HTTPValidationError
+  >;
+};
+
+export const getInventarioProductosEnBodegaQueryOptions = <
+  TData = Awaited<ReturnType<typeof inventarioProductosEnBodega>>,
+  TError = HTTPValidationError,
+>(
+  params: InventarioProductosEnBodegaParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inventarioProductosEnBodega>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getInventarioProductosEnBodegaQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof inventarioProductosEnBodega>>> = ({
+    signal,
+  }) => inventarioProductosEnBodega(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof inventarioProductosEnBodega>>,
+    TError,
+    TData
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioProductosEnBodega>>, TError>;
+  };
+};
+
+export type InventarioProductosEnBodegaQueryResult = NonNullable<
+  Awaited<ReturnType<typeof inventarioProductosEnBodega>>
+>;
+export type InventarioProductosEnBodegaQueryError = HTTPValidationError;
+
+/**
+ * Existencias de la pantalla de inventario: estado, valor y ventas de cada variante.
+ * @summary Productos En Bodega
+ */
+export function useInventarioProductosEnBodega<
+  TData = Awaited<ReturnType<typeof inventarioProductosEnBodega>>,
+  TError = HTTPValidationError,
+>(
+  params: InventarioProductosEnBodegaParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inventarioProductosEnBodega>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof inventarioProductosEnBodega>>,
+          TError,
+          Awaited<ReturnType<typeof inventarioProductosEnBodega>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioProductosEnBodega>>, TError>;
+};
+/**
+ * Existencias de la pantalla de inventario: estado, valor y ventas de cada variante.
+ * @summary Productos En Bodega
+ */
+export function useInventarioProductosEnBodega<
+  TData = Awaited<ReturnType<typeof inventarioProductosEnBodega>>,
+  TError = HTTPValidationError,
+>(
+  params: InventarioProductosEnBodegaParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inventarioProductosEnBodega>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof inventarioProductosEnBodega>>,
+          TError,
+          Awaited<ReturnType<typeof inventarioProductosEnBodega>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioProductosEnBodega>>, TError>;
+};
+/**
+ * Existencias de la pantalla de inventario: estado, valor y ventas de cada variante.
+ * @summary Productos En Bodega
+ */
+export function useInventarioProductosEnBodega<
+  TData = Awaited<ReturnType<typeof inventarioProductosEnBodega>>,
+  TError = HTTPValidationError,
+>(
+  params: InventarioProductosEnBodegaParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inventarioProductosEnBodega>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioProductosEnBodega>>, TError>;
+};
+/**
+ * Existencias de la pantalla de inventario: estado, valor y ventas de cada variante.
+ * @summary Productos En Bodega
+ */
+export function useInventarioProductosEnBodega<
+  TData = Awaited<ReturnType<typeof inventarioProductosEnBodega>>,
+  TError = HTTPValidationError,
+>(
+  params: InventarioProductosEnBodegaParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inventarioProductosEnBodega>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioProductosEnBodega>>, TError>;
+} {
+  const queryOptions = getInventarioProductosEnBodegaQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioProductosEnBodega>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getInventarioPanoramaDeInventarioUrl = (
+  params: InventarioPanoramaDeInventarioParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/inventario/panorama?${stringifiedParams}`
+    : `/api/inventario/panorama`;
+};
+
+/**
+ * @summary Panorama De Inventario
+ */
+export const inventarioPanoramaDeInventario = async (
+  params: InventarioPanoramaDeInventarioParams,
+  options?: Parameters<typeof pedir>[1],
+): Promise<PanoramaInventario> => {
+  return pedir<PanoramaInventario>(getInventarioPanoramaDeInventarioUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getInventarioPanoramaDeInventarioQueryKey = (
+  params?: InventarioPanoramaDeInventarioParams,
+) => {
+  const queryKey = [`/api/inventario/panorama`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>,
+    HTTPValidationError
+  >;
+};
+
+export const getInventarioPanoramaDeInventarioQueryOptions = <
+  TData = Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>,
+  TError = HTTPValidationError,
+>(
+  params: InventarioPanoramaDeInventarioParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getInventarioPanoramaDeInventarioQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>> = ({
+    signal,
+  }) => inventarioPanoramaDeInventario(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>,
+    TError,
+    TData
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>, TError>;
+  };
+};
+
+export type InventarioPanoramaDeInventarioQueryResult = NonNullable<
+  Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>
+>;
+export type InventarioPanoramaDeInventarioQueryError = HTTPValidationError;
+
+/** @summary Panorama De Inventario */
+export function useInventarioPanoramaDeInventario<
+  TData = Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>,
+  TError = HTTPValidationError,
+>(
+  params: InventarioPanoramaDeInventarioParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>,
+          TError,
+          Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>, TError>;
+};
+/** @summary Panorama De Inventario */
+export function useInventarioPanoramaDeInventario<
+  TData = Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>,
+  TError = HTTPValidationError,
+>(
+  params: InventarioPanoramaDeInventarioParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>,
+          TError,
+          Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>, TError>;
+};
+/** @summary Panorama De Inventario */
+export function useInventarioPanoramaDeInventario<
+  TData = Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>,
+  TError = HTTPValidationError,
+>(
+  params: InventarioPanoramaDeInventarioParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>, TError>;
+};
+/** @summary Panorama De Inventario */
+export function useInventarioPanoramaDeInventario<
+  TData = Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>,
+  TError = HTTPValidationError,
+>(
+  params: InventarioPanoramaDeInventarioParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>, TError>;
+} {
+  const queryOptions = getInventarioPanoramaDeInventarioQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioPanoramaDeInventario>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getInventarioFichaDeInventarioUrl = (
+  varianteId: string,
+  params: InventarioFichaDeInventarioParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/inventario/productos/${varianteId}?${stringifiedParams}`
+    : `/api/inventario/productos/${varianteId}`;
+};
+
+/**
+ * Lotes PEPS, últimos movimientos y ventas de una variante en la sede.
+ * @summary Ficha De Inventario
+ */
+export const inventarioFichaDeInventario = async (
+  varianteId: string,
+  params: InventarioFichaDeInventarioParams,
+  options?: Parameters<typeof pedir>[1],
+): Promise<FichaInventario> => {
+  return pedir<FichaInventario>(getInventarioFichaDeInventarioUrl(varianteId, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getInventarioFichaDeInventarioQueryKey = (
+  varianteId: string,
+  params?: InventarioFichaDeInventarioParams,
+) => {
+  const queryKey = [
+    `/api/inventario/productos/${varianteId}`,
+    ...(params ? [params] : []),
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof inventarioFichaDeInventario>>,
+    HTTPValidationError
+  >;
+};
+
+export const getInventarioFichaDeInventarioQueryOptions = <
+  TData = Awaited<ReturnType<typeof inventarioFichaDeInventario>>,
+  TError = HTTPValidationError,
+>(
+  varianteId: string,
+  params: InventarioFichaDeInventarioParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inventarioFichaDeInventario>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getInventarioFichaDeInventarioQueryKey(varianteId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof inventarioFichaDeInventario>>> = ({
+    signal,
+  }) => inventarioFichaDeInventario(varianteId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: varianteId !== null && varianteId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof inventarioFichaDeInventario>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioFichaDeInventario>>, TError>;
+  };
+};
+
+export type InventarioFichaDeInventarioQueryResult = NonNullable<
+  Awaited<ReturnType<typeof inventarioFichaDeInventario>>
+>;
+export type InventarioFichaDeInventarioQueryError = HTTPValidationError;
+
+/**
+ * Lotes PEPS, últimos movimientos y ventas de una variante en la sede.
+ * @summary Ficha De Inventario
+ */
+export function useInventarioFichaDeInventario<
+  TData = Awaited<ReturnType<typeof inventarioFichaDeInventario>>,
+  TError = HTTPValidationError,
+>(
+  varianteId: string,
+  params: InventarioFichaDeInventarioParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inventarioFichaDeInventario>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof inventarioFichaDeInventario>>,
+          TError,
+          Awaited<ReturnType<typeof inventarioFichaDeInventario>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioFichaDeInventario>>, TError>;
+};
+/**
+ * Lotes PEPS, últimos movimientos y ventas de una variante en la sede.
+ * @summary Ficha De Inventario
+ */
+export function useInventarioFichaDeInventario<
+  TData = Awaited<ReturnType<typeof inventarioFichaDeInventario>>,
+  TError = HTTPValidationError,
+>(
+  varianteId: string,
+  params: InventarioFichaDeInventarioParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inventarioFichaDeInventario>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof inventarioFichaDeInventario>>,
+          TError,
+          Awaited<ReturnType<typeof inventarioFichaDeInventario>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioFichaDeInventario>>, TError>;
+};
+/**
+ * Lotes PEPS, últimos movimientos y ventas de una variante en la sede.
+ * @summary Ficha De Inventario
+ */
+export function useInventarioFichaDeInventario<
+  TData = Awaited<ReturnType<typeof inventarioFichaDeInventario>>,
+  TError = HTTPValidationError,
+>(
+  varianteId: string,
+  params: InventarioFichaDeInventarioParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inventarioFichaDeInventario>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioFichaDeInventario>>, TError>;
+};
+/**
+ * Lotes PEPS, últimos movimientos y ventas de una variante en la sede.
+ * @summary Ficha De Inventario
+ */
+export function useInventarioFichaDeInventario<
+  TData = Awaited<ReturnType<typeof inventarioFichaDeInventario>>,
+  TError = HTTPValidationError,
+>(
+  varianteId: string,
+  params: InventarioFichaDeInventarioParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inventarioFichaDeInventario>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioFichaDeInventario>>, TError>;
+} {
+  const queryOptions = getInventarioFichaDeInventarioQueryOptions(varianteId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inventarioFichaDeInventario>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

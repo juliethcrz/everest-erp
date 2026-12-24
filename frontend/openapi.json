@@ -1347,6 +1347,235 @@
         }
       }
     },
+    "/api/inventario/productos": {
+      "get": {
+        "tags": [
+          "inventario"
+        ],
+        "summary": "Productos En Bodega",
+        "description": "Existencias de la pantalla de inventario: estado, valor y ventas de cada variante.",
+        "operationId": "inventario_productos_en_bodega",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sede_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sede Id"
+            }
+          },
+          {
+            "name": "buscar",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Buscar"
+            }
+          },
+          {
+            "name": "filtro",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/FiltroExistencias"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Filtro"
+            }
+          },
+          {
+            "name": "categoria_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Categoria Id"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limite"
+            }
+          },
+          {
+            "name": "desplazamiento",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Desplazamiento"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaExistencias"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/panorama": {
+      "get": {
+        "tags": [
+          "inventario"
+        ],
+        "summary": "Panorama De Inventario",
+        "operationId": "inventario_panorama_de_inventario",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sede_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sede Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanoramaInventario"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/productos/{variante_id}": {
+      "get": {
+        "tags": [
+          "inventario"
+        ],
+        "summary": "Ficha De Inventario",
+        "description": "Lotes PEPS, últimos movimientos y ventas de una variante en la sede.",
+        "operationId": "inventario_ficha_de_inventario",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "variante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Variante Id"
+            }
+          },
+          {
+            "name": "sede_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sede Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaInventario"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/inventario/kardex/{variante_id}": {
       "get": {
         "tags": [
@@ -12980,6 +13209,15 @@
         ],
         "title": "EstadoRotacion"
       },
+      "EstadoStock": {
+        "type": "string",
+        "enum": [
+          "DISPONIBLE",
+          "BAJO",
+          "AGOTADO"
+        ],
+        "title": "EstadoStock"
+      },
       "EstadoSugerencia": {
         "type": "string",
         "enum": [
@@ -13146,6 +13384,50 @@
           "productos_favoritos"
         ],
         "title": "FichaCliente"
+      },
+      "FichaInventario": {
+        "properties": {
+          "producto": {
+            "$ref": "#/components/schemas/ProductoEnBodega"
+          },
+          "lotes": {
+            "items": {
+              "$ref": "#/components/schemas/LoteEnBodega"
+            },
+            "type": "array",
+            "title": "Lotes"
+          },
+          "vendidas_90_dias": {
+            "type": "integer",
+            "title": "Vendidas 90 Dias"
+          },
+          "kardex": {
+            "items": {
+              "$ref": "#/components/schemas/LineaKardex"
+            },
+            "type": "array",
+            "title": "Kardex"
+          }
+        },
+        "type": "object",
+        "required": [
+          "producto",
+          "lotes",
+          "vendidas_90_dias",
+          "kardex"
+        ],
+        "title": "FichaInventario"
+      },
+      "FiltroExistencias": {
+        "type": "string",
+        "enum": [
+          "DISPONIBLE",
+          "BAJO",
+          "AGOTADO",
+          "SIN_VENTAS"
+        ],
+        "title": "FiltroExistencias",
+        "description": "Las pestañas de la pantalla. SIN_VENTAS: hay unidades pero nadie las compró en 90 días."
       },
       "FiltrosBitacora": {
         "properties": {
@@ -14749,6 +15031,47 @@
         ],
         "title": "LineaPresupuesto"
       },
+      "LoteEnBodega": {
+        "properties": {
+          "fecha_entrada": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fecha Entrada"
+          },
+          "origen": {
+            "type": "string",
+            "title": "Origen"
+          },
+          "cantidad_inicial": {
+            "type": "integer",
+            "title": "Cantidad Inicial"
+          },
+          "cantidad_disponible": {
+            "type": "integer",
+            "title": "Cantidad Disponible"
+          },
+          "costo_unitario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costo Unitario"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha_entrada",
+          "origen",
+          "cantidad_inicial",
+          "cantidad_disponible",
+          "costo_unitario"
+        ],
+        "title": "LoteEnBodega"
+      },
       "Marca": {
         "properties": {
           "nombre": {
@@ -15948,6 +16271,43 @@
         ],
         "title": "OrdenSalida"
       },
+      "PaginaExistencias": {
+        "properties": {
+          "elementos": {
+            "items": {
+              "$ref": "#/components/schemas/ProductoEnBodega"
+            },
+            "type": "array",
+            "title": "Elementos"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "todos": {
+            "type": "integer",
+            "title": "Todos"
+          },
+          "conteos": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/FiltroExistencias"
+            },
+            "type": "object",
+            "title": "Conteos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "elementos",
+          "total",
+          "todos",
+          "conteos"
+        ],
+        "title": "PaginaExistencias"
+      },
       "Pagina_ClientaDetalle_": {
         "properties": {
           "elementos": {
@@ -16414,6 +16774,108 @@
           "motivo_anulacion"
         ],
         "title": "PagoProveedorSalida"
+      },
+      "PanoramaInventario": {
+        "properties": {
+          "referencias": {
+            "type": "integer",
+            "title": "Referencias"
+          },
+          "unidades": {
+            "type": "integer",
+            "title": "Unidades"
+          },
+          "valor_costo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Costo"
+          },
+          "valor_venta": {
+            "type": "string",
+            "title": "Valor Venta"
+          },
+          "margen_potencial_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margen Potencial Pct"
+          },
+          "conteos": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/FiltroExistencias"
+            },
+            "type": "object",
+            "title": "Conteos"
+          },
+          "valor_sin_ventas": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Sin Ventas"
+          },
+          "unidades_sin_ventas": {
+            "type": "integer",
+            "title": "Unidades Sin Ventas"
+          },
+          "entradas_30_dias": {
+            "type": "integer",
+            "title": "Entradas 30 Dias"
+          },
+          "salidas_30_dias": {
+            "type": "integer",
+            "title": "Salidas 30 Dias"
+          },
+          "por_categoria": {
+            "items": {
+              "$ref": "#/components/schemas/ValorPorCategoria"
+            },
+            "type": "array",
+            "title": "Por Categoria",
+            "description": "A costo para quien ve costos; si no, a precio de venta"
+          },
+          "por_reponer": {
+            "items": {
+              "$ref": "#/components/schemas/ProductoEnBodega"
+            },
+            "type": "array",
+            "title": "Por Reponer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "referencias",
+          "unidades",
+          "valor_costo",
+          "valor_venta",
+          "margen_potencial_pct",
+          "conteos",
+          "valor_sin_ventas",
+          "unidades_sin_ventas",
+          "entradas_30_dias",
+          "salidas_30_dias",
+          "por_categoria",
+          "por_reponer"
+        ],
+        "title": "PanoramaInventario"
       },
       "PanoramaVentas": {
         "properties": {
@@ -17156,6 +17618,113 @@
           "volvieron_pct"
         ],
         "title": "ProductoDeEntrada"
+      },
+      "ProductoEnBodega": {
+        "properties": {
+          "variante_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Variante Id"
+          },
+          "producto_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Producto Id"
+          },
+          "sku": {
+            "type": "string",
+            "title": "Sku"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "detalle": {
+            "type": "string",
+            "title": "Detalle"
+          },
+          "categoria": {
+            "type": "string",
+            "title": "Categoria"
+          },
+          "precio": {
+            "type": "string",
+            "title": "Precio"
+          },
+          "cantidad": {
+            "type": "integer",
+            "title": "Cantidad"
+          },
+          "stock_minimo": {
+            "type": "integer",
+            "title": "Stock Minimo"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoStock"
+          },
+          "sin_ventas": {
+            "type": "boolean",
+            "title": "Sin Ventas"
+          },
+          "costo_promedio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costo Promedio"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor",
+            "description": "Lo que costó lo que hay en bodega (PEPS)"
+          },
+          "vendidas_30_dias": {
+            "type": "integer",
+            "title": "Vendidas 30 Dias"
+          },
+          "ultima_venta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultima Venta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variante_id",
+          "producto_id",
+          "sku",
+          "nombre",
+          "detalle",
+          "categoria",
+          "precio",
+          "cantidad",
+          "stock_minimo",
+          "estado",
+          "sin_ventas",
+          "costo_promedio",
+          "valor",
+          "vendidas_30_dias",
+          "ultima_venta"
+        ],
+        "title": "ProductoEnBodega"
       },
       "ProductoEstadistica": {
         "properties": {
@@ -20301,6 +20870,34 @@
           "participacion_pct"
         ],
         "title": "ValorPorAntiguedad"
+      },
+      "ValorPorCategoria": {
+        "properties": {
+          "categoria": {
+            "type": "string",
+            "title": "Categoria"
+          },
+          "unidades": {
+            "type": "integer",
+            "title": "Unidades"
+          },
+          "valor": {
+            "type": "string",
+            "title": "Valor"
+          },
+          "participacion_pct": {
+            "type": "string",
+            "title": "Participacion Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "categoria",
+          "unidades",
+          "valor",
+          "participacion_pct"
+        ],
+        "title": "ValorPorCategoria"
       },
       "VarianteActualizar": {
         "properties": {

@@ -32,6 +32,13 @@ catálogo de requisitos del proyecto.
 - Marco adaptable: barra lateral de vidrio en computador, franja de íconos en tablet y menú
   inferior con «Más» en celular, sobre un fondo propio que acompaña al del ingreso (niebla de
   montaña en claro, azul noche en oscuro).
+- Pantalla de Inventario: valor en bodega (a costo PEPS para quien ve costos), unidades,
+  productos por reponer y plata quieta sin ventas en 90 días; existencias con pestañas por
+  estado, nivel frente al mínimo y detalle con los lotes en orden PEPS y los últimos
+  movimientos; ajustes de entrada o salida con motivo; valor por categoría y lista de qué
+  reponer primero.
+- API `GET /api/inventario/productos`, `GET /api/inventario/productos/{variante_id}` y
+  `GET /api/inventario/panorama`.
 - Pantalla de Nueva venta en tres pasos: cliente (con su cupo, saldo a favor y cuentas
   vencidas, o uno nuevo sin salir de la venta), productos con el stock de la sede y
   descuento en porcentaje o en pesos, y pago de contado, repartido en dos medios o a crédito
@@ -52,6 +59,10 @@ catálogo de requisitos del proyecto.
 ### Cambiado
 - Paleta neutra en el modo claro (fondo gris muy claro, texto casi negro) para seguir el
   diseño aprobado del tablero.
+
+### Seguridad
+- Pillow solo decodifica JPEG, PNG y WEBP al limpiar adjuntos, como defensa adicional a la
+  revisión de la firma. El ERP no usa ImageMath, la parte afectada por CVE-2026-137940.
 
 ### Por hacer
 - Las 12 pantallas del diseño, cierre de sesión por inactividad (RF-105) y sugerencia de

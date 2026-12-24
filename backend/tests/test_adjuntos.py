@@ -215,6 +215,16 @@ def test_se_mira_el_contenido_no_la_extension() -> None:
         archivos.limpiar(b"<script>alert(1)</script>", es_logo=False)
 
 
+def test_solo_se_decodifican_los_formatos_aceptados() -> None:
+    # Un TIFF nunca llega a Pillow por la firma; esto cubre el caso de que esa revisión
+    # cambie: el decodificador de TIFF no se usa nunca
+    tiff = io.BytesIO()
+    Image.new("RGB", (10, 10)).save(tiff, "TIFF")
+
+    with pytest.raises(ErrorDeNegocio, match="dañada"):
+        archivos._abrir_imagen(tiff.getvalue())
+
+
 def test_rechaza_pdf_con_codigo_activo() -> None:
     malicioso = PDF.replace(b"/Type /Catalog", b"/Type /Catalog /OpenAction << /JS (x) >>")
 

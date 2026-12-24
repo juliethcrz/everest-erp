@@ -6,12 +6,16 @@ from fastapi import APIRouter, Depends, Query, status
 from everest_api.core.esquemas import Pagina
 from everest_api.modulos.auth.dependencias import SesionBD, requiere_permiso
 from everest_api.modulos.auth.esquemas import UsuarioActual
-from everest_api.modulos.inventario import ajustes, servicio
+from everest_api.modulos.inventario import ajustes, panorama, servicio
 from everest_api.modulos.inventario.esquemas import (
     AjusteCrear,
     AjusteSalida,
     Existencia,
+    FichaInventario,
+    FiltroExistencias,
     Kardex,
+    PaginaExistencias,
+    PanoramaInventario,
     SedeSalida,
 )
 
@@ -44,6 +48,38 @@ def listar_existencias(
         sesion, sede_id, buscar, solo_bajo_minimo, _ve_costos(usuario), limite, desplazamiento
     )
     return Pagina(elementos=existencias, total=total)
+
+
+@router.get("/productos")
+def productos_en_bodega(
+    sesion: SesionBD,
+    usuario: PuedeVer,
+    sede_id: uuid.UUID,
+    buscar: Annotated[str | None, Query(max_length=60)] = None,
+    filtro: FiltroExistencias | None = None,
+    categoria_id: uuid.UUID | None = None,
+    limite: Annotated[int, Query(ge=1, le=100)] = 25,
+    desplazamiento: Annotated[int, Query(ge=0)] = 0,
+) -> PaginaExistencias:
+    """Existencias de la pantalla de inventario: estado, valor y ventas de cada variante."""
+    return panorama.listar(
+        sesion, sede_id, buscar, filtro, categoria_id, _ve_costos(usuario), limite, desplazamiento
+    )
+
+
+@router.get("/panorama")
+def panorama_de_inventario(
+    sesion: SesionBD, usuario: PuedeVer, sede_id: uuid.UUID
+) -> PanoramaInventario:
+    return panorama.panorama(sesion, sede_id, _ve_costos(usuario))
+
+
+@router.get("/productos/{variante_id}")
+def ficha_de_inventario(
+    variante_id: uuid.UUID, sesion: SesionBD, usuario: PuedeVer, sede_id: uuid.UUID
+) -> FichaInventario:
+    """Lotes PEPS, últimos movimientos y ventas de una variante en la sede."""
+    return panorama.ficha(sesion, variante_id, sede_id, _ve_costos(usuario))
 
 
 @router.get("/kardex/{variante_id}")

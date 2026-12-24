@@ -63,6 +63,191 @@ export const InventarioListarExistenciasResponse = zod.object({
 });
 
 /**
+ * Existencias de la pantalla de inventario: estado, valor y ventas de cada variante.
+ * @summary Productos En Bodega
+ */
+export const inventarioProductosEnBodegaQueryBuscarOneMax = 60;
+
+export const inventarioProductosEnBodegaQueryLimiteDefault = 25;
+export const inventarioProductosEnBodegaQueryLimiteMin = 1;
+export const inventarioProductosEnBodegaQueryLimiteMax = 100;
+
+export const inventarioProductosEnBodegaQueryDesplazamientoDefault = 0;
+export const inventarioProductosEnBodegaQueryDesplazamientoMin = 0;
+
+export const InventarioProductosEnBodegaQueryParams = zod.object({
+  sede_id: zod.uuid(),
+  buscar: zod
+    .union([zod.string().max(inventarioProductosEnBodegaQueryBuscarOneMax), zod.null()])
+    .optional(),
+  filtro: zod
+    .union([
+      zod
+        .enum(["DISPONIBLE", "BAJO", "AGOTADO", "SIN_VENTAS"])
+        .describe(
+          "Las pestañas de la pantalla. SIN_VENTAS: hay unidades pero nadie las compró en 90 días.",
+        ),
+      zod.null(),
+    ])
+    .optional(),
+  categoria_id: zod.union([zod.uuid(), zod.null()]).optional(),
+  limite: zod
+    .int()
+    .min(inventarioProductosEnBodegaQueryLimiteMin)
+    .max(inventarioProductosEnBodegaQueryLimiteMax)
+    .default(inventarioProductosEnBodegaQueryLimiteDefault),
+  desplazamiento: zod
+    .int()
+    .min(inventarioProductosEnBodegaQueryDesplazamientoMin)
+    .default(inventarioProductosEnBodegaQueryDesplazamientoDefault),
+});
+
+export const InventarioProductosEnBodegaResponse = zod.object({
+  elementos: zod.array(
+    zod.object({
+      variante_id: zod.uuid(),
+      producto_id: zod.uuid(),
+      sku: zod.string(),
+      nombre: zod.string(),
+      detalle: zod.string(),
+      categoria: zod.string(),
+      precio: zod.string(),
+      cantidad: zod.int(),
+      stock_minimo: zod.int(),
+      estado: zod.enum(["DISPONIBLE", "BAJO", "AGOTADO"]),
+      sin_ventas: zod.boolean(),
+      costo_promedio: zod.union([zod.string(), zod.null()]),
+      valor: zod
+        .union([zod.string(), zod.null()])
+        .describe("Lo que costó lo que hay en bodega (PEPS)"),
+      vendidas_30_dias: zod.int(),
+      ultima_venta: zod.union([zod.iso.datetime({ offset: true }), zod.null()]),
+    }),
+  ),
+  total: zod.int(),
+  todos: zod.int(),
+  conteos: zod.record(zod.string(), zod.int()),
+});
+
+/**
+ * @summary Panorama De Inventario
+ */
+export const InventarioPanoramaDeInventarioQueryParams = zod.object({
+  sede_id: zod.uuid(),
+});
+
+export const InventarioPanoramaDeInventarioResponse = zod.object({
+  referencias: zod.int(),
+  unidades: zod.int(),
+  valor_costo: zod.union([zod.string(), zod.null()]),
+  valor_venta: zod.string(),
+  margen_potencial_pct: zod.union([zod.string(), zod.null()]),
+  conteos: zod.record(zod.string(), zod.int()),
+  valor_sin_ventas: zod.union([zod.string(), zod.null()]),
+  unidades_sin_ventas: zod.int(),
+  entradas_30_dias: zod.int(),
+  salidas_30_dias: zod.int(),
+  por_categoria: zod
+    .array(
+      zod.object({
+        categoria: zod.string(),
+        unidades: zod.int(),
+        valor: zod.string(),
+        participacion_pct: zod.string(),
+      }),
+    )
+    .describe("A costo para quien ve costos; si no, a precio de venta"),
+  por_reponer: zod.array(
+    zod.object({
+      variante_id: zod.uuid(),
+      producto_id: zod.uuid(),
+      sku: zod.string(),
+      nombre: zod.string(),
+      detalle: zod.string(),
+      categoria: zod.string(),
+      precio: zod.string(),
+      cantidad: zod.int(),
+      stock_minimo: zod.int(),
+      estado: zod.enum(["DISPONIBLE", "BAJO", "AGOTADO"]),
+      sin_ventas: zod.boolean(),
+      costo_promedio: zod.union([zod.string(), zod.null()]),
+      valor: zod
+        .union([zod.string(), zod.null()])
+        .describe("Lo que costó lo que hay en bodega (PEPS)"),
+      vendidas_30_dias: zod.int(),
+      ultima_venta: zod.union([zod.iso.datetime({ offset: true }), zod.null()]),
+    }),
+  ),
+});
+
+/**
+ * Lotes PEPS, últimos movimientos y ventas de una variante en la sede.
+ * @summary Ficha De Inventario
+ */
+export const InventarioFichaDeInventarioParams = zod.object({
+  variante_id: zod.uuid(),
+});
+
+export const InventarioFichaDeInventarioQueryParams = zod.object({
+  sede_id: zod.uuid(),
+});
+
+export const InventarioFichaDeInventarioResponse = zod.object({
+  producto: zod.object({
+    variante_id: zod.uuid(),
+    producto_id: zod.uuid(),
+    sku: zod.string(),
+    nombre: zod.string(),
+    detalle: zod.string(),
+    categoria: zod.string(),
+    precio: zod.string(),
+    cantidad: zod.int(),
+    stock_minimo: zod.int(),
+    estado: zod.enum(["DISPONIBLE", "BAJO", "AGOTADO"]),
+    sin_ventas: zod.boolean(),
+    costo_promedio: zod.union([zod.string(), zod.null()]),
+    valor: zod
+      .union([zod.string(), zod.null()])
+      .describe("Lo que costó lo que hay en bodega (PEPS)"),
+    vendidas_30_dias: zod.int(),
+    ultima_venta: zod.union([zod.iso.datetime({ offset: true }), zod.null()]),
+  }),
+  lotes: zod.array(
+    zod.object({
+      fecha_entrada: zod.iso.datetime({ offset: true }),
+      origen: zod.string(),
+      cantidad_inicial: zod.int(),
+      cantidad_disponible: zod.int(),
+      costo_unitario: zod.union([zod.string(), zod.null()]),
+    }),
+  ),
+  vendidas_90_dias: zod.int(),
+  kardex: zod.array(
+    zod.object({
+      fecha: zod.iso.datetime({ offset: true }),
+      tipo: zod.enum([
+        "ENTRADA_COMPRA",
+        "ENTRADA_AJUSTE",
+        "ENTRADA_SALDO_INICIAL",
+        "ENTRADA_ANULACION_VENTA",
+        "ENTRADA_DEVOLUCION_VENTA",
+        "SALIDA_VENTA",
+        "SALIDA_AJUSTE",
+        "SALIDA_ANULACION_COMPRA",
+        "SALIDA_DEVOLUCION_PROVEEDOR",
+      ]),
+      entrada: zod.int(),
+      salida: zod.int(),
+      saldo: zod.int(),
+      costo_total: zod.union([zod.string(), zod.null()]),
+      documento_tipo: zod.union([zod.string(), zod.null()]),
+      documento_id: zod.union([zod.uuid(), zod.null()]),
+      observaciones: zod.union([zod.string(), zod.null()]),
+    }),
+  ),
+});
+
+/**
  * @summary Obtener Kardex
  */
 export const InventarioObtenerKardexParams = zod.object({
