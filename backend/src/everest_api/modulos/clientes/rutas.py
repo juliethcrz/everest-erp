@@ -15,6 +15,7 @@ from everest_api.modulos.clientes.esquemas import (
     CompraDelCliente,
     FichaCliente,
     IndicadoresClientes,
+    SegmentoRFM,
 )
 from everest_api.modulos.terceros import servicio as terceros
 from everest_api.modulos.terceros.esquemas import NotaCrear, NotaSalida
@@ -37,10 +38,11 @@ def listar_clientes(
     sesion: SesionBD,
     _: PuedeVer,
     buscar: Annotated[str | None, Query(max_length=60)] = None,
+    segmento: SegmentoRFM | None = None,
     limite: Limite = 25,
     desplazamiento: Desplazamiento = 0,
 ) -> Pagina[ClienteListado]:
-    clientes, total = servicio.listar_clientes(sesion, buscar, limite, desplazamiento)
+    clientes, total = servicio.listar_clientes(sesion, buscar, limite, desplazamiento, segmento)
     return Pagina(elementos=clientes, total=total)
 
 

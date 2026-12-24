@@ -41,6 +41,12 @@ export const ClientesListarClientesQueryParams = zod.object({
   buscar: zod
     .union([zod.string().max(clientesListarClientesQueryBuscarOneMax), zod.null()])
     .optional(),
+  segmento: zod
+    .union([
+      zod.enum(["CAMPEONES", "LEALES", "POTENCIALES", "EN_RIESGO", "PERDIDOS", "SIN_COMPRAS"]),
+      zod.null(),
+    ])
+    .optional(),
   limite: zod
     .int()
     .min(clientesListarClientesQueryLimiteMin)

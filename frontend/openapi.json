@@ -2083,6 +2083,22 @@
             }
           },
           {
+            "name": "segmento",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SegmentoRFM"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Segmento"
+            }
+          },
+          {
             "name": "limite",
             "in": "query",
             "required": false,

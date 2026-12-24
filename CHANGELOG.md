@@ -38,6 +38,11 @@ catálogo de requisitos del proyecto.
   costo real de cada producto con el flete repartido por valor o por unidades, que se ve
   antes de guardar; anulación con motivo; facturas por pagar y pagos a proveedores.
 - La lista de compras trae el nombre del proveedor y el detalle, el nombre de cada producto.
+- Pantalla de Clientes: activos, valor por cliente, retención y en riesgo; directorio con
+  búsqueda y pestañas por segmento; ficha de cada cliente con lo que ha comprado, cada cuánto
+  vuelve, lo que le ha dejado, su deuda y cupo, compras por mes, productos favoritos, últimas
+  compras y notas; edición de sus datos; segmentos y los 10 que más compran.
+- Filtro `segmento` en `GET /api/clientes`.
 - Pantalla de Cartera: por cobrar, vencido, lo que vence esta semana y lo recaudado en el
   mes; quién debe con pestañas por estado (en mora, por vencer, al día) y su estado de cuenta;
   cobro por WhatsApp; abonos que se reparten solos desde la deuda más antigua, con recibo en
@@ -73,6 +78,8 @@ catálogo de requisitos del proyecto.
   diseño aprobado del tablero.
 
 ### Seguridad
+- El cupo y el plazo de crédito de un cliente solo los asigna quien tiene
+  `cartera.exceder_cupo`; el vendedor sigue registrando y editando los demás datos.
 - Pillow solo decodifica JPEG, PNG y WEBP al limpiar adjuntos, como defensa adicional a la
   revisión de la firma. El ERP no usa ImageMath, la parte afectada por CVE-2026-137940.
 

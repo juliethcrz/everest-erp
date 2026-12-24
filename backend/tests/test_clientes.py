@@ -237,6 +237,28 @@ def test_directorio_e_indicadores(
     assert indicadores["top_10"][0]["nombre"] == "Rosa Pinzón"
 
 
+def test_el_directorio_se_filtra_por_segmento(
+    cliente: TestClient, encabezados: Encabezados, tienda: Tienda
+) -> None:
+    fiel = tienda.cliente("Rosa Pinzón")
+    for dias in (5, 20, 35, 50):
+        tienda.vender(fiel, dias, 100000, 50000)
+    tienda.cliente("Andrea Suárez")
+    tienda.cliente("Beatriz Ochoa")
+    cabecera = encabezados("terceros.ver")
+
+    campeones = cliente.get("/api/clientes?segmento=CAMPEONES", headers=cabecera).json()
+    sin_compras = cliente.get(
+        "/api/clientes?segmento=SIN_COMPRAS&limite=1&desplazamiento=1", headers=cabecera
+    ).json()
+
+    assert [c["nombre"] for c in campeones["elementos"]] == ["Rosa Pinzón"]
+    assert campeones["total"] == 1
+    # Se pagina después de filtrar: la segunda de las dos que no han comprado
+    assert sin_compras["total"] == 2
+    assert [c["nombre"] for c in sin_compras["elementos"]] == ["Beatriz Ochoa"]
+
+
 def test_sin_permiso_no_se_crean_clientes(cliente: TestClient, encabezados: Encabezados) -> None:
     respuesta = cliente.post("/api/clientes", json=MARTA, headers=encabezados("terceros.ver"))
 
@@ -317,3 +339,32 @@ def test_las_notas_guardan_fecha_y_autor(
     assert notas[0]["texto"] == "Prefiere colores claros"
     assert notas[0]["autor_nombre"] == "Usuaria de prueba"
     assert notas[0]["creado_en"]
+
+
+def test_el_cupo_de_credito_lo_asigna_un_administrador(
+    cliente: TestClient, encabezados: Encabezados
+) -> None:
+    vendedor = encabezados(*GESTOR)
+    admin = encabezados(*GESTOR, "cartera.exceder_cupo")
+
+    con_cupo = cliente.post(
+        "/api/clientes", json=MARTA | {"cupo_credito": "500000"}, headers=vendedor
+    )
+    creado = cliente.post("/api/clientes", json=MARTA, headers=vendedor).json()
+    subir = cliente.patch(
+        f"/api/clientes/{creado['id']}", json={"cupo_credito": "900000"}, headers=vendedor
+    )
+    plazo = cliente.patch(
+        f"/api/clientes/{creado['id']}", json={"dias_credito": 90}, headers=vendedor
+    )
+    contacto = cliente.patch(
+        f"/api/clientes/{creado['id']}", json={"correo": "marta@correo.co"}, headers=vendedor
+    )
+    asignado = cliente.patch(
+        f"/api/clientes/{creado['id']}", json={"cupo_credito": "900000"}, headers=admin
+    )
+
+    assert con_cupo.status_code == subir.status_code == plazo.status_code == 422
+    assert "administrador" in subir.json()["detail"]
+    assert contacto.status_code == 200
+    assert asignado.json()["cupo_credito"] == "900000.00"

@@ -8,7 +8,7 @@ from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session
 
 from everest_api.core.busqueda import contiene
-from everest_api.core.errores import Conflicto, NoEncontrado
+from everest_api.core.errores import Conflicto, ErrorDeNegocio, NoEncontrado
 from everest_api.modulos.auth.esquemas import UsuarioActual
 from everest_api.modulos.cartera.modelos import CuentaPorCobrar
 from everest_api.modulos.clientes import metricas
@@ -19,6 +19,7 @@ from everest_api.modulos.clientes.esquemas import (
     ClienteSalida,
     CompraDelCliente,
     FichaCliente,
+    SegmentoRFM,
 )
 from everest_api.modulos.nucleo import auditoria
 from everest_api.modulos.terceros.modelos import Tercero
@@ -57,9 +58,18 @@ def obtener_cliente(sesion: Session, cliente_id: uuid.UUID) -> Tercero:
 
 
 def listar_clientes(
-    sesion: Session, buscar: str | None, limite: int, desplazamiento: int
+    sesion: Session,
+    buscar: str | None,
+    limite: int,
+    desplazamiento: int,
+    segmento: SegmentoRFM | None = None,
 ) -> tuple[list[ClienteListado], int]:
-    """Directorio ordenado por lo que ha comprado cada cliente, de mayor a menor."""
+    """Directorio ordenado por lo que ha comprado cada cliente, de mayor a menor.
+
+    El segmento (RFM) se calcula en Python a partir de las compras, no está en una columna:
+    para filtrar por él se segmenta a todos los que coinciden con la búsqueda y después se
+    pagina. Para la base de clientes de un comercio local son unos cientos de filas.
+    """
     filtros: list[ColumnElement[bool]] = [Tercero.es_cliente.is_(True), Tercero.activo.is_(True)]
     if buscar:
         # Por nombre, documento o celular, sin importar tildes ni mayúsculas (RF-020)
@@ -73,17 +83,17 @@ def listar_clientes(
 
     compras = metricas.agregados_subconsulta()
     total_comprado = func.coalesce(compras.c.total, 0)
-    total = sesion.scalar(select(func.count()).select_from(Tercero).where(*filtros)) or 0
-    clientes = list(
-        sesion.scalars(
-            select(Tercero)
-            .outerjoin(compras, compras.c.cliente_id == Tercero.id)
-            .where(*filtros)
-            .order_by(total_comprado.desc(), Tercero.nombre)
-            .limit(limite)
-            .offset(desplazamiento)
-        )
+    consulta = (
+        select(Tercero)
+        .outerjoin(compras, compras.c.cliente_id == Tercero.id)
+        .where(*filtros)
+        .order_by(total_comprado.desc(), Tercero.nombre)
     )
+    if segmento is None:
+        total = sesion.scalar(select(func.count()).select_from(Tercero).where(*filtros)) or 0
+        clientes = list(sesion.scalars(consulta.limit(limite).offset(desplazamiento)))
+    else:
+        clientes = list(sesion.scalars(consulta))
 
     ids = [c.id for c in clientes]
     por_cliente = metricas.agregados(sesion, ids)
@@ -91,7 +101,9 @@ def listar_clientes(
     listado = []
     for cliente in clientes:
         agregado = por_cliente.get(cliente.id, metricas.SIN_COMPRAS)
-        segmento, puntaje = metricas.segmento_y_puntaje(agregado, pagos.get(cliente.id))
+        segmento_cliente, puntaje = metricas.segmento_y_puntaje(agregado, pagos.get(cliente.id))
+        if segmento is not None and segmento_cliente != segmento:
+            continue
         listado.append(
             ClienteListado(
                 id=cliente.id,
@@ -101,10 +113,12 @@ def listar_clientes(
                 total_comprado=agregado.total,
                 numero_compras=agregado.numero_compras,
                 ultima_compra=agregado.ultima,
-                segmento=segmento,
+                segmento=segmento_cliente,
                 puntaje_fidelidad=puntaje,
             )
         )
+    if segmento is not None:
+        return listado[desplazamiento : desplazamiento + limite], len(listado)
     return listado, total
 
 
@@ -156,6 +170,16 @@ def historial(
     return compras, total
 
 
+# Quien da el crédito es quien responde por él: un vendedor registra clientes, pero el cupo
+# y el plazo los fija quien puede vender por encima del cupo (la administradora)
+PERMISO_CREDITO = "cartera.exceder_cupo"
+
+
+def _exigir_permiso_de_credito(actor: UsuarioActual) -> None:
+    if PERMISO_CREDITO not in actor.permisos:
+        raise ErrorDeNegocio("El cupo y el plazo de crédito los asigna un administrador")
+
+
 def _aplicar_autorizacion(cliente: Tercero, autoriza: bool) -> None:
     # La fecha es la prueba de cuándo se obtuvo el consentimiento; si se retira, se borra
     if autoriza and not cliente.autoriza_tratamiento_datos:
@@ -166,6 +190,8 @@ def _aplicar_autorizacion(cliente: Tercero, autoriza: bool) -> None:
 
 
 def crear_cliente(sesion: Session, datos: ClienteCrear, actor: UsuarioActual) -> Tercero:
+    if datos.cupo_credito:
+        _exigir_permiso_de_credito(actor)
     validar_municipio(sesion, datos.municipio_codigo)
     existente = buscar_por_documento(sesion, datos.tipo_documento, datos.numero_documento)
     if existente is not None and existente.es_cliente:
@@ -205,6 +231,8 @@ def actualizar_cliente(
 ) -> Tercero:
     cliente = obtener_cliente(sesion, cliente_id)
     cambios = datos.model_dump(exclude_unset=True)
+    if {"cupo_credito", "dias_credito"} & cambios.keys():
+        _exigir_permiso_de_credito(actor)
     if "municipio_codigo" in cambios:
         validar_municipio(sesion, datos.municipio_codigo)
     autoriza = cambios.pop("autoriza_tratamiento_datos", None)

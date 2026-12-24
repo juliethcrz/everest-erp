@@ -4,9 +4,11 @@
  * Everest ERP
  * OpenAPI spec version: 0.5.0
  */
+import type { SegmentoRFM } from "./segmentoRFM";
 
 export type ClientesListarClientesParams = {
   buscar?: string | null;
+  segmento?: SegmentoRFM | null;
   /**
    * @minimum 1
    * @maximum 100
