@@ -17,3 +17,11 @@ Una sola librería que aprender, con mapas coropléticos nativos y buen rendimie
 ## Alternativas descartadas
 
 Recharts con MapLibre: Recharts es la más usada con React, pero no hace mapas, y sumar MapLibre deja dos librerías que mantener.
+
+## Nota de implementación (diciembre de 2026)
+
+La geometría va como TopoJSON en `frontend/public/mapas` (los municipios comparten sus
+bordes, así que pesa una fracción del GeoJSON) y se convierte en el navegador con
+`topojson-client`. El mapa dibuja en canvas: con 1.121 municipios el SVG se vuelve lento al
+arrastrar en el celular. El origen y cómo se preparó el archivo están en su `LEEME.md`.
+

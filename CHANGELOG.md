@@ -49,6 +49,18 @@ catálogo de requisitos del proyecto.
   aparte); gasto por categoría contra el presupuesto, que se edita o se copia del mes
   anterior; movimientos con búsqueda, filtros y anulación con motivo; gastos fijos que se
   crean, editan, pausan y registran con un clic; el año mes a mes.
+- Pantalla de Estadísticas por mes, trimestre, año o toda la historia, contra el período
+  anterior: ventas, ganancia, ticket y resultado; mes a mes contra la meta y cómo cerraría
+  el año; temporadas por categoría con el mes para pedir; productos y categorías por
+  ganancia, ventas, unidades o margen y lo que se va en descuentos; rotación del inventario
+  y plata quieta; qué se lleva junto y qué primera compra trae de vuelta; clientes que
+  llegan, vuelven y se van, grupos con qué hacer, permanencia por mes de llegada y valor de
+  cada cliente; dónde se vende y pueblos cercanos sin ventas; medios de pago, fiado y qué
+  tan rápido pagan.
+- Mapa de Colombia por municipios con los límites del DANE (MGN 2022), en Estadísticas y
+  en el tablero: cada municipio se pinta según lo vendido, los pueblos cercanos sin ventas
+  se marcan aparte, abre ampliado donde se vende y se puede ver el país completo, arrastrar
+  y acercar. La geometría (1,2 MB, 270 KB comprimida) se descarga solo al abrir el mapa.
 - Pantalla de Cartera: por cobrar, vencido, lo que vence esta semana y lo recaudado en el
   mes; quién debe con pestañas por estado (en mora, por vencer, al día) y su estado de cuenta;
   cobro por WhatsApp; abonos que se reparten solos desde la deuda más antigua, con recibo en

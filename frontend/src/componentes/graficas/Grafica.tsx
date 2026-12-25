@@ -30,17 +30,22 @@ interface Props {
   /** Lo que dice la gráfica, para quien usa lector de pantalla. */
   etiqueta: string;
   className?: string;
+  /**
+   * Dibuja en canvas en lugar de SVG. Lo usa el mapa: con más de mil municipios el SVG se
+   * vuelve lento al arrastrar en el celular. Quien lo pide registra el `CanvasRenderer`.
+   */
+  lienzo?: boolean;
 }
 
 /** Envoltura de ECharts (ADR 015): crea la gráfica, la ajusta al tamaño y la libera. */
-export function Grafica({ opciones, etiqueta, className }: Props) {
+export function Grafica({ opciones, etiqueta, className, lienzo = false }: Props) {
   const contenedor = useRef<HTMLDivElement>(null);
   const grafica = useRef<echarts.ECharts | null>(null);
 
   useEffect(() => {
     const elemento = contenedor.current;
     if (!elemento) return;
-    const instancia = echarts.init(elemento, null, { renderer: "svg" });
+    const instancia = echarts.init(elemento, null, { renderer: lienzo ? "canvas" : "svg" });
     grafica.current = instancia;
     const observador =
       typeof ResizeObserver === "undefined"
@@ -54,7 +59,7 @@ export function Grafica({ opciones, etiqueta, className }: Props) {
       instancia.dispose();
       grafica.current = null;
     };
-  }, []);
+  }, [lienzo]);
 
   useEffect(() => {
     grafica.current?.setOption({ animationDuration: 500, ...opciones }, true);
