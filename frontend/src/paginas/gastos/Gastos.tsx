@@ -6,6 +6,7 @@ import { useInventarioListarSedes } from "@/api/generado/inventario/inventario";
 import type { GastoFijoSalida } from "@/api/generado/modelos";
 import { ErrorDeCarga, Tarjeta } from "@/componentes/tarjetas/Tarjeta";
 import { nombreDelMes, pesos } from "@/lib/formato";
+import { entre, useParametro } from "@/lib/parametros";
 import { cn } from "@/lib/utils";
 import { tienePermiso } from "@/sesion/acciones";
 import { useSesion } from "@/sesion/useSesion";
@@ -34,7 +35,8 @@ export function Gastos() {
   const puedeRegistrar = tienePermiso(usuario, "gastos.registrar");
   const hoy = mesDe(new Date());
   const [mes, setMes] = useState(hoy);
-  const [vista, setVista] = useState<Vista>("movimientos");
+  const inicial = entre(useParametro("vista"), ["movimientos", "fijos"] as const, "movimientos");
+  const [vista, setVista] = useState<Vista>(inicial);
   const [dialogo, setDialogo] = useState<Dialogo | null>(null);
   const sedes = useInventarioListarSedes({ query: { enabled: puedeRegistrar } });
   const sedeId = usuario?.sede_id ?? sedes.data?.[0]?.id ?? "";

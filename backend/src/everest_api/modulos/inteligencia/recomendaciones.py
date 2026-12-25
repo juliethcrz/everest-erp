@@ -300,7 +300,7 @@ def _cobrar(sesion: Session) -> list[Recomendacion]:
             f"{pesos(primera.vencido)} con {primera.dias_de_mora} días de mora.",
             impacto=vencido,
             accion="Ver gestión de cobro",
-            enlace="/inteligencia/cobrar",
+            enlace="/inteligencia?seccion=cobro",
         )
     ]
 
@@ -319,7 +319,7 @@ def _recuperar(sesion: Session) -> list[Recomendacion]:
             "habitual. Todavía te tienen presente.",
             impacto=al_mes,
             accion="Ver clientes inactivos",
-            enlace="/inteligencia/recuperar",
+            enlace="/inteligencia?seccion=inactivos",
         )
     ]
 
@@ -338,7 +338,7 @@ def _pedir_antes_del_pico(sesion: Session) -> list[Recomendacion]:
             "esté pedido ahora llega tarde.",
             impacto=None,
             accion="Ver sugerencias de compra",
-            enlace="/compras/sugerencias",
+            enlace="/compras?vista=pedir",
         )
         for c in datos.categorias
         if c.pedir_en in (este_mes, siguiente)
@@ -360,7 +360,7 @@ def _estancados(sesion: Session) -> list[Recomendacion]:
             "rotación.",
             impacto=p.inventario_inmovilizado,
             accion="Ver en inventario",
-            enlace=f"/inventario?producto={p.producto_id}",
+            enlace="/inventario?estado=SIN_VENTAS",
         )
         for p in quietos[:3]
     ]
@@ -398,7 +398,7 @@ def _caida_de_margen(sesion: Session) -> list[Recomendacion]:
                 "mes. Revisar descuentos y costos de compra.",
                 impacto=None,
                 accion="Ver productos",
-                enlace="/estadisticas#productos",
+                enlace="/estadisticas?seccion=productos",
             )
         )
     return salida
@@ -447,7 +447,7 @@ def _ajustes_de_precio(sesion: Session) -> list[Recomendacion]:
             f"(actual: {pesos(precio)}).",
             impacto=None,
             accion="Ir al producto",
-            enlace=f"/catalogo?sku={sku}",
+            enlace=f"/inventario?buscar={sku}",
         )
         for _, sku, nombre, precio, margen, sugerido in bajos[:3]
     ]
@@ -471,7 +471,7 @@ def _efecto_de_precios(sesion: Session) -> list[Recomendacion]:
                     f"a {c.unidades_mes_despues} unidades al mes: demanda poco sensible al precio.",
                     impacto=None,
                     accion="Ir al producto",
-                    enlace=f"/catalogo?sku={c.sku}",
+                    enlace=f"/inventario?buscar={c.sku}",
                 )
             )
         elif c.efecto == EfectoPrecio.CAIDA_DE_VOLUMEN:
@@ -484,7 +484,7 @@ def _efecto_de_precios(sesion: Session) -> list[Recomendacion]:
                     f"{abs(c.volumen_pct or 0)} %: demanda sensible al precio.",
                     impacto=None,
                     accion="Ir al producto",
-                    enlace=f"/catalogo?sku={c.sku}",
+                    enlace=f"/inventario?buscar={c.sku}",
                 )
             )
     return salida
@@ -508,7 +508,7 @@ def _cupos(sesion: Session) -> list[Recomendacion]:
             dato=f"{nombres}: el cupo asignado supera lo que respalda su comportamiento de pago.",
             impacto=sum((c.cupo_actual - c.cupo_sugerido for c in revisar), CERO),
             accion="Ver cupos sugeridos",
-            enlace="/inteligencia#cupos",
+            enlace="/inteligencia?simulador=cupos",
         )
     ]
 
@@ -536,7 +536,7 @@ def _concentracion(sesion: Session) -> list[Recomendacion]:
                 dato=f"4 clientes generan el {top} % de las ventas del año.",
                 impacto=None,
                 accion="Ver clientes",
-                enlace="/estadisticas#clientes",
+                enlace="/estadisticas?seccion=clientes",
             )
         )
 
@@ -553,7 +553,7 @@ def _concentracion(sesion: Session) -> list[Recomendacion]:
                     f"{top_productos} % de las ventas del año.",
                     impacto=None,
                     accion="Ver productos",
-                    enlace="/estadisticas#productos",
+                    enlace="/estadisticas?seccion=productos",
                 )
             )
 
@@ -577,7 +577,7 @@ def _concentracion(sesion: Session) -> list[Recomendacion]:
                     "compromete el abastecimiento.",
                     impacto=None,
                     accion="Comparar proveedores",
-                    enlace="/inteligencia#proveedor",
+                    enlace="/inteligencia?simulador=proveedor",
                 )
             )
     return salida

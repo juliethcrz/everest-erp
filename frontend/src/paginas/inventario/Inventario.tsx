@@ -9,6 +9,7 @@ import {
 } from "@/api/generado/inventario/inventario";
 import type { ProductoEnBodega } from "@/api/generado/modelos";
 import { ErrorDeCarga, Tarjeta } from "@/componentes/tarjetas/Tarjeta";
+import { entre, useParametro } from "@/lib/parametros";
 import { useDemorado } from "@/lib/useDemorado";
 import { tienePermiso } from "@/sesion/acciones";
 import { useSesion } from "@/sesion/useSesion";
@@ -24,10 +25,16 @@ const POR_PAGINA = 10;
 export function Inventario() {
   const { usuario } = useSesion();
   const puedeAjustar = tienePermiso(usuario, "inventario.ajustar");
+  const buscarInicial = useParametro("buscar") ?? "";
+  const estado = entre(
+    useParametro("estado"),
+    ["", "DISPONIBLE", "BAJO", "AGOTADO", "SIN_VENTAS"] as const,
+    "",
+  );
   const [filtros, setFiltros] = useState<Filtros>({
-    buscar: "",
+    buscar: buscarInicial.slice(0, 60),
     categoria: "",
-    filtro: "",
+    filtro: estado,
     pagina: 0,
   });
   const [ajuste, setAjuste] = useState<{ producto: ProductoEnBodega | null } | null>(null);

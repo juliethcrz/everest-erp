@@ -7,6 +7,7 @@ import { useInventarioListarSedes } from "@/api/generado/inventario/inventario";
 import type { OrdenSalida } from "@/api/generado/modelos";
 import { ErrorDeCarga, Tarjeta } from "@/componentes/tarjetas/Tarjeta";
 import { pesos } from "@/lib/formato";
+import { entre, useParametro } from "@/lib/parametros";
 import { cn } from "@/lib/utils";
 import { tienePermiso } from "@/sesion/acciones";
 import { useSesion } from "@/sesion/useSesion";
@@ -48,7 +49,12 @@ interface Formulario {
 export function Compras() {
   const { usuario } = useSesion();
   const puedeComprar = tienePermiso(usuario, "compras.registrar");
-  const [vista, setVista] = useState<Vista>("pedir");
+  const inicial = entre(
+    useParametro("vista"),
+    ["pedir", "ordenes", "compras", "pagar"] as const,
+    "pedir",
+  );
+  const [vista, setVista] = useState<Vista>(inicial);
   const [formulario, setFormulario] = useState<Formulario | null>(null);
   const sedes = useInventarioListarSedes();
   const sedeId = usuario?.sede_id ?? sedes.data?.[0]?.id ?? "";

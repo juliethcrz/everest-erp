@@ -78,7 +78,7 @@ def _agotados(sesion: Session) -> Alerta | None:
         titulo="Stock agotado",
         detalle=f"{agotados} productos con ventas la semana pasada están sin existencias.",
         accion="Pedir",
-        enlace="/compras?vista=sugerencias",
+        enlace="/compras?vista=pedir",
     )
 
 
@@ -127,7 +127,7 @@ def _cliente_dormido(sesion: Session) -> Alerta | None:
         detalle=f"{nombre}: {dias_dormido} días sin compras; frecuencia habitual: cada {cada} "
         f"días.{otros}",
         accion="Contactar",
-        enlace=f"/clientes/{cliente_id}",
+        enlace="/clientes?segmento=EN_RIESGO",
     )
 
 

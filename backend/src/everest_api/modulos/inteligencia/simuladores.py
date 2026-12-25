@@ -191,7 +191,7 @@ def escenario_financiacion(
     interes_mensual_pct: Decimal,
     meses: int,
     margen_pct: Decimal,
-    vueltas: int = 1,
+    rotaciones: int = 1,
 ) -> EscenarioFinanciacion:
     """Lo que deja prestar para comprar mercancía.
 
@@ -199,7 +199,7 @@ def escenario_financiacion(
     así que deja margen / (1 - margen) de ganancia por cada vez que esa mercancía se vende.
     """
     m = margen_pct / CIEN
-    utilidad_generada = pesos(monto * m / (1 - m) * vueltas) if m < 1 else Decimal(0)
+    utilidad_generada = pesos(monto * m / (1 - m) * rotaciones) if m < 1 else Decimal(0)
     cuota = cuota_fija(monto, interes_mensual_pct, meses)
     intereses = cuota * meses - monto
     resultado_neto = utilidad_generada - intereses

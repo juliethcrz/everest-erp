@@ -57,6 +57,13 @@ catálogo de requisitos del proyecto.
   llegan, vuelven y se van, grupos con qué hacer, permanencia por mes de llegada y valor de
   cada cliente; dónde se vende y pueblos cercanos sin ventas; medios de pago, fiado y qué
   tan rápido pagan.
+- Pantalla de Inteligencia de negocio: plan de acción con recomendaciones priorizadas,
+  gestión de cobro ordenada por probabilidad de pago, reactivación de clientes inactivos y
+  seguimiento de cambios de precio; simulación de escenarios con ocho simuladores (clientes
+  requeridos para la meta, reactivación, proveedor alternativo, quiebre de inventario, cupos
+  de crédito, capacidad de retiro, sensibilidad a costos y financiación), en lista y panel.
+- Las alertas y recomendaciones abren la pantalla en la sección o el filtro al que apuntan
+  (`?vista=`, `?seccion=`, `?simulador=`, `?buscar=`, `?segmento=`).
 - Mapa de Colombia por municipios con los límites del DANE (MGN 2022), en Estadísticas y
   en el tablero: cada municipio se pinta según lo vendido, los pueblos cercanos sin ventas
   se marcan aparte, abre ampliado donde se vende y se puede ver el país completo, arrastrar
@@ -102,6 +109,8 @@ catálogo de requisitos del proyecto.
   `financiacion`, y `cobro-prioritario` y `clientes-inactivos`; campos y enumeraciones
   equivalentes (`inventario_inmovilizado`, `vendido_a_credito`, `credito_pendiente`,
   `VIABLE`, `PerfilDeRiesgo`, `EstadoRotacion` ALTA/MEDIA/BAJA/SIN_ROTACION…).
+- Los enlaces de alertas y recomendaciones apuntan a pantallas existentes (antes algunos
+  llevaban a rutas sin pantalla, como `/catalogo` o `/clientes/{id}`).
 - El menú muestra Estadísticas, Inteligencia y Proyecciones solo a quien además puede ver
   costos, como ya exigía el API.
 - Guardar el presupuesto de un mes lo reemplaza completo: la categoría que no se envía

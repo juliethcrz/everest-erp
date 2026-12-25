@@ -193,10 +193,10 @@ def sensibilidad_costos(sesion: Session, aumento_pct: Decimal) -> SensibilidadCo
 
 
 def escenario_financiacion(
-    sesion: Session, monto: Decimal, interes_pct: Decimal, meses: int, vueltas: int
+    sesion: Session, monto: Decimal, interes_pct: Decimal, meses: int, rotaciones: int
 ) -> EscenarioFinanciacion:
     datos = modelo.base(sesion)
-    return sim.escenario_financiacion(monto, interes_pct, meses, datos.margen_bruto_pct, vueltas)
+    return sim.escenario_financiacion(monto, interes_pct, meses, datos.margen_bruto_pct, rotaciones)
 
 
 # --- 4: el costo de estar agotada -------------------------------------------------
@@ -358,13 +358,13 @@ def _factor_por_pago(dias: Decimal | None) -> tuple[Decimal, str]:
     if dias is None:
         return Decimal("0.5"), "Sin historial crediticio: cupo inicial de prueba"
     if dias <= 15:
-        return Decimal(2), "Paga rápido"
+        return Decimal(2), "Pago dentro de los 15 días"
     if dias <= 30:
         return Decimal("1.5"), "Pago dentro de los 30 días"
     if dias <= 45:
-        return Decimal(1), "Pago con demora"
+        return Decimal(1), "Pago entre 31 y 45 días"
     if dias <= 60:
-        return Decimal("0.5"), "Paga tarde"
+        return Decimal("0.5"), "Pago entre 46 y 60 días"
     return CERO, "Pago superior a 60 días"
 
 
@@ -372,7 +372,7 @@ def cupos(sesion: Session, perfil: PerfilDeRiesgo) -> list[CupoSugerido]:
     """Un cupo por cliente según cómo paga, no según la confianza (RF-119).
 
     El cupo es su compra mensual por un factor que depende de cuántos días tarda en pagar,
-    ajustado por la perfil elegida. Con mora de más de 30 días no se sugiere cupo.
+    ajustado por el perfil de riesgo elegido. Con mora de más de 30 días no se sugiere cupo.
     """
     desde = datetime.now(BOGOTA) - timedelta(days=DIAS_ANALISIS)
     compras = sesion.execute(

@@ -6,6 +6,7 @@ import {
   useClientesListarClientes,
 } from "@/api/generado/clientes/clientes";
 import { ErrorDeCarga, Tarjeta } from "@/componentes/tarjetas/Tarjeta";
+import { entre, useParametro } from "@/lib/parametros";
 import { useDemorado } from "@/lib/useDemorado";
 import { tienePermiso } from "@/sesion/acciones";
 import { useSesion } from "@/sesion/useSesion";
@@ -21,7 +22,12 @@ const POR_PAGINA = 10;
 export function Clientes() {
   const { usuario } = useSesion();
   const puedeEditar = tienePermiso(usuario, "terceros.gestionar");
-  const [filtros, setFiltros] = useState<Filtros>({ buscar: "", segmento: "", pagina: 0 });
+  const segmento = entre(
+    useParametro("segmento"),
+    ["", "CAMPEONES", "LEALES", "POTENCIALES", "EN_RIESGO", "PERDIDOS", "SIN_COMPRAS"] as const,
+    "",
+  );
+  const [filtros, setFiltros] = useState<Filtros>({ buscar: "", segmento, pagina: 0 });
   const [creando, setCreando] = useState(false);
   const buscar = useDemorado(filtros.buscar.trim());
   const indicadores = useClientesIndicadores({ query: { placeholderData: (p) => p } });

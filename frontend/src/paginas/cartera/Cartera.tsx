@@ -8,6 +8,7 @@ import {
 import type { DeudorCartera } from "@/api/generado/modelos";
 import { ErrorDeCarga, Tarjeta } from "@/componentes/tarjetas/Tarjeta";
 import { pesos } from "@/lib/formato";
+import { useParametro } from "@/lib/parametros";
 import { useDemorado } from "@/lib/useDemorado";
 import { tienePermiso } from "@/sesion/acciones";
 import { useSesion } from "@/sesion/useSesion";
@@ -23,7 +24,8 @@ const POR_PAGINA = 10;
 export function Cartera() {
   const { usuario } = useSesion();
   const puedeAbonar = tienePermiso(usuario, "cartera.abonar");
-  const [filtros, setFiltros] = useState<Filtros>({ buscar: "", filtro: "", pagina: 0 });
+  const filtro = useParametro("solo_en_mora") === "true" ? "MORA" : "";
+  const [filtros, setFiltros] = useState<Filtros>({ buscar: "", filtro, pagina: 0 });
   const [abono, setAbono] = useState<{ deudor: DeudorCartera | null } | null>(null);
   const buscar = useDemorado(filtros.buscar.trim());
 

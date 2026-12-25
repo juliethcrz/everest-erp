@@ -9,6 +9,7 @@ import {
 import type { Vista } from "@/api/generado/modelos";
 import { Cargando, ErrorDeCarga, Tarjeta } from "@/componentes/tarjetas/Tarjeta";
 import { rangoDeFechas } from "@/lib/formato";
+import { entre, useParametro } from "@/lib/parametros";
 import { cn } from "@/lib/utils";
 
 import { mesDe } from "../ventas/textos";
@@ -63,7 +64,12 @@ function Ventas({ mes }: { mes: string }) {
 export function Estadisticas() {
   const [vista, setVista] = useState<Vista>("MES");
   const [mes, setMes] = useState(() => mesDe(new Date()));
-  const [seccion, setSeccion] = useState<Seccion>("ventas");
+  const inicial = entre(
+    useParametro("seccion"),
+    ["ventas", "productos", "clientes", "territorio"] as const,
+    "ventas",
+  );
+  const [seccion, setSeccion] = useState<Seccion>(inicial);
   const meses = useEstadisticasMeses();
   const pulso = useEstadisticasPulso({ vista, mes }, { query: { placeholderData: (p) => p } });
   const periodo = pulso.data?.periodo;
