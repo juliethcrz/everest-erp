@@ -17,7 +17,7 @@ export const InteligenciaPuntoDePartidaResponse = zod
     ticket_promedio: zod.string(),
     caja_hoy: zod.union([zod.string(), zod.null()]),
     meta_mensual: zod.string(),
-    dormidas: zod.int(),
+    inactivos: zod.int(),
     proveedor: zod.object({
       proveedor_id: zod.union([zod.uuid(), zod.null()]),
       nombre: zod.union([zod.string(), zod.null()]),
@@ -32,106 +32,106 @@ export const InteligenciaPuntoDePartidaResponse = zod
   .describe("Los números de hoy con los que arranca cada barrita de la pantalla.");
 
 /**
- * @summary Clientas Necesarias
+ * @summary Clientes Necesarios
  */
-export const inteligenciaClientasNecesariasQueryMetaOneMin = 0;
-export const inteligenciaClientasNecesariasQueryMetaOneMax = 10000000000;
+export const inteligenciaClientesNecesariosQueryMetaOneMin = 0;
+export const inteligenciaClientesNecesariosQueryMetaOneMax = 10000000000;
 
-export const InteligenciaClientasNecesariasQueryParams = zod.object({
+export const InteligenciaClientesNecesariosQueryParams = zod.object({
   meta: zod.union([
     zod
       .number()
-      .min(inteligenciaClientasNecesariasQueryMetaOneMin)
-      .max(inteligenciaClientasNecesariasQueryMetaOneMax),
+      .min(inteligenciaClientesNecesariosQueryMetaOneMin)
+      .max(inteligenciaClientesNecesariosQueryMetaOneMax),
     zod.string(),
   ]),
 });
 
-export const InteligenciaClientasNecesariasResponse = zod.object({
+export const InteligenciaClientesNecesariosResponse = zod.object({
   meta: zod.string(),
   ventas_necesarias: zod.int(),
-  clientas_necesarias: zod.int(),
+  clientes_necesarios: zod.int(),
   ventas_por_semana: zod.string(),
   ventas_por_dia: zod.string(),
   ticket_promedio: zod.string(),
   mejor_mes: zod.string(),
-  veredicto: zod.enum(["CONVIENE", "NO_CONVIENE", "ALCANZABLE", "EXIGENTE", "FUERA_DE_ALCANCE"]),
+  veredicto: zod.enum(["VIABLE", "NO_VIABLE", "ALCANZABLE", "EXIGENTE", "FUERA_DE_ALCANCE"]),
   explicacion: zod.string(),
 });
 
 /**
- * @summary Dormidas
+ * @summary Reactivacion
  */
-export const inteligenciaDormidasQueryVuelvenDefault = 5;
-export const inteligenciaDormidasQueryVuelvenMin = 0;
-export const inteligenciaDormidasQueryVuelvenMax = 10000;
+export const inteligenciaReactivacionQueryVuelvenDefault = 5;
+export const inteligenciaReactivacionQueryVuelvenMin = 0;
+export const inteligenciaReactivacionQueryVuelvenMax = 10000;
 
-export const InteligenciaDormidasQueryParams = zod.object({
+export const InteligenciaReactivacionQueryParams = zod.object({
   vuelven: zod
     .int()
-    .min(inteligenciaDormidasQueryVuelvenMin)
-    .max(inteligenciaDormidasQueryVuelvenMax)
-    .default(inteligenciaDormidasQueryVuelvenDefault),
+    .min(inteligenciaReactivacionQueryVuelvenMin)
+    .max(inteligenciaReactivacionQueryVuelvenMax)
+    .default(inteligenciaReactivacionQueryVuelvenDefault),
 });
 
-export const InteligenciaDormidasResponse = zod.object({
-  dormidas: zod.int(),
+export const InteligenciaReactivacionResponse = zod.object({
+  inactivos: zod.int(),
   vuelven: zod.int(),
   venden_al_mes: zod.string(),
   venden_al_anio: zod.string(),
   ganancia_al_anio: zod.string(),
-  puedes_gastar_hasta: zod
+  inversion_maxima: zod
     .string()
     .describe("Lo máximo para recuperarlas quedándote con el 70 % de lo que dejan"),
 });
 
 /**
- * @summary Proveedor
+ * @summary Proveedor Alternativo
  */
-export const inteligenciaProveedorQueryDescuentoPctOneMin = 0;
-export const inteligenciaProveedorQueryDescuentoPctOneMax = 100;
+export const inteligenciaProveedorAlternativoQueryDescuentoPctOneMin = 0;
+export const inteligenciaProveedorAlternativoQueryDescuentoPctOneMax = 100;
 
-export const inteligenciaProveedorQueryDiasEntregaMin = 0;
-export const inteligenciaProveedorQueryDiasEntregaMax = 180;
+export const inteligenciaProveedorAlternativoQueryDiasEntregaMin = 0;
+export const inteligenciaProveedorAlternativoQueryDiasEntregaMax = 180;
 
-export const inteligenciaProveedorQueryFletePctOneMin = 0;
-export const inteligenciaProveedorQueryFletePctOneMax = 100;
+export const inteligenciaProveedorAlternativoQueryFletePctOneMin = 0;
+export const inteligenciaProveedorAlternativoQueryFletePctOneMax = 100;
 
-export const inteligenciaProveedorQueryDiasActualOneMin = 0;
-export const inteligenciaProveedorQueryDiasActualOneMax = 180;
+export const inteligenciaProveedorAlternativoQueryDiasActualOneMin = 0;
+export const inteligenciaProveedorAlternativoQueryDiasActualOneMax = 180;
 
-export const InteligenciaProveedorQueryParams = zod.object({
+export const InteligenciaProveedorAlternativoQueryParams = zod.object({
   descuento_pct: zod.union([
     zod
       .number()
-      .min(inteligenciaProveedorQueryDescuentoPctOneMin)
-      .max(inteligenciaProveedorQueryDescuentoPctOneMax),
+      .min(inteligenciaProveedorAlternativoQueryDescuentoPctOneMin)
+      .max(inteligenciaProveedorAlternativoQueryDescuentoPctOneMax),
     zod.string(),
   ]),
   dias_entrega: zod
     .int()
-    .min(inteligenciaProveedorQueryDiasEntregaMin)
-    .max(inteligenciaProveedorQueryDiasEntregaMax),
+    .min(inteligenciaProveedorAlternativoQueryDiasEntregaMin)
+    .max(inteligenciaProveedorAlternativoQueryDiasEntregaMax),
   flete_pct: zod.union([
     zod
       .number()
-      .min(inteligenciaProveedorQueryFletePctOneMin)
-      .max(inteligenciaProveedorQueryFletePctOneMax),
+      .min(inteligenciaProveedorAlternativoQueryFletePctOneMin)
+      .max(inteligenciaProveedorAlternativoQueryFletePctOneMax),
     zod.string(),
   ]),
   dias_actual: zod
     .union([
       zod
         .int()
-        .min(inteligenciaProveedorQueryDiasActualOneMin)
-        .max(inteligenciaProveedorQueryDiasActualOneMax),
+        .min(inteligenciaProveedorAlternativoQueryDiasActualOneMin)
+        .max(inteligenciaProveedorAlternativoQueryDiasActualOneMax),
       zod.null(),
     ])
     .optional()
     .describe("Solo si no hay órdenes para medirlo"),
 });
 
-export const InteligenciaProveedorResponse = zod.object({
+export const InteligenciaProveedorAlternativoResponse = zod.object({
   pedido_mensual_al_costo: zod.string(),
   actual: zod.object({
     nombre: zod.string(),
@@ -154,26 +154,26 @@ export const InteligenciaProveedorResponse = zod.object({
   ahorro_mensual: zod.string(),
   capital_extra: zod.string(),
   meses_para_recuperar: zod.union([zod.string(), zod.null()]),
-  veredicto: zod.enum(["CONVIENE", "NO_CONVIENE", "ALCANZABLE", "EXIGENTE", "FUERA_DE_ALCANCE"]),
+  veredicto: zod.enum(["VIABLE", "NO_VIABLE", "ALCANZABLE", "EXIGENTE", "FUERA_DE_ALCANCE"]),
   explicacion: zod.string(),
 });
 
 /**
- * @summary Agotados
+ * @summary Quiebre Inventario
  */
-export const inteligenciaAgotadosQueryUnidadesExtraDefault = 0;
-export const inteligenciaAgotadosQueryUnidadesExtraMin = 0;
-export const inteligenciaAgotadosQueryUnidadesExtraMax = 100;
+export const inteligenciaQuiebreInventarioQueryUnidadesExtraDefault = 0;
+export const inteligenciaQuiebreInventarioQueryUnidadesExtraMin = 0;
+export const inteligenciaQuiebreInventarioQueryUnidadesExtraMax = 100;
 
-export const InteligenciaAgotadosQueryParams = zod.object({
+export const InteligenciaQuiebreInventarioQueryParams = zod.object({
   unidades_extra: zod
     .int()
-    .min(inteligenciaAgotadosQueryUnidadesExtraMin)
-    .max(inteligenciaAgotadosQueryUnidadesExtraMax)
-    .default(inteligenciaAgotadosQueryUnidadesExtraDefault),
+    .min(inteligenciaQuiebreInventarioQueryUnidadesExtraMin)
+    .max(inteligenciaQuiebreInventarioQueryUnidadesExtraMax)
+    .default(inteligenciaQuiebreInventarioQueryUnidadesExtraDefault),
 });
 
-export const InteligenciaAgotadosResponse = zod.object({
+export const InteligenciaQuiebreInventarioResponse = zod.object({
   dias_agotado: zod.int().describe("Suma de los días sin existencias de cada producto"),
   unidades_perdidas: zod.string(),
   ventas_perdidas: zod.string(),
@@ -194,13 +194,13 @@ export const InteligenciaAgotadosResponse = zod.object({
 });
 
 /**
- * @summary Cupos
+ * @summary Cupos Credito
  */
-export const InteligenciaCuposQueryParams = zod.object({
-  prudencia: zod.enum(["PRUDENTE", "NORMAL", "FLEXIBLE"]).optional(),
+export const InteligenciaCuposCreditoQueryParams = zod.object({
+  perfil: zod.enum(["CONSERVADOR", "MODERADO", "FLEXIBLE"]).optional(),
 });
 
-export const InteligenciaCuposResponseItem = zod.object({
+export const InteligenciaCuposCreditoResponseItem = zod.object({
   cliente_id: zod.uuid(),
   nombre: zod.string(),
   compra_mensual: zod.string(),
@@ -211,25 +211,25 @@ export const InteligenciaCuposResponseItem = zod.object({
   cupo_sugerido: zod.string(),
   razon: zod.string(),
 });
-export const InteligenciaCuposResponse = zod.array(InteligenciaCuposResponseItem);
+export const InteligenciaCuposCreditoResponse = zod.array(InteligenciaCuposCreditoResponseItem);
 
 /**
- * @summary Retiro
+ * @summary Capacidad Retiro
  */
-export const inteligenciaRetiroQueryRetiroMensualOneMin = 0;
-export const inteligenciaRetiroQueryRetiroMensualOneMax = 10000000000;
+export const inteligenciaCapacidadRetiroQueryRetiroMensualOneMin = 0;
+export const inteligenciaCapacidadRetiroQueryRetiroMensualOneMax = 10000000000;
 
-export const InteligenciaRetiroQueryParams = zod.object({
+export const InteligenciaCapacidadRetiroQueryParams = zod.object({
   retiro_mensual: zod.union([
     zod
       .number()
-      .min(inteligenciaRetiroQueryRetiroMensualOneMin)
-      .max(inteligenciaRetiroQueryRetiroMensualOneMax),
+      .min(inteligenciaCapacidadRetiroQueryRetiroMensualOneMin)
+      .max(inteligenciaCapacidadRetiroQueryRetiroMensualOneMax),
     zod.string(),
   ]),
 });
 
-export const InteligenciaRetiroResponse = zod.object({
+export const InteligenciaCapacidadRetiroResponse = zod.object({
   retiro_mensual: zod.string(),
   para_vivir: zod.union([zod.string(), zod.null()]),
   meses_que_no_alcanzan: zod.int(),
@@ -247,84 +247,87 @@ export const InteligenciaRetiroResponse = zod.object({
 });
 
 /**
- * @summary Costos
+ * @summary Sensibilidad Costos
  */
-export const inteligenciaCostosQueryAumentoPctOneMin = -50;
-export const inteligenciaCostosQueryAumentoPctOneMax = 200;
+export const inteligenciaSensibilidadCostosQueryAumentoPctOneMin = -50;
+export const inteligenciaSensibilidadCostosQueryAumentoPctOneMax = 200;
 
-export const InteligenciaCostosQueryParams = zod.object({
+export const InteligenciaSensibilidadCostosQueryParams = zod.object({
   aumento_pct: zod.union([
     zod
       .number()
-      .min(inteligenciaCostosQueryAumentoPctOneMin)
-      .max(inteligenciaCostosQueryAumentoPctOneMax),
+      .min(inteligenciaSensibilidadCostosQueryAumentoPctOneMin)
+      .max(inteligenciaSensibilidadCostosQueryAumentoPctOneMax),
     zod.string(),
   ]),
 });
 
-export const InteligenciaCostosResponse = zod.object({
+export const InteligenciaSensibilidadCostosResponse = zod.object({
   aumento_pct: zod.string(),
   margen_actual_pct: zod.string(),
   margen_nuevo_pct: zod.string(),
   ganancia_mes_actual: zod.string(),
   ganancia_mes_nueva: zod.string(),
-  pierdes_al_mes: zod.string(),
+  perdida_mensual: zod.string(),
   subir_para_misma_ganancia_pct: zod.string(),
   subir_para_mismo_margen_pct: zod.string(),
 });
 
 /**
- * @summary Prestamo
+ * @summary Financiacion
  */
-export const inteligenciaPrestamoQueryMontoOneExclusiveMin = 0;
-export const inteligenciaPrestamoQueryMontoOneMax = 10000000000;
+export const inteligenciaFinanciacionQueryMontoOneExclusiveMin = 0;
+export const inteligenciaFinanciacionQueryMontoOneMax = 10000000000;
 
-export const inteligenciaPrestamoQueryInteresMensualPctOneMin = 0;
-export const inteligenciaPrestamoQueryInteresMensualPctOneMax = 50;
+export const inteligenciaFinanciacionQueryInteresMensualPctOneMin = 0;
+export const inteligenciaFinanciacionQueryInteresMensualPctOneMax = 50;
 
-export const inteligenciaPrestamoQueryMesesMin = 1;
-export const inteligenciaPrestamoQueryMesesMax = 120;
+export const inteligenciaFinanciacionQueryMesesMin = 1;
+export const inteligenciaFinanciacionQueryMesesMax = 120;
 
-export const inteligenciaPrestamoQueryVueltasDefault = 1;
-export const inteligenciaPrestamoQueryVueltasMin = 1;
-export const inteligenciaPrestamoQueryVueltasMax = 24;
+export const inteligenciaFinanciacionQueryRotacionesDefault = 1;
+export const inteligenciaFinanciacionQueryRotacionesMin = 1;
+export const inteligenciaFinanciacionQueryRotacionesMax = 24;
 
-export const InteligenciaPrestamoQueryParams = zod.object({
+export const InteligenciaFinanciacionQueryParams = zod.object({
   monto: zod.union([
     zod
       .number()
-      .gt(inteligenciaPrestamoQueryMontoOneExclusiveMin)
-      .max(inteligenciaPrestamoQueryMontoOneMax),
+      .gt(inteligenciaFinanciacionQueryMontoOneExclusiveMin)
+      .max(inteligenciaFinanciacionQueryMontoOneMax),
     zod.string(),
   ]),
   interes_mensual_pct: zod.union([
     zod
       .number()
-      .min(inteligenciaPrestamoQueryInteresMensualPctOneMin)
-      .max(inteligenciaPrestamoQueryInteresMensualPctOneMax),
+      .min(inteligenciaFinanciacionQueryInteresMensualPctOneMin)
+      .max(inteligenciaFinanciacionQueryInteresMensualPctOneMax),
     zod.string(),
   ]),
-  meses: zod.int().min(inteligenciaPrestamoQueryMesesMin).max(inteligenciaPrestamoQueryMesesMax),
-  vueltas: zod
+  meses: zod
     .int()
-    .min(inteligenciaPrestamoQueryVueltasMin)
-    .max(inteligenciaPrestamoQueryVueltasMax)
-    .default(inteligenciaPrestamoQueryVueltasDefault)
+    .min(inteligenciaFinanciacionQueryMesesMin)
+    .max(inteligenciaFinanciacionQueryMesesMax),
+  rotaciones: zod
+    .int()
+    .min(inteligenciaFinanciacionQueryRotacionesMin)
+    .max(inteligenciaFinanciacionQueryRotacionesMax)
+    .default(inteligenciaFinanciacionQueryRotacionesDefault)
     .describe("Veces que se vende esa mercancía"),
 });
 
-export const InteligenciaPrestamoResponse = zod.object({
+export const InteligenciaFinanciacionResponse = zod.object({
   monto: zod.string(),
   interes_mensual_pct: zod.string(),
   meses: zod.int(),
   cuota: zod.string(),
   intereses: zod.string(),
-  genera: zod.string().describe("Ganancia de vender esa mercancía"),
-  te_queda: zod.string(),
+  utilidad_generada: zod.string().describe("Ganancia de vender esa mercancía"),
+  resultado_neto: zod.string(),
   interes_maximo_pct: zod
     .union([zod.string(), zod.null()])
     .describe("Interés mensual con el que la ganancia apenas paga los intereses"),
-  veredicto: zod.enum(["CONVIENE", "NO_CONVIENE", "ALCANZABLE", "EXIGENTE", "FUERA_DE_ALCANCE"]),
+  veredicto: zod.enum(["VIABLE", "NO_VIABLE", "ALCANZABLE", "EXIGENTE", "FUERA_DE_ALCANCE"]),
 });
 
 /**
@@ -333,7 +336,7 @@ export const InteligenciaPrestamoResponse = zod.object({
 export const InteligenciaRecomendacionesResponseItem = zod.object({
   tipo: zod.enum([
     "COBRAR",
-    "CLIENTAS_POR_RECUPERAR",
+    "CLIENTES_POR_RECUPERAR",
     "PEDIR_ANTES_DEL_PICO",
     "PRODUCTO_ESTANCADO",
     "CAIDA_DE_MARGEN",
@@ -356,9 +359,9 @@ export const InteligenciaRecomendacionesResponse = zod.array(
 );
 
 /**
- * @summary Cobrar Hoy
+ * @summary Cobro Prioritario
  */
-export const InteligenciaCobrarHoyResponseItem = zod.object({
+export const InteligenciaCobroPrioritarioResponseItem = zod.object({
   cliente_id: zod.uuid(),
   nombre: zod.string(),
   saldo: zod.string(),
@@ -368,12 +371,14 @@ export const InteligenciaCobrarHoyResponseItem = zod.object({
   puntaje: zod.string().describe("Saldo por mora por probabilidad: el orden de cobro"),
   url_whatsapp: zod.union([zod.string(), zod.null()]),
 });
-export const InteligenciaCobrarHoyResponse = zod.array(InteligenciaCobrarHoyResponseItem);
+export const InteligenciaCobroPrioritarioResponse = zod.array(
+  InteligenciaCobroPrioritarioResponseItem,
+);
 
 /**
- * @summary Clientas Por Recuperar
+ * @summary Clientes Inactivos
  */
-export const InteligenciaClientasPorRecuperarResponseItem = zod.object({
+export const InteligenciaClientesInactivosResponseItem = zod.object({
   cliente_id: zod.uuid(),
   nombre: zod.string(),
   segmento: zod.string(),
@@ -385,8 +390,8 @@ export const InteligenciaClientasPorRecuperarResponseItem = zod.object({
   url_whatsapp: zod.union([zod.string(), zod.null()]).describe("Nulo si no tiene celular"),
   mensaje: zod.union([zod.string(), zod.null()]),
 });
-export const InteligenciaClientasPorRecuperarResponse = zod.array(
-  InteligenciaClientasPorRecuperarResponseItem,
+export const InteligenciaClientesInactivosResponse = zod.array(
+  InteligenciaClientesInactivosResponseItem,
 );
 
 /**
@@ -404,11 +409,11 @@ export const InteligenciaCambiosDePrecioResponseItem = zod.object({
   unidades_mes_despues: zod.string(),
   volumen_pct: zod.union([zod.string(), zod.null()]),
   efecto: zod.enum([
-    "PODIAS_SUBIR_MAS",
-    "NEUTRO",
-    "TE_PASASTE",
-    "BAJASTE_Y_FUNCIONO",
-    "BAJASTE_SIN_EFECTO",
+    "MARGEN_SIN_APROVECHAR",
+    "SIN_EFECTO",
+    "CAIDA_DE_VOLUMEN",
+    "REDUCCION_EFECTIVA",
+    "REDUCCION_SIN_EFECTO",
   ]),
 });
 export const InteligenciaCambiosDePrecioResponse = zod.array(

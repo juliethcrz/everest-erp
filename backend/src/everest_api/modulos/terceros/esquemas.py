@@ -39,10 +39,10 @@ class DocumentoCoherente(BaseModel):
             if "tipo_documento" in self.model_fields_set and (
                 self.tipo_documento != TipoDocumento.SIN_IDENTIFICAR
             ):
-                raise ValueError("Escribe el número de documento o deja el tipo sin elegir")
+                raise ValueError("Indique el número de documento o deje el tipo sin seleccionar")
             self.tipo_documento = TipoDocumento.SIN_IDENTIFICAR
         elif self.tipo_documento == TipoDocumento.SIN_IDENTIFICAR:
-            raise ValueError("Elige el tipo de documento")
+            raise ValueError("Seleccione el tipo de documento")
         return self
 
 

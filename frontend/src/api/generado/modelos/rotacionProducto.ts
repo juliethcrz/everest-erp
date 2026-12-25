@@ -19,6 +19,6 @@ export interface RotacionProducto {
   /** Nulo si no se vendió en 90 días */
   dias_de_inventario: number | null;
   /** Valor de los lotes con más de 90 días */
-  plata_quieta: string;
+  inventario_inmovilizado: string;
   estado: EstadoRotacion;
 }

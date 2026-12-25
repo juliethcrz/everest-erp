@@ -101,7 +101,7 @@ class ItemVenta(ConId, Base):
 
 
 class DevolucionVenta(ConId, ConFechas, ConAutor, Base):
-    """Lo que la clienta regresa de una venta. La anulación es una devolución de todo."""
+    """Lo que el cliente regresa de una venta. La anulación es una devolución de todo."""
 
     __tablename__ = "devoluciones_venta"
     __table_args__ = (

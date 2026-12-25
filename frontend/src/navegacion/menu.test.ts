@@ -42,6 +42,19 @@ describe("menú según permisos y módulos", () => {
     expect(sinCartera).toContain("/gastos");
   });
 
+  it("las pantallas de análisis piden también ver costos", () => {
+    const sinCostos = rutas(
+      menuVisible(usuario("estadisticas.ver", "inteligencia.simular"), new Set()),
+    );
+    const conCostos = rutas(
+      menuVisible(usuario("estadisticas.ver", "inteligencia.simular", "costos.ver"), new Set()),
+    );
+
+    expect(sinCostos).not.toContain("/estadisticas");
+    expect(sinCostos).not.toContain("/inteligencia");
+    expect(conCostos).toEqual(expect.arrayContaining(["/estadisticas", "/inteligencia"]));
+  });
+
   it("sin sesión no hay menú", () => {
     expect(menuVisible(null, new Set())).toEqual([]);
   });

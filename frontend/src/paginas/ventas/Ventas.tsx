@@ -58,7 +58,7 @@ export function Ventas() {
           <p className="mt-2 text-sm text-muted-foreground md:text-[15px]">
             {panorama.data
               ? `${String(panorama.data.historico.numero_ventas)} ventas registradas · ${String(panorama.data.mes.numero_ventas)} este mes`
-              : "El registro de todo lo que se ha vendido."}
+              : "Registro histórico de ventas."}
           </p>
         </div>
         {tienePermiso(usuario, "ventas.crear") && (

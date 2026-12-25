@@ -45,7 +45,7 @@ export function Clientes() {
           <p className="mt-2 text-sm text-muted-foreground md:text-[15px]">
             {indicadores.data
               ? `${String(indicadores.data.total_activos)} clientes activos · ${String(indicadores.data.nuevos_del_mes)} nuevos este mes`
-              : "Quiénes compran, qué tan seguido y cómo pagan."}
+              : "Base de clientes, frecuencia de compra y comportamiento de pago."}
           </p>
         </div>
         {puedeEditar && (

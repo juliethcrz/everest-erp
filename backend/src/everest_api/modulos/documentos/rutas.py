@@ -1,7 +1,7 @@
 """Documentos en PDF y mensajes de WhatsApp.
 
 `/api/documentos/{token}` es la única ruta de la API sin sesión: es el enlace que recibe la
-clienta. El token sirve para un solo documento y vence en 30 días.
+cliente. El token sirve para un solo documento y vence en 30 días.
 """
 
 import uuid

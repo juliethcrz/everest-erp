@@ -32,10 +32,10 @@ def validar(contrasena: str, *, correo: str = "", nombre: str = "") -> None:
 
     simple = normalizar(contrasena)
     if simple in _comunes():
-        raise ContrasenaDebil("Esa contraseña es de las más usadas y se adivina fácil")
+        raise ContrasenaDebil("La contraseña es de uso frecuente y fácil de adivinar")
     if len(set(simple)) <= 2:
         raise ContrasenaDebil("La contraseña no puede repetir uno o dos caracteres")
 
     personales = {"everest", normalizar(correo.split("@")[0]), *normalizar(nombre).split()}
     if any(len(dato) >= 4 and dato in simple for dato in personales):
-        raise ContrasenaDebil("La contraseña no puede contener tu nombre, tu correo ni «Everest»")
+        raise ContrasenaDebil("La contraseña no puede contener el nombre, el correo ni «Everest»")

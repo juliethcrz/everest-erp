@@ -6,13 +6,13 @@
  */
 
 export interface Movimiento {
-  nuevas: number;
-  ventas_nuevas: string;
+  nuevos: number;
+  ventas_nuevos: string;
   recurrentes: number;
   ventas_recurrentes: string;
   /** Cumplieron 90 días sin volver dentro del período */
-  perdidas: number;
-  valor_historico_perdidas: string;
-  /** Nuevas menos perdidas */
+  perdidos: number;
+  valor_historico_perdidos: string;
+  /** Nuevas menos perdidos */
   balance: number;
 }

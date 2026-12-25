@@ -20,7 +20,8 @@ export function QuePedir({ sedeId, alPedir }: Props) {
   if (isPending) return <Cargando />;
   if (error) return <ErrorDeCarga error={error} />;
   const pedir = data.filter((s) => s.cantidad_sugerida > 0);
-  if (!pedir.length) return <SinDatos>No hay nada urgente por pedir: el stock alcanza.</SinDatos>;
+  if (!pedir.length)
+    return <SinDatos>Sin reposiciones urgentes: el inventario cubre la demanda.</SinDatos>;
 
   const grupos = new Map<string, { nombre: string; items: Sugerencia[] }>();
   for (const s of pedir) {
@@ -44,7 +45,7 @@ export function QuePedir({ sedeId, alPedir }: Props) {
                 <h3 className="text-sm font-medium">{g.nombre}</h3>
                 <p className="text-xs text-muted-foreground">
                   {g.items.length === 1 ? "1 producto" : `${String(g.items.length)} productos`} ·
-                  cerca de {pesos(valor)}
+                  aprox. {pesos(valor)}
                 </p>
               </div>
               {alPedir && proveedorId && (

@@ -176,7 +176,7 @@ export function MapaColombia({ ventas, cercanos = [], etiqueta, className, compa
           className="flex gap-0.5 rounded-full bg-muted p-1"
         >
           {[
-            { valor: false, texto: "Donde se vende" },
+            { valor: false, texto: "Zona de ventas" },
             { valor: true, texto: "Toda Colombia" },
           ].map((o) => (
             <button
@@ -197,7 +197,7 @@ export function MapaColombia({ ventas, cercanos = [], etiqueta, className, compa
         </div>
         {!compacto && (
           <p className="text-[11px] text-muted-foreground">
-            Arrastra para moverlo y acerca con la rueda o dos dedos
+            Arrastrar para desplazar; rueda o dos dedos para ampliar
           </p>
         )}
       </div>
@@ -211,7 +211,7 @@ export function MapaColombia({ ventas, cercanos = [], etiqueta, className, compa
           <Grafica opciones={opciones} etiqueta={etiqueta} lienzo className="h-full" />
         ) : geometria.isError ? (
           <p className="flex h-full items-center justify-center p-6 text-center text-[13px] text-muted-foreground">
-            No se pudo cargar el mapa. Las cifras de abajo siguen completas.
+            No fue posible cargar el mapa. Las cifras de esta sección están completas.
           </p>
         ) : (
           <div aria-busy="true" className="h-full animate-pulse bg-muted" />
@@ -219,7 +219,7 @@ export function MapaColombia({ ventas, cercanos = [], etiqueta, className, compa
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5 text-[11px] text-muted-foreground">
         <span className="flex items-center gap-2" aria-hidden="true">
-          {compacto ? "Menos" : "Vende menos"}
+          {compacto ? "Menos" : "Menor venta"}
           <span
             className={cn("flex gap-0.5 overflow-hidden rounded-full", compacto ? "w-16" : "w-28")}
           >
@@ -227,7 +227,7 @@ export function MapaColombia({ ventas, cercanos = [], etiqueta, className, compa
               <span key={color} className="h-2 flex-1" style={{ background: color }} />
             ))}
           </span>
-          {compacto ? "Más" : "Vende más"}
+          {compacto ? "Más" : "Mayor venta"}
         </span>
         {cercanos.length > 0 && (
           <span className="flex items-center gap-1.5">
@@ -239,7 +239,7 @@ export function MapaColombia({ ventas, cercanos = [], etiqueta, className, compa
                 borderColor: tema === "oscuro" ? COLORES.oscuro.cerca : COLORES.claro.cerca,
               }}
             />
-            Cerca, sin ventas
+            Municipios cercanos sin ventas
           </span>
         )}
         <span>

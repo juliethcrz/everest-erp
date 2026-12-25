@@ -34,7 +34,7 @@ export function MetaDelMes({
           <span className="flex size-[18px] items-center justify-center rounded-full bg-white">
             <Zap className="size-2.5 fill-[#0f2347] text-[#0f2347]" aria-hidden="true" />
           </span>
-          Meta del mes · En vivo
+          Meta del mes · Tiempo real
         </p>
         <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs capitalize">
           {nombreDelMes(desde)}
@@ -42,7 +42,7 @@ export function MetaDelMes({
       </div>
       <div className="mt-3.5 flex flex-1 flex-col justify-between gap-3.5">
         <p className="text-[21px] leading-snug">
-          Vas en el <span className="text-[32px]">{porcentaje(avance, 0).replace("%", "")}</span>%
+          Avance del <span className="text-[32px]">{porcentaje(avance, 0).replace("%", "")}</span>%
           de la meta, <em>a {meta.dias_restantes} días del cierre</em>
         </p>
         <div>

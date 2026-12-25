@@ -72,7 +72,7 @@ DIAS_ENLACE_DOCUMENTO = 30
 
 
 def crear_enlace_documento(tipo: str, documento_id: uuid.UUID) -> str:
-    """Token para abrir un PDF sin iniciar sesión: el que recibe la clienta por WhatsApp.
+    """Token para abrir un PDF sin iniciar sesión: el que recibe el cliente por WhatsApp.
 
     Sirve para un solo documento y vence en 30 días. Lleva `tipo="documento"`, así que no se
     puede usar como token de acceso a la API, ni uno de acceso para abrir documentos.

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { useEstadisticasPlataYRiesgo } from "@/api/generado/estadisticas/estadisticas";
+import { useEstadisticasRecaudoYRiesgo } from "@/api/generado/estadisticas/estadisticas";
 import type { Vista } from "@/api/generado/modelos";
 import { Dona } from "@/componentes/graficas/Dona";
 import { Grafica, type OpcionesGrafica } from "@/componentes/graficas/Grafica";
@@ -18,8 +18,8 @@ import { useTema } from "@/lib/tema";
 import { nombreDelMedio } from "../ventas/textos";
 
 /** Bloque 13: cómo entra la plata, cuánto se fía y qué tan rápido se cobra. */
-export function Plata({ vista, mes }: { vista: Vista; mes: string }) {
-  const consulta = useEstadisticasPlataYRiesgo(
+export function Recaudo({ vista, mes }: { vista: Vista; mes: string }) {
+  const consulta = useEstadisticasRecaudoYRiesgo(
     { vista, mes },
     { query: { placeholderData: (p) => p } },
   );
@@ -85,7 +85,7 @@ export function Plata({ vista, mes }: { vista: Vista; mes: string }) {
     valor: aNumero(m.valor),
     color: colores[i % colores.length] ?? p.gris,
   }));
-  const v = d.clientas_por_velocidad;
+  const v = d.clientes_por_velocidad;
   const totalVelocidad = v.menos_de_15_dias + v.de_15_a_45_dias + v.mas_de_45_dias;
   const velocidad = [
     { nombre: "Menos de 15 días", n: v.menos_de_15_dias, color: "bg-[#3dbe8b]" },
@@ -96,24 +96,28 @@ export function Plata({ vista, mes }: { vista: Vista; mes: string }) {
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-3.5 xl:gap-4">
       <Tarjeta
-        titulo="Cómo entra la plata"
-        subtitulo="Lo vendido en el período por medio de pago y lo fiado"
+        titulo="Recaudo por medio de pago"
+        subtitulo="Ventas del período por medio de pago y participación a crédito"
       >
         <div className="mt-4">
           <Mosaicos
             items={[
-              { titulo: "Vendido", valor: pesos(d.vendido), valorCorto: pesosCortos(d.vendido) },
-              { titulo: "Fiado", valor: pesos(d.fiado), valorCorto: pesosCortos(d.fiado) },
+              { titulo: "Ventas", valor: pesos(d.vendido), valorCorto: pesosCortos(d.vendido) },
               {
-                titulo: "Parte fiada",
-                valor: porcentaje(d.fiado_pct, 0),
-                tono: aNumero(d.fiado_pct) >= 50 ? "malo" : "neutro",
+                titulo: "A crédito",
+                valor: pesos(d.vendido_a_credito),
+                valorCorto: pesosCortos(d.vendido_a_credito),
+              },
+              {
+                titulo: "% a crédito",
+                valor: porcentaje(d.credito_pct, 0),
+                tono: aNumero(d.credito_pct) >= 50 ? "malo" : "neutro",
               },
             ]}
           />
         </div>
         {partes.length === 0 ? (
-          <SinDatos>No hay pagos en este período.</SinDatos>
+          <SinDatos>Sin pagos en el período.</SinDatos>
         ) : (
           <div className="mt-4 flex flex-1 flex-wrap items-center justify-center gap-6">
             <Dona
@@ -142,10 +146,7 @@ export function Plata({ vista, mes }: { vista: Vista; mes: string }) {
           </div>
         )}
       </Tarjeta>
-      <Tarjeta
-        titulo="Qué tan rápido pagan"
-        subtitulo="Lo que tardan los clientes en pagar lo que se les fía"
-      >
+      <Tarjeta titulo="Días de cobro" subtitulo="Plazo promedio de pago de las ventas a crédito">
         <p className="mt-4 text-[30px] leading-none font-light">
           {d.dias_promedio_cobro === null ? "—" : `${String(d.dias_promedio_cobro)} días`}
         </p>
@@ -178,7 +179,7 @@ export function Plata({ vista, mes }: { vista: Vista; mes: string }) {
         {(serie?.length ?? 0) > 1 && (
           <>
             <p className="mt-4 text-xs font-medium">
-              Lo que se debe al cierre de cada mes, como parte de sus ventas
+              Cartera al cierre de cada mes como porcentaje de sus ventas
             </p>
             <Grafica
               opciones={opciones}

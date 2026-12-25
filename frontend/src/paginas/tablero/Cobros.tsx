@@ -53,8 +53,8 @@ export function Cobros({ className }: { className?: string }) {
   const deudores = data?.elementos ?? [];
   return (
     <Tarjeta
-      titulo="Por cobrar primero"
-      subtitulo="La deuda más antigua arriba"
+      titulo="Prioridad de cobro"
+      subtitulo="Ordenado por antigüedad de la deuda"
       accion={<EnlacePildora to="/cartera">Ver cartera</EnlacePildora>}
       className={className}
     >
@@ -63,7 +63,7 @@ export function Cobros({ className }: { className?: string }) {
       ) : error ? (
         <ErrorDeCarga error={error} />
       ) : deudores.length === 0 ? (
-        <SinDatos>Nadie te debe. Buen trabajo.</SinDatos>
+        <SinDatos>Sin cuentas por cobrar pendientes.</SinDatos>
       ) : (
         <>
           <div className="mt-3 hidden overflow-x-auto md:block">
@@ -74,7 +74,7 @@ export function Cobros({ className }: { className?: string }) {
                     Cliente
                   </th>
                   <th scope="col" className="w-[16%] bg-muted px-3 py-2.5 font-medium">
-                    Debe desde
+                    Fecha de la deuda
                   </th>
                   <th scope="col" className="w-[16%] bg-muted px-3 py-2.5 text-right font-medium">
                     Saldo

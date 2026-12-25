@@ -18,23 +18,23 @@ from everest_api.modulos.catalogo.modelos import Producto, Variante
 from everest_api.modulos.clientes import metricas
 from everest_api.modulos.compras.modelos import Compra, EstadoCompra, OrdenCompra
 from everest_api.modulos.configuracion.servicio import obtener_empresa
-from everest_api.modulos.estadisticas.clientas import dias_de_pago
+from everest_api.modulos.estadisticas.clientes import dias_de_pago
 from everest_api.modulos.finanzas.resultado import BOGOTA, CERO
 from everest_api.modulos.inteligencia import simuladores as sim
 from everest_api.modulos.inteligencia.esquemas import (
-    ClientasNecesarias,
-    CompararProveedor,
-    CostoDeAgotarse,
-    CuantoPuedoSacar,
+    CapacidadDeRetiro,
+    ClientesNecesarios,
+    CostoQuiebreInventario,
     CupoSugerido,
+    EscenarioFinanciacion,
+    EvaluacionProveedor,
     MesDeRetiro,
-    PedirPrestado,
+    PerfilDeRiesgo,
     ProductoAgotado,
     ProveedorActual,
-    Prudencia,
     PuntoDePartida,
-    RecuperarDormidas,
-    SubenLosCostos,
+    ReactivacionInactivos,
+    SensibilidadCostos,
 )
 from everest_api.modulos.inventario.modelos import Movimiento
 from everest_api.modulos.proyecciones import modelo
@@ -47,9 +47,9 @@ DIAS_DORMIDA = 90
 DIAS_ANALISIS = 365
 DIAS_MORA_SIN_CUPO = 30
 MULTIPLICADOR_PRUDENCIA = {
-    Prudencia.PRUDENTE: Decimal("0.6"),
-    Prudencia.NORMAL: Decimal(1),
-    Prudencia.FLEXIBLE: Decimal("1.4"),
+    PerfilDeRiesgo.CONSERVADOR: Decimal("0.6"),
+    PerfilDeRiesgo.MODERADO: Decimal(1),
+    PerfilDeRiesgo.FLEXIBLE: Decimal("1.4"),
 }
 REDONDEO_CUPO = Decimal(10000)
 
@@ -98,7 +98,7 @@ def _proveedor_principal(sesion: Session) -> _Proveedor:
     )
 
 
-def _dormidas(sesion: Session) -> list[metricas.Agregado]:
+def _inactivos(sesion: Session) -> list[metricas.Agregado]:
     return [
         a for a in metricas.agregados(sesion).values() if (a.dias_desde_ultima or 0) > DIAS_DORMIDA
     ]
@@ -115,7 +115,7 @@ def punto_de_partida(sesion: Session) -> PuntoDePartida:
         ticket_promedio=datos.ticket_promedio,
         caja_hoy=datos.caja_hoy,
         meta_mensual=obtener_empresa(sesion).meta_ventas_mensual,
-        dormidas=len(_dormidas(sesion)),
+        inactivos=len(_inactivos(sesion)),
         proveedor=ProveedorActual(
             proveedor_id=proveedor.proveedor_id,
             nombre=proveedor.nombre,
@@ -130,33 +130,33 @@ def punto_de_partida(sesion: Session) -> PuntoDePartida:
 # --- 1, 2, 3, 7 y 8: cuentas sobre la base ---------------------------------------
 
 
-def clientas_necesarias(sesion: Session, meta: Decimal) -> ClientasNecesarias:
+def clientes_necesarios(sesion: Session, meta: Decimal) -> ClientesNecesarios:
     datos = modelo.base(sesion)
-    compras_por_clienta = (
-        datos.ventas_por_mes / datos.clientas_por_mes if datos.clientas_por_mes else Decimal(1)
+    compras_por_cliente = (
+        datos.ventas_por_mes / datos.clientes_por_mes if datos.clientes_por_mes else Decimal(1)
     )
-    return sim.clientas_necesarias(
+    return sim.clientes_necesarios(
         meta,
         datos.ticket_promedio,
-        compras_por_clienta,
+        compras_por_cliente,
         datos.dias_con_ventas_por_mes,
         max((m.ventas for m in datos.meses), default=CERO),
     )
 
 
-def recuperar_dormidas(sesion: Session, vuelven: int) -> RecuperarDormidas:
-    """Lo que compraba en promedio cada dormida por cada mes que estuvo activa."""
+def reactivacion_inactivos(sesion: Session, vuelven: int) -> ReactivacionInactivos:
+    """Lo que compraba en promedio cada inactivo por cada mes que estuvo activa."""
     datos = modelo.base(sesion)
-    dormidas = _dormidas(sesion)
+    inactivos = _inactivos(sesion)
     mensuales = []
-    for a in dormidas:
+    for a in inactivos:
         if a.primera is None or a.ultima is None:
             continue
         meses = max(1, round((a.ultima - a.primera).days / 30) + 1)
         mensuales.append(a.total / meses)
     promedio = sum(mensuales, CERO) / len(mensuales) if mensuales else CERO
-    return sim.recuperar_dormidas(
-        len(dormidas), vuelven, promedio, datos.margen_bruto_pct, datos.proporcion_sin_iva
+    return sim.reactivacion_inactivos(
+        len(inactivos), vuelven, promedio, datos.margen_bruto_pct, datos.proporcion_sin_iva
     )
 
 
@@ -165,16 +165,16 @@ def _costo_mensual(datos: Base) -> Decimal:
     return datos.base_mensual * datos.proporcion_sin_iva * (1 - datos.margen_bruto_pct / 100)
 
 
-def comparar_proveedor(
+def evaluacion_proveedor(
     sesion: Session,
     descuento_pct: Decimal,
     dias_entrega: int,
     flete_pct: Decimal,
     dias_actual: int | None,
-) -> CompararProveedor:
+) -> EvaluacionProveedor:
     datos = modelo.base(sesion)
     actual = _proveedor_principal(sesion)
-    return sim.comparar_proveedor(
+    return sim.evaluacion_proveedor(
         _costo_mensual(datos),
         actual.nombre or "Tu proveedor",
         actual.flete_pct,
@@ -185,18 +185,18 @@ def comparar_proveedor(
     )
 
 
-def suben_los_costos(sesion: Session, aumento_pct: Decimal) -> SubenLosCostos:
+def sensibilidad_costos(sesion: Session, aumento_pct: Decimal) -> SensibilidadCostos:
     datos = modelo.base(sesion)
-    return sim.suben_los_costos(
+    return sim.sensibilidad_costos(
         aumento_pct, datos.margen_bruto_pct, datos.base_mensual, datos.proporcion_sin_iva
     )
 
 
-def pedir_prestado(
+def escenario_financiacion(
     sesion: Session, monto: Decimal, interes_pct: Decimal, meses: int, vueltas: int
-) -> PedirPrestado:
+) -> EscenarioFinanciacion:
     datos = modelo.base(sesion)
-    return sim.pedir_prestado(monto, interes_pct, meses, datos.margen_bruto_pct, vueltas)
+    return sim.escenario_financiacion(monto, interes_pct, meses, datos.margen_bruto_pct, vueltas)
 
 
 # --- 4: el costo de estar agotada -------------------------------------------------
@@ -211,7 +211,7 @@ class _Kardex:
     vendidas: dict[date, int] = field(default_factory=lambda: defaultdict(int))
 
 
-def costo_de_agotarse(sesion: Session, unidades_extra: int) -> CostoDeAgotarse:
+def costo_quiebre_inventario(sesion: Session, unidades_extra: int) -> CostoQuiebreInventario:
     """Lo que no se vendió por no tener, reconstruido día a día desde el kardex.
 
     Un día cuenta como agotado si terminó con cero unidades. Lo que se habría vendido ese
@@ -325,7 +325,7 @@ def costo_de_agotarse(sesion: Session, unidades_extra: int) -> CostoDeAgotarse:
             )
         )
     productos.sort(key=lambda p: p.ventas_perdidas, reverse=True)
-    return CostoDeAgotarse(
+    return CostoQuiebreInventario(
         dias_agotado=total_dias,
         unidades_perdidas=sim.un_decimal(sum((p.unidades_perdidas for p in productos), CERO)),
         ventas_perdidas=sim.pesos(perdidas),
@@ -337,8 +337,8 @@ def costo_de_agotarse(sesion: Session, unidades_extra: int) -> CostoDeAgotarse:
     )
 
 
-def _sin_agotados(unidades_extra: int) -> CostoDeAgotarse:
-    return CostoDeAgotarse(
+def _sin_agotados(unidades_extra: int) -> CostoQuiebreInventario:
+    return CostoQuiebreInventario(
         dias_agotado=0,
         unidades_perdidas=CERO,
         ventas_perdidas=CERO,
@@ -356,23 +356,23 @@ def _sin_agotados(unidades_extra: int) -> CostoDeAgotarse:
 def _factor_por_pago(dias: Decimal | None) -> tuple[Decimal, str]:
     """Cuántos meses de compra se le pueden fiar según lo que tarda en pagar."""
     if dias is None:
-        return Decimal("0.5"), "Sin historial a crédito: un cupo de prueba"
+        return Decimal("0.5"), "Sin historial crediticio: cupo inicial de prueba"
     if dias <= 15:
         return Decimal(2), "Paga rápido"
     if dias <= 30:
-        return Decimal("1.5"), "Paga dentro del mes"
+        return Decimal("1.5"), "Pago dentro de los 30 días"
     if dias <= 45:
-        return Decimal(1), "Paga, pero se demora"
+        return Decimal(1), "Pago con demora"
     if dias <= 60:
         return Decimal("0.5"), "Paga tarde"
-    return CERO, "Tarda más de dos meses en pagar"
+    return CERO, "Pago superior a 60 días"
 
 
-def cupos(sesion: Session, prudencia: Prudencia) -> list[CupoSugerido]:
-    """Un cupo por clienta según cómo paga, no según la confianza (RF-119).
+def cupos(sesion: Session, perfil: PerfilDeRiesgo) -> list[CupoSugerido]:
+    """Un cupo por cliente según cómo paga, no según la confianza (RF-119).
 
     El cupo es su compra mensual por un factor que depende de cuántos días tarda en pagar,
-    ajustado por la prudencia elegida. Con mora de más de 30 días no se sugiere cupo.
+    ajustado por la perfil elegida. Con mora de más de 30 días no se sugiere cupo.
     """
     desde = datetime.now(BOGOTA) - timedelta(days=DIAS_ANALISIS)
     compras = sesion.execute(
@@ -405,7 +405,7 @@ def cupos(sesion: Session, prudencia: Prudencia) -> list[CupoSugerido]:
         )
     )
     personas = {t.id: t for t in sesion.scalars(select(Tercero).where(Tercero.id.in_(ids)))}
-    multiplicador = MULTIPLICADOR_PRUDENCIA[prudencia]
+    multiplicador = MULTIPLICADOR_PRUDENCIA[perfil]
     salida = []
     for cliente_id, total, primera in compras:
         meses = min(12, max(1, round((datetime.now(BOGOTA) - primera).days / 30)))
@@ -414,7 +414,7 @@ def cupos(sesion: Session, prudencia: Prudencia) -> list[CupoSugerido]:
         factor, razon = _factor_por_pago(dias)
         mora = cliente_id in en_mora
         if mora:
-            factor, razon = CERO, "Tiene una deuda vencida hace más de 30 días"
+            factor, razon = CERO, "Saldo vencido con más de 30 días de mora"
         cupo = (mensual * factor * multiplicador / REDONDEO_CUPO).quantize(
             Decimal(1), ROUND_FLOOR
         ) * REDONDEO_CUPO
@@ -439,7 +439,7 @@ def cupos(sesion: Session, prudencia: Prudencia) -> list[CupoSugerido]:
 # --- 6: cuánto puedo sacar para mí -----------------------------------------------
 
 
-def cuanto_puedo_sacar(sesion: Session, retiro: Decimal) -> CuantoPuedoSacar:
+def capacidad_de_retiro(sesion: Session, retiro: Decimal) -> CapacidadDeRetiro:
     datos = modelo.base(sesion)
     supuestos = modelo.supuestos(sesion)
     meses = modelo.proyectar(
@@ -450,7 +450,7 @@ def cuanto_puedo_sacar(sesion: Session, retiro: Decimal) -> CuantoPuedoSacar:
         (m.mes for m in meses if m.caja_al_cierre is not None and m.caja_al_cierre < 0), None
     )
     fijos = datos.gastos_fijos + datos.gastos_fijos_adicionales
-    return CuantoPuedoSacar(
+    return CapacidadDeRetiro(
         retiro_mensual=retiro,
         para_vivir=modelo.venta_necesaria(
             fijos + necesita, datos.margen_bruto_pct, datos.proporcion_sin_iva

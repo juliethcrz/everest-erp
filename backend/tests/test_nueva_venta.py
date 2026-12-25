@@ -133,7 +133,7 @@ def test_si_paga_todo_hoy_no_es_credito(
     respuesta = _vender(cliente, encabezados(*ADMIN), datos)
 
     assert respuesta.status_code == 422
-    assert "regístrala de contado" in respuesta.json()["detail"]
+    assert "regístrela de contado" in respuesta.json()["detail"]
 
 
 def test_el_credito_no_lleva_un_solo_medio_de_pago(

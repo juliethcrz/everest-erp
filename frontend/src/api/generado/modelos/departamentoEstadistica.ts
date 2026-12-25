@@ -8,7 +8,7 @@
 export interface DepartamentoEstadistica {
   codigo: string;
   nombre: string;
-  clientas: number;
+  clientes: number;
   numero_ventas: number;
   ventas: string;
   participacion_pct: string;

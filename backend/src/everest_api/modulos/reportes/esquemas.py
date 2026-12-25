@@ -37,7 +37,7 @@ class ResumenDelMes(BaseModel):
     etiqueta: str
     vendido: Decimal
     numero_ventas: int
-    clientas: int
+    clientes: int
     contra_mes_anterior_pct: Decimal | None
     costo_de_mercancia: Decimal
     costo_sobre_ventas_pct: Decimal
@@ -46,4 +46,4 @@ class ResumenDelMes(BaseModel):
     margen_bruto_pct: Decimal
     despues_de_gastos: Decimal
     entro_a_caja: Decimal = Field(description="Lo que de verdad quedó en caja: entró menos salió")
-    quedo_fiado: Decimal
+    vendido_a_credito: Decimal

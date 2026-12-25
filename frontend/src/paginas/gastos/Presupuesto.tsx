@@ -55,7 +55,7 @@ export function Presupuesto({
       listo();
     },
     onError: (e) => {
-      error(e, "No se pudo guardar el presupuesto");
+      error(e, "No fue posible guardar el presupuesto");
     },
   });
   const copiar = useMutation({
@@ -65,7 +65,7 @@ export function Presupuesto({
       listo();
     },
     onError: (e) => {
-      error(e, "No se pudo copiar el presupuesto");
+      error(e, "No fue posible copiar el presupuesto");
     },
   });
   const total = Object.values(valores).reduce((a, v) => a + v, 0);
@@ -87,7 +87,7 @@ export function Presupuesto({
             Presupuesto de <span className="capitalize">{nombreDelMes(`${mes}-01`)}</span>
           </Dialog.Title>
           <Dialog.Description className="mt-1 text-sm text-muted-foreground">
-            Cuánto se piensa gastar en cada categoría. La que dejes vacía queda sin presupuesto.
+            Valor presupuestado por categoría. Las categorías sin valor quedan sin presupuesto.
           </Dialog.Description>
           <button
             type="button"
@@ -98,7 +98,7 @@ export function Presupuesto({
             className="mt-4 inline-flex h-9 items-center gap-1.5 self-start rounded-full border bg-card px-3.5 text-[13px] hover:bg-muted disabled:opacity-50"
           >
             <Copy className="size-3.5" aria-hidden="true" />
-            Copiar el del mes anterior
+            Copiar del mes anterior
           </button>
           <form
             className="mt-4 flex min-h-0 flex-1 flex-col"

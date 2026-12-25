@@ -209,7 +209,7 @@ def test_pulso_del_mes(cliente: TestClient, encabezados: Encabezados, negocio: N
     assert pulso["margen_bruto_pct"]["actual"] == "47.5"
     assert pulso["ticket_promedio"]["actual"] == "200000"
     assert (pulso["unidades"], pulso["unidades_por_venta"]) == (3, "1.5")
-    assert pulso["clientas"]["actual"] == "1"
+    assert pulso["clientes"]["actual"] == "1"
 
 
 def test_meses_disponibles(cliente: TestClient, encabezados: Encabezados, negocio: Negocio) -> None:
@@ -290,7 +290,7 @@ def test_cuanto_margen_se_va_en_descuentos(
     assert margen["por_categoria"] == [{"categoria": "Cobijas", "descuentos": "20000"}]
 
 
-def test_rotacion_y_plata_quieta(
+def test_rotacion_y_inventario_inmovilizado(
     cliente: TestClient, encabezados: Encabezados, negocio: Negocio
 ) -> None:
     ahora = datetime.now(UTC)
@@ -327,10 +327,10 @@ def test_rotacion_y_plata_quieta(
     tramos = {t["tramo"]: t["valor"] for t in inventario["por_antiguedad"]}
     assert tramos == {"MENOS_DE_30": "90000.00", "DE_30_A_90": "0.00", "MAS_DE_90": "50000.00"}
     edredon, cobija = inventario["productos"]
-    assert (edredon["estado"], edredon["plata_quieta"]) == ("NO_ROTA", "50000.00")
+    assert (edredon["estado"], edredon["inventario_inmovilizado"]) == ("SIN_ROTACION", "50000.00")
     assert edredon["dias_de_inventario"] is None
     # 3 en bodega y salen 9 cada 90 días: alcanzan para 30 días
-    assert (cobija["estado"], cobija["dias_de_inventario"]) == ("NORMAL", 30)
+    assert (cobija["estado"], cobija["dias_de_inventario"]) == ("MEDIA", 30)
     assert inventario["productos_que_no_rotan"] == 1
 
 
@@ -358,7 +358,7 @@ def test_que_se_vende_junto_y_con_que_entran(
     assert entrada["Cobija Burbuja"]["volvieron"] == 0
 
 
-# --- Clientas, territorio y plata ------------------------------------------------
+# --- Clientes, territorio y plata ------------------------------------------------
 
 
 def test_movimiento_grupos_y_cohortes(
@@ -378,25 +378,25 @@ def test_movimiento_grupos_y_cohortes(
         hace_dias=90 + _dias_al_primero_del_mes() // 2,
     )
 
-    datos = _get(cliente, encabezados(*DUENA), "clientas")
+    datos = _get(cliente, encabezados(*DUENA), "clientes")
 
     movimiento = datos["movimiento"]
-    assert (movimiento["nuevas"], movimiento["recurrentes"], movimiento["perdidas"]) == (1, 1, 1)
-    assert movimiento["valor_historico_perdidas"] == "150000.00"
+    assert (movimiento["nuevos"], movimiento["recurrentes"], movimiento["perdidos"]) == (1, 1, 1)
+    assert movimiento["valor_historico_perdidos"] == "150000.00"
     assert movimiento["balance"] == 0
     grupos = {g["segmento"]: g for g in datos["grupos"]}
     assert set(grupos) == {"LEALES", "POTENCIALES", "EN_RIESGO"}
     assert grupos["LEALES"]["vuelven_cada_dias"] == 200
-    assert grupos["EN_RIESGO"]["accion"].startswith("Escribirles esta semana")
+    assert grupos["EN_RIESGO"]["accion"] == "Contacto prioritario esta semana"
     actual = datos["cohortes"][-1]
     assert actual["mes"] == datetime.now(BOGOTA).strftime("%Y-%m")
     assert actual["retencion_pct"][0] == "100.0"
     assert actual["retencion_pct"][1] is None
-    assert datos["valor_de_vida"]["clientas_con_compras"] == 3
+    assert datos["valor_de_vida"]["clientes_con_compras"] == 3
     assert datos["concentracion"]["top_5_pct"] == "100.0"
 
 
-def test_detalle_por_clienta_ordenado_por_dias_de_pago(
+def test_detalle_por_cliente_ordenado_por_dias_de_pago(
     cliente: TestClient, encabezados: Encabezados, negocio: Negocio
 ) -> None:
     tienda = negocio.tienda
@@ -409,7 +409,7 @@ def test_detalle_por_clienta_ordenado_por_dias_de_pago(
         negocio.vender(lenta, [Linea(negocio.edredon, 400000, 300000)], 60, True), 400000, 41
     )
 
-    pagina = _get(cliente, encabezados(*DUENA), "clientas/detalle?orden=DIAS_DE_PAGO")
+    pagina = _get(cliente, encabezados(*DUENA), "clientes/detalle?orden=DIAS_DE_PAGO")
 
     assert pagina["total"] == 2
     primera, segunda = pagina["elementos"]
@@ -448,7 +448,7 @@ def test_territorio_con_vecinos_sin_tocar(
     assert not {v["codigo"] for v in vecinos} & {"15180", "15001"}
 
 
-def test_plata_y_cartera_sobre_ventas(
+def test_recaudo_y_cartera_sobre_ventas(
     cliente: TestClient, encabezados: Encabezados, negocio: Negocio
 ) -> None:
     marta = negocio.tienda.cliente()
@@ -457,18 +457,18 @@ def test_plata_y_cartera_sobre_ventas(
         negocio.vender(marta, [Linea(negocio.edredon, 300000, 180000)], credito=True), 100000, 0
     )
 
-    plata = _get(cliente, encabezados(*DUENA), "plata")
+    recaudo = _get(cliente, encabezados(*DUENA), "recaudo")
 
-    assert (plata["vendido"], plata["fiado"], plata["fiado_pct"]) == (
+    assert (recaudo["vendido"], recaudo["vendido_a_credito"], recaudo["credito_pct"]) == (
         "400000.00",
         "300000.00",
         "75.0",
     )
-    medios = {m["medio"]: m["valor"] for m in plata["por_medio"]}
+    medios = {m["medio"]: m["valor"] for m in recaudo["por_medio"]}
     assert medios == {"NEQUI": "100000.00", "EFECTIVO": "100000.00"}
-    assert plata["dias_promedio_cobro"] == 0
-    assert plata["clientas_por_velocidad"]["menos_de_15_dias"] == 1
-    este_mes = plata["cartera_sobre_ventas"][-1]
+    assert recaudo["dias_promedio_cobro"] == 0
+    assert recaudo["clientes_por_velocidad"]["menos_de_15_dias"] == 1
+    este_mes = recaudo["cartera_sobre_ventas"][-1]
     assert (este_mes["cartera_al_cierre"], este_mes["cartera_sobre_ventas_pct"]) == (
         "200000.00",
         "50.0",

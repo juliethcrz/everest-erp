@@ -6,7 +6,7 @@
  */
 import type { SegmentoRFM } from "./segmentoRFM";
 
-export interface ClientaDetalle {
+export interface ClienteDetalle {
   cliente_id: string;
   nombre: string;
   municipio: string | null;

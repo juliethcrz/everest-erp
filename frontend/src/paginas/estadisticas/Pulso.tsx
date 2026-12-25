@@ -28,15 +28,15 @@ export function Pulso({ d }: { d: Datos }) {
         pie={
           comparar
             ? {
-                izquierda: `Antes ${pesosCortos(d.ventas.anterior)}`,
-                derecha: `${d.clientas.actual} clientes`,
+                izquierda: `Período anterior ${pesosCortos(d.ventas.anterior)}`,
+                derecha: `${d.clientes.actual} clientes`,
               }
-            : { izquierda: "Sin con qué comparar", derecha: `${d.clientas.actual} clientes` }
+            : { izquierda: "Sin período de comparación", derecha: `${d.clientes.actual} clientes` }
         }
         avance={avance(d.ventas.actual, d.ventas.anterior)}
       />
       <Indicador
-        titulo="Ganancia bruta"
+        titulo="Utilidad bruta"
         Icono={TrendingUp}
         tono="verde"
         valor={<Cifra valor={d.ganancia_bruta.actual} />}
@@ -66,12 +66,12 @@ export function Pulso({ d }: { d: Datos }) {
         avance={avance(d.ticket_promedio.actual, d.ticket_promedio.anterior)}
       />
       <Indicador
-        titulo="Resultado"
+        titulo="Utilidad operacional"
         Icono={Coins}
         tono="turquesa"
         valor={<Cifra valor={d.resultado} />}
         valorMalo={resultado < 0}
-        nota="después de los gastos"
+        nota="utilidad bruta menos gastos"
         pie={{ izquierda: "Gastos", derecha: pesosCortos(d.gastos) }}
         avance={bruta > 0 ? (Math.max(0, resultado) / bruta) * 100 : 0}
       />

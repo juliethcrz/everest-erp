@@ -5,9 +5,9 @@
  * OpenAPI spec version: 0.5.0
  */
 
-export type OrdenClientas = (typeof OrdenClientas)[keyof typeof OrdenClientas];
+export type OrdenClientes = (typeof OrdenClientes)[keyof typeof OrdenClientes];
 
-export const OrdenClientas = {
+export const OrdenClientes = {
   GANANCIA: "GANANCIA",
   COMPRAS: "COMPRAS",
   MARGEN: "MARGEN",

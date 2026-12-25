@@ -110,7 +110,7 @@ def test_alertas_inteligentes(
     assert "$300.000 en 1 cuentas" in alertas["CARTERA_VENCIDA"]["detalle"]
     assert alertas["CLIENTE_DORMIDO"]["detalle"].startswith("Miriam Cuadros: 61 días")
     assert "cada 10" in alertas["CLIENTE_DORMIDO"]["detalle"]
-    assert "1 clientes no aparecen en el mapa" in alertas["DATOS_INCOMPLETOS"]["detalle"]
+    assert "1 cliente sin municipio queda fuera del mapa" in alertas["DATOS_INCOMPLETOS"]["detalle"]
     assert list(alertas)[0] == "CARTERA_VENCIDA"
 
 

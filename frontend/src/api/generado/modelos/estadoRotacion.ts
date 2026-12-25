@@ -8,8 +8,8 @@
 export type EstadoRotacion = (typeof EstadoRotacion)[keyof typeof EstadoRotacion];
 
 export const EstadoRotacion = {
-  VUELA: "VUELA",
-  NORMAL: "NORMAL",
-  LENTO: "LENTO",
-  NO_ROTA: "NO_ROTA",
+  ALTA: "ALTA",
+  MEDIA: "MEDIA",
+  BAJA: "BAJA",
+  SIN_ROTACION: "SIN_ROTACION",
 } as const;

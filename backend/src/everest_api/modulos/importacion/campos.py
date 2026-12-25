@@ -101,7 +101,10 @@ def leer_tabla(hojas: list[Hoja], campos: list[Campo], hoja_pedida: str | None) 
     por_clave = {c.clave: c for c in campos}
     datos = hoja.filas[fila + 1 :]
     if len(datos) > FILAS_MAXIMAS:
-        raise ErrorDeNegocio(f"El archivo tiene más de {FILAS_MAXIMAS} filas: divídelo en partes")
+        raise ErrorDeNegocio(
+            f"El archivo tiene más de {FILAS_MAXIMAS} filas. Divida la información en varios "
+            "archivos"
+        )
     for k, celdas in enumerate(datos):
         numero = fila + k + 2
         crudo = {clave: celdas[j] if j < len(celdas) else None for clave, j in columnas.items()}

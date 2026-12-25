@@ -30,8 +30,8 @@ export function Encabezado({ nombre, periodo, alCambiarPeriodo, resumen }: Props
         </h1>
         <p className="mt-2 text-sm text-muted-foreground md:text-[15px]">
           {meta
-            ? `Vas en el ${porcentaje(meta.avance_pct, 0)} de la meta y te quedan ${String(meta.dias_restantes)} días del mes.`
-            : "Este es el resumen de tu negocio."}
+            ? `Avance de la meta: ${porcentaje(meta.avance_pct, 0)} · ${String(meta.dias_restantes)} días restantes del mes.`
+            : "Resumen general del negocio."}
         </p>
       </div>
       <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between xl:justify-end">

@@ -222,7 +222,8 @@ def _avisos(sesion: Session, periodo: Periodo, dia: date) -> list[AvisoVentas]:
                 titulo=_plural(
                     por_vencer[0], "crédito vence esta semana", "créditos vencen esta semana"
                 ),
-                detalle=f"Suman {_pesos(por_vencer[1])}. Conviene recordarles antes del plazo.",
+                detalle=f"Total: {_pesos(por_vencer[1])}. Se recomienda un recordatorio antes del "
+                "vencimiento.",
                 accion="cobrar",
                 enlace="/cartera",
             )
@@ -258,7 +259,7 @@ def _avisos(sesion: Session, periodo: Periodo, dia: date) -> list[AvisoVentas]:
                     "venta con descuento mayor al 15%",
                     "ventas con descuento mayor al 15%",
                 ),
-                detalle="Revisa si el descuento valió la pena: baja el margen del mes.",
+                detalle="Revisar su justificación: reducen el margen del mes.",
                 accion="ver",
                 enlace="/ventas",
             )
@@ -281,7 +282,7 @@ def _avisos(sesion: Session, periodo: Periodo, dia: date) -> list[AvisoVentas]:
                 titulo=_plural(
                     nuevos, "cliente nuevo en el periodo", "clientes nuevos en el periodo"
                 ),
-                detalle="Compraron por primera vez. Buen momento para saludarlos.",
+                detalle="Primera compra en el período: oportunidad para un mensaje de bienvenida.",
                 accion="escribir",
                 enlace="/clientes",
             )

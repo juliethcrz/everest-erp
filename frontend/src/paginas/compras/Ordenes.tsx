@@ -54,7 +54,7 @@ export function Ordenes({ alRecibir, puedeGestionar }: Props) {
           setMotivo(null);
         },
         onError: (e) => {
-          toast.error(e instanceof ErrorApi ? e.message : "No se pudo cambiar la orden");
+          toast.error(e instanceof ErrorApi ? e.message : "No fue posible actualizar la orden");
         },
       },
     );
@@ -71,7 +71,7 @@ export function Ordenes({ alRecibir, puedeGestionar }: Props) {
           }}
           className="size-4 accent-[#2563d9]"
         />
-        Solo las que falta recibir
+        Solo pendientes de recepción
       </label>
       {isPending ? (
         <Cargando />
@@ -79,7 +79,7 @@ export function Ordenes({ alRecibir, puedeGestionar }: Props) {
         <ErrorDeCarga error={error} />
       ) : !data.elementos.length ? (
         <SinDatos>
-          {abiertas ? "No hay órdenes esperando llegada." : "Todavía no hay órdenes de compra."}
+          {abiertas ? "Sin órdenes pendientes de recepción." : "Sin órdenes de compra registradas."}
         </SinDatos>
       ) : (
         <ul className="mt-3 grid gap-2.5">
@@ -227,7 +227,7 @@ export function Ordenes({ alRecibir, puedeGestionar }: Props) {
                             }}
                             className="h-9 rounded-full border bg-card px-3.5 text-[13px] hover:bg-muted"
                           >
-                            Cerrar: lo que falta ya no llega
+                            Cerrar con faltantes
                           </button>
                         ) : (
                           <button
@@ -258,8 +258,8 @@ export function Ordenes({ alRecibir, puedeGestionar }: Props) {
           }
           detalle={
             motivo.accion === "cerrar"
-              ? "Lo que ya llegó se conserva; lo pendiente deja de esperarse."
-              : "No llegó nada: la orden queda cancelada y deja de contar como pendiente."
+              ? "Se conserva lo recibido y se cancela lo pendiente."
+              : "Sin recepciones: la orden se cancela y deja de figurar como pendiente."
           }
           accion={motivo.accion === "cerrar" ? "Cerrar orden" : "Cancelar orden"}
           peligro={motivo.accion === "cancelar"}

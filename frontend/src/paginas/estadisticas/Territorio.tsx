@@ -37,11 +37,14 @@ export function Territorio({ vista, mes }: { vista: Vista; mes: string }) {
   const mayor = Math.max(1, ...municipios.map((m) => aNumero(m.participacion_pct)));
   return (
     <>
-      <Tarjeta titulo="Dónde se vende" subtitulo="Ventas del período por departamento y municipio">
+      <Tarjeta
+        titulo="Distribución geográfica"
+        subtitulo="Ventas del período por departamento y municipio"
+      >
         <div className="mt-4">
           <Mosaicos
             items={[
-              { titulo: "Vendido", valor: pesos(d.ventas), valorCorto: pesosCortos(d.ventas) },
+              { titulo: "Ventas", valor: pesos(d.ventas), valorCorto: pesosCortos(d.ventas) },
               {
                 titulo: "Departamentos",
                 valor: `${String(d.departamentos_con_ventas)} de ${String(d.total_departamentos)}`,
@@ -53,11 +56,11 @@ export function Territorio({ vista, mes }: { vista: Vista; mes: string }) {
             ]}
           />
         </div>
-        {d.clientas_sin_municipio > 0 && (
+        {d.clientes_sin_municipio > 0 && (
           <p className="mt-3 rounded-xl bg-[#fdf3e1] px-3.5 py-2.5 text-xs text-[#7a4a0a] dark:bg-[#a25e0b]/15 dark:text-[#f4c983]">
-            {d.clientas_sin_municipio}{" "}
-            {d.clientas_sin_municipio === 1 ? "cliente no tiene" : "clientes no tienen"} municipio:
-            complétalo en su ficha para que cuente aquí.
+            {d.clientes_sin_municipio}{" "}
+            {d.clientes_sin_municipio === 1 ? "cliente sin municipio" : "clientes sin municipio"}:
+            se excluyen del análisis territorial hasta completar el dato en su ficha.
           </p>
         )}
         <MapaPerezoso
@@ -68,7 +71,7 @@ export function Territorio({ vista, mes }: { vista: Vista; mes: string }) {
             valor: aNumero(m.ventas),
             detalle: [
               `${pesos(m.ventas)} · ${porcentaje(m.participacion_pct, 0)} de las ventas`,
-              `${String(m.clientas)} ${m.clientas === 1 ? "cliente" : "clientes"} · ticket ${pesos(m.ticket_promedio)}`,
+              `${String(m.clientes)} ${m.clientes === 1 ? "cliente" : "clientes"} · ticket ${pesos(m.ticket_promedio)}`,
             ],
           }))}
           cercanos={d.vecinos_sin_tocar.map((v) => ({
@@ -77,11 +80,11 @@ export function Territorio({ vista, mes }: { vista: Vista; mes: string }) {
           }))}
         />
         {d.municipios.length === 0 ? (
-          <SinDatos>No hay ventas con municipio en este período.</SinDatos>
+          <SinDatos>Sin ventas con municipio en el período.</SinDatos>
         ) : (
           <div className="mt-4 grid gap-6 md:grid-cols-2">
             <div>
-              <p className="text-xs font-medium">Municipios que más compran</p>
+              <p className="text-xs font-medium">Municipios con mayor venta</p>
               <ul className="mt-2 flex flex-col">
                 {municipios.map((m) => (
                   <li key={m.codigo} className="border-t py-2.5">
@@ -105,8 +108,8 @@ export function Territorio({ vista, mes }: { vista: Vista; mes: string }) {
                         />
                       </span>
                       <span className="w-40 text-right text-[11px] whitespace-nowrap text-muted-foreground">
-                        {porcentaje(m.participacion_pct, 0)} · {m.clientas}{" "}
-                        {m.clientas === 1 ? "cliente" : "clientes"} · ticket{" "}
+                        {porcentaje(m.participacion_pct, 0)} · {m.clientes}{" "}
+                        {m.clientes === 1 ? "cliente" : "clientes"} · ticket{" "}
                         {pesosCortos(m.ticket_promedio)}
                       </span>
                     </span>
@@ -126,7 +129,7 @@ export function Territorio({ vista, mes }: { vista: Vista; mes: string }) {
                       <span className="block">{x.nombre}</span>
                       <span className="block text-[11px] text-muted-foreground">
                         {x.municipios_con_ventas} de {x.total_municipios.toLocaleString("es-CO")}{" "}
-                        municipios · {x.clientas} {x.clientas === 1 ? "cliente" : "clientes"}
+                        municipios · {x.clientes} {x.clientes === 1 ? "cliente" : "clientes"}
                       </span>
                     </span>
                     <span className="text-right">
@@ -144,8 +147,8 @@ export function Territorio({ vista, mes }: { vista: Vista; mes: string }) {
       </Tarjeta>
       {d.vecinos_sin_tocar.length > 0 && (
         <Tarjeta
-          titulo="Pueblos cercanos que todavía no compran"
-          subtitulo="Están cerca de donde ya se vende: buenos para llegar con la próxima ruta o pauta"
+          titulo="Municipios cercanos sin ventas"
+          subtitulo="Mercados potenciales próximos a la zona de ventas actual"
         >
           <ul className="mt-3 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
             {d.vecinos_sin_tocar.map((v) => (

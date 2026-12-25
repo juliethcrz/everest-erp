@@ -48,7 +48,7 @@ class SinPermiso(ErrorDeNegocio):
     codigo_http = status.HTTP_403_FORBIDDEN
 
     def __init__(self) -> None:
-        super().__init__("No tienes permiso para realizar esta acción")
+        super().__init__("No cuenta con permiso para realizar esta acción")
 
 
 def exigir(usuario: UsuarioActual, permiso: str | None) -> None:
@@ -174,7 +174,9 @@ def descargar(
     exigir(actor, REGLAS[adjunto.entidad].ver)
     contenido = obtener_almacen().leer(adjunto.clave)
     if hashlib.sha256(contenido).hexdigest() != adjunto.sha256:
-        raise ErrorDeNegocio("El archivo guardado no coincide con el original: revísalo")
+        raise ErrorDeNegocio(
+            "El archivo guardado no coincide con el original. Verifique el archivo"
+        )
     return adjunto, contenido
 
 

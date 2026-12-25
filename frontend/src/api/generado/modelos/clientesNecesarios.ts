@@ -6,10 +6,10 @@
  */
 import type { Veredicto } from "./veredicto";
 
-export interface ClientasNecesarias {
+export interface ClientesNecesarios {
   meta: string;
   ventas_necesarias: number;
-  clientas_necesarias: number;
+  clientes_necesarios: number;
   ventas_por_semana: string;
   ventas_por_dia: string;
   ticket_promedio: string;

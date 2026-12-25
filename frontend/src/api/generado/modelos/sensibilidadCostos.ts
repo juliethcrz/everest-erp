@@ -5,13 +5,13 @@
  * OpenAPI spec version: 0.5.0
  */
 
-export interface SubenLosCostos {
+export interface SensibilidadCostos {
   aumento_pct: string;
   margen_actual_pct: string;
   margen_nuevo_pct: string;
   ganancia_mes_actual: string;
   ganancia_mes_nueva: string;
-  pierdes_al_mes: string;
+  perdida_mensual: string;
   subir_para_misma_ganancia_pct: string;
   subir_para_mismo_margen_pct: string;
 }

@@ -16,21 +16,21 @@ FILAS_CON_LISTA = 2000
 INSTRUCCIONES = {
     "productos": [
         "Una fila por producto. Las existencias entran al inventario como saldo inicial.",
-        "Si el código ya existe en el catálogo, esa fila no se importa: el sistema te avisa.",
+        "Si el código ya existe en el catálogo, esa fila no se importa y el sistema lo indica.",
         "Los montos pueden ir como 95000, 95.000 o $95.000.",
     ],
     "clientes": [
-        "Una fila por clienta. Nombre, celular y municipio son obligatorios.",
+        "Una fila por cliente. Nombre, celular y municipio son obligatorios.",
         "El municipio se busca en el listado del DANE; si hay dos con el mismo nombre, "
-        "escribe también el departamento.",
-        "El celular puede repetirse entre clientas.",
+        "indique también el departamento.",
+        "El celular puede repetirse entre clientes.",
     ],
     "ventas": [
-        "Una fila por producto vendido. Las filas de la misma clienta el mismo día se "
+        "Una fila por producto vendido. Las filas del mismo cliente en el mismo día se "
         "convierten en una sola venta.",
-        "Importa primero los productos y las clientas: la venta los busca por nombre o código.",
-        "Las ventas importadas no descuentan inventario: tus existencias de hoy ya las reflejan.",
-        "Si una clienta quedó debiendo, escribe el saldo en «Pendiente»: abre su cuenta "
+        "Importe primero los productos y los clientes: la venta los busca por nombre o código.",
+        "Las ventas importadas no descuentan inventario: las existencias actuales ya las reflejan.",
+        "Si un cliente tiene saldo pendiente, regístrelo en «Pendiente»: se genera su cuenta "
         "en cartera.",
     ],
 }
@@ -59,7 +59,7 @@ def plantilla(tipo: str, campos: list[Campo]) -> bytes:
             validacion = DataValidation(
                 type="list", formula1='"' + ",".join(campo.lista) + '"', allow_blank=True
             )
-            validacion.error = f"Elige un valor de la lista: {', '.join(campo.lista)}"
+            validacion.error = f"Seleccione un valor de la lista: {', '.join(campo.lista)}"
             datos.add_data_validation(validacion)
             validacion.add(f"{letra}2:{letra}{FILAS_CON_LISTA}")
     datos.freeze_panes = "A2"
@@ -69,8 +69,8 @@ def plantilla(tipo: str, campos: list[Campo]) -> bytes:
     ayuda["A1"].font = Font(bold=True, size=14, color=AZUL_NOCHE)
     fila = 3
     for linea in INSTRUCCIONES[tipo] + [
-        "La fila 2 es un ejemplo: reemplázala o bórrala.",
-        "Las columnas con * son obligatorias. Puedes cambiar el orden de las columnas.",
+        "La fila 2 es un ejemplo: reemplácela o elimínela.",
+        "Las columnas con * son obligatorias. El orden de las columnas puede cambiarse.",
     ]:
         ayuda.cell(row=fila, column=1, value=f"• {linea}")
         fila += 1

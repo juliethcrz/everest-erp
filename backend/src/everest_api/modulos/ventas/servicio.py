@@ -192,7 +192,7 @@ def registrar_venta(
         if linea.descuento_efectivo_pct > tope and not puede_sin_tope:
             raise ErrorDeNegocio(
                 f"El descuento de {variante.sku} ({linea.descuento_efectivo_pct} %) supera el "
-                f"máximo permitido ({tope} %). Pide autorización a un administrador"
+                f"máximo permitido ({tope} %). Se requiere autorización de un administrador"
             )
         disponibles = lotes[variante.id]
         try:
@@ -346,15 +346,15 @@ def _validar_pago(
         if por_cobrar == 0:
             return por_cobrar, []
         if datos.medio_pago is None:
-            raise ErrorDeNegocio("Indica el medio de pago")
+            raise ErrorDeNegocio("Indique el medio de pago")
         return por_cobrar, [PagoCrear(medio_pago=datos.medio_pago, valor=por_cobrar)]
 
     if por_cobrar == 0:
-        raise ErrorDeNegocio("El saldo a favor cubre toda la venta: regístrala de contado")
+        raise ErrorDeNegocio("El saldo a favor cubre toda la venta: regístrela de contado")
     # El abono inicial: lo que paga el día de la venta. Solo el resto queda fiado
     abono = sum((p.valor for p in datos.pagos or []), Decimal(0))
     if abono >= por_cobrar:
-        raise ErrorDeNegocio("Lo que paga hoy cubre toda la venta: regístrala de contado")
+        raise ErrorDeNegocio("Lo que paga hoy cubre toda la venta: regístrela de contado")
     por_cobrar -= abono
 
     # Política de Everest: el crédito se da solo a quien el administrador le asignó cupo
@@ -365,7 +365,8 @@ def _validar_pago(
             raise ErrorDeNegocio(f"{cliente.nombre} no tiene cupo de crédito asignado")
         raise ErrorDeNegocio(
             f"La venta supera el cupo de {cliente.nombre}: debe {debe}, su cupo es {cupo} "
-            f"y le quedan {max(cupo - debe, Decimal(0))}. Pide autorización a un administrador"
+            f"y le quedan {max(cupo - debe, Decimal(0))}. Se requiere autorización de un "
+            "administrador"
         )
     return por_cobrar, datos.pagos or []
 

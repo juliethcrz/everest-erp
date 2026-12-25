@@ -40,7 +40,7 @@ export function AnularVenta({ venta, abierto, alCambiar }: Props) {
           setMotivo("");
         },
         onError: (error) => {
-          toast.error(error instanceof ErrorApi ? error.message : "No se pudo anular la venta");
+          toast.error(error instanceof ErrorApi ? error.message : "No fue posible anular la venta");
         },
       },
     );
@@ -55,11 +55,11 @@ export function AnularVenta({ venta, abierto, alCambiar }: Props) {
             Anular la venta {venta.numero}
           </Dialog.Title>
           <Dialog.Description className="mt-1.5 text-sm text-muted-foreground">
-            {venta.cliente_nombre} · {pesos(venta.total)}. Los productos vuelven al inventario y la
-            venta deja de contar en los informes. No se puede deshacer.
+            {venta.cliente_nombre} · {pesos(venta.total)}. Los productos regresan al inventario y la
+            venta se excluye de los informes. Esta acción no se puede deshacer.
           </Dialog.Description>
           <label className="mt-5 block text-sm font-medium" htmlFor="motivo-anulacion">
-            ¿Por qué se anula?
+            Motivo de la anulación
           </label>
           <textarea
             id="motivo-anulacion"
@@ -69,19 +69,19 @@ export function AnularVenta({ venta, abierto, alCambiar }: Props) {
             }}
             maxLength={300}
             rows={3}
-            placeholder="Por ejemplo: la clienta se arrepintió antes de llevarse el producto"
+            placeholder="Ejemplo: el cliente desistió de la compra antes de la entrega"
             className="mt-2 w-full rounded-xl border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
           />
           {pagado > 0 && (
             <fieldset className="mt-4">
               <legend className="text-sm font-medium">
-                Ya pagó {pesos(pagado)}. ¿Qué se hace con esa plata?
+                Valor pagado: {pesos(pagado)}. Tratamiento del pago recibido
               </legend>
               <div className="mt-2 grid gap-2">
                 {(
                   [
-                    ["SALDO_A_FAVOR", "Queda como saldo a favor para otra compra"],
-                    ["REEMBOLSO", "Se le devuelve"],
+                    ["SALDO_A_FAVOR", "Registrar como saldo a favor del cliente"],
+                    ["REEMBOLSO", "Reembolsar al cliente"],
                   ] as const
                 ).map(([valor, texto]) => (
                   <label key={valor} className="flex items-center gap-2.5 text-sm">

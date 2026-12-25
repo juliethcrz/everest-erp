@@ -51,7 +51,9 @@ export function ClienteNuevo({ nombreInicial, celularInicial, alCerrar, alCrear 
           alCrear(cliente.id);
         },
         onError: (error) => {
-          toast.error(error instanceof ErrorApi ? error.message : "No se pudo crear el cliente");
+          toast.error(
+            error instanceof ErrorApi ? error.message : "No fue posible crear el cliente",
+          );
         },
       },
     );
@@ -69,7 +71,7 @@ export function ClienteNuevo({ nombreInicial, celularInicial, alCerrar, alCrear 
         <Dialog.Content className="fixed top-1/2 left-1/2 z-50 w-[min(92vw,460px)] -translate-x-1/2 -translate-y-1/2 rounded-[20px] bg-card p-6 shadow-3">
           <Dialog.Title className="text-lg font-medium">Cliente nuevo</Dialog.Title>
           <Dialog.Description className="mt-1 text-sm text-muted-foreground">
-            Lo demás (cédula, correo, cupo) se completa después en Clientes.
+            Los demás datos (documento, correo, cupo) se completan en Clientes.
           </Dialog.Description>
           <form
             className="mt-5 grid gap-3.5"
@@ -105,7 +107,7 @@ export function ClienteNuevo({ nombreInicial, celularInicial, alCerrar, alCrear 
                 aria-describedby="celular-ayuda"
               />
               <span id="celular-ayuda" className="text-xs font-normal text-muted-foreground">
-                10 dígitos. Por aquí le llegan el comprobante y los cobros.
+                10 dígitos. Canal para comprobantes y recordatorios de pago.
               </span>
             </label>
             <div className="relative grid gap-1.5 text-sm font-medium">
@@ -117,7 +119,7 @@ export function ClienteNuevo({ nombreInicial, celularInicial, alCerrar, alCrear 
                   setLugar(e.target.value);
                   setMunicipio("");
                 }}
-                placeholder="Escribe para buscar: Chiscas, Tunja…"
+                placeholder="Buscar municipio: Chiscas, Tunja…"
                 className={CAMPO}
                 autoComplete="off"
               />
@@ -152,7 +154,7 @@ export function ClienteNuevo({ nombreInicial, celularInicial, alCerrar, alCrear 
               <span>
                 Autoriza el tratamiento de sus datos para recibir mensajes de Everest
                 <span className="block text-xs text-muted-foreground">
-                  Ley 1581 de 2012. Sin esto no se le escribe por WhatsApp.
+                  Ley 1581 de 2012. Sin esta autorización no se envían mensajes por WhatsApp.
                 </span>
               </span>
             </label>
@@ -165,7 +167,7 @@ export function ClienteNuevo({ nombreInicial, celularInicial, alCerrar, alCrear 
                 disabled={!valido || crear.isPending}
                 className="h-10 rounded-full bg-[#0e0f11] px-4 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-[#0e0f11]"
               >
-                {crear.isPending ? "Guardando…" : "Crear y usar"}
+                {crear.isPending ? "Guardando…" : "Crear y seleccionar"}
               </button>
             </div>
           </form>

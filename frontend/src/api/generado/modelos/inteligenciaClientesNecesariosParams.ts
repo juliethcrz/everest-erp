@@ -5,6 +5,6 @@
  * OpenAPI spec version: 0.5.0
  */
 
-export type InteligenciaClientasNecesariasParams = {
+export type InteligenciaClientesNecesariosParams = {
   meta: number | string;
 };

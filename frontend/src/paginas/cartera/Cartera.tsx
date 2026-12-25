@@ -47,8 +47,8 @@ export function Cartera() {
           </h1>
           <p className="mt-2 text-sm text-muted-foreground md:text-[15px]">
             {panorama.data
-              ? `${String(panorama.data.clientes_con_deuda)} clientes deben ${pesos(panorama.data.total)} · ${String(panorama.data.clientes_en_mora)} en mora`
-              : "Lo que deben los clientes y sus abonos."}
+              ? `${String(panorama.data.clientes_con_deuda)} clientes con saldo de ${pesos(panorama.data.total)} · ${String(panorama.data.clientes_en_mora)} en mora`
+              : "Cuentas por cobrar y recaudo."}
           </p>
         </div>
         {puedeAbonar && (

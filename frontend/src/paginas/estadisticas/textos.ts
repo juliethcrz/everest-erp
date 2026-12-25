@@ -63,20 +63,20 @@ export const textoSobreCalor = (valor: number | null) =>
   valor !== null && valor >= 55 ? "text-white" : "text-foreground";
 
 export const ROTACION: Record<EstadoRotacion, { nombre: string; chip: string }> = {
-  VUELA: {
-    nombre: "Vuela",
+  ALTA: {
+    nombre: "Alta",
     chip: "bg-[#e6f5ec] text-[#1f7a45] dark:bg-[#1f7a45]/25 dark:text-[#7fd6a4]",
   },
-  NORMAL: {
-    nombre: "Normal",
+  MEDIA: {
+    nombre: "Media",
     chip: "bg-[#e8effd] text-[#2563d9] dark:bg-[#2563d9]/25 dark:text-[#9bb8f0]",
   },
-  LENTO: {
-    nombre: "Lento",
+  BAJA: {
+    nombre: "Baja",
     chip: "bg-[#fdf3e1] text-[#a25e0b] dark:bg-[#a25e0b]/25 dark:text-[#f4c983]",
   },
-  NO_ROTA: {
-    nombre: "No rota",
+  SIN_ROTACION: {
+    nombre: "Sin rotación",
     chip: "bg-[#fdecec] text-[#c23030] dark:bg-[#c23030]/25 dark:text-[#f19a9a]",
   },
 };

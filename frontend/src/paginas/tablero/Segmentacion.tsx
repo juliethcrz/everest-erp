@@ -42,7 +42,7 @@ export function Segmentacion({ className }: { className?: string }) {
       ) : error ? (
         <ErrorDeCarga error={error} />
       ) : !data || data.total_clientes === 0 ? (
-        <SinDatos>Aún no hay clientes registrados.</SinDatos>
+        <SinDatos>Sin clientes registrados.</SinDatos>
       ) : (
         <div className="mt-4 flex flex-1 flex-wrap items-center gap-x-5 gap-y-4">
           <Dona

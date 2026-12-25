@@ -156,7 +156,7 @@ def _validar(meses: list[_Mes], primera: date | None) -> list[str | None]:
         and primera.day > 1
         and meses[0].inicio == primera.replace(day=1)
     ):
-        motivos[0] = "Primer mes del sistema: empezó a medias"
+        motivos[0] = "Primer mes de operación: período incompleto"
     desestacionalizado = {
         i: m.datos.ventas / INDICES_TEXTILES[m.inicio.month - 1]
         for i, m in enumerate(meses)
@@ -166,7 +166,7 @@ def _validar(meses: list[_Mes], primera: date | None) -> list[str | None]:
         mediana = Decimal(statistics.median(desestacionalizado.values()))
         for i, valor in desestacionalizado.items():
             if mediana and not ATIPICO_BAJO * mediana <= valor <= ATIPICO_ALTO * mediana:
-                motivos[i] = "Mes atípico: muy lejos de lo normal"
+                motivos[i] = "Mes atípico: valores fuera del rango habitual"
     return motivos
 
 
@@ -207,7 +207,7 @@ def base(sesion: Session) -> Base:
         descuentos_pct=_descuentos_pct(sesion, validos),
         ticket_promedio=_pesos(vendido / numero) if numero else CERO,
         ventas_por_mes=Decimal(numero / n).quantize(Decimal("0.1")) if n else CERO,
-        clientas_por_mes=Decimal(sum(m.datos.clientes for m in validos) / n).quantize(
+        clientes_por_mes=Decimal(sum(m.datos.clientes for m in validos) / n).quantize(
             Decimal("0.1")
         )
         if n

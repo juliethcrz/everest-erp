@@ -11,17 +11,17 @@ export function Estacionalidad({ d }: { d: Datos }) {
   return (
     <Tarjeta
       titulo="Temporadas"
-      subtitulo="Qué tanto se vende cada categoría en cada mes: 100 es su mejor mes"
+      subtitulo="Índice de estacionalidad por categoría (100 = mes de mayor venta)"
     >
       {!d.confiable && (
         <p className="mt-3 flex items-start gap-2 rounded-xl bg-muted px-3.5 py-2.5 text-xs text-muted-foreground">
           <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-          Con {d.meses_de_historia} {d.meses_de_historia === 1 ? "mes" : "meses"} de historia es
-          solo una pista: se vuelve confiable con un año completo.
+          Con {d.meses_de_historia} {d.meses_de_historia === 1 ? "mes" : "meses"} de historia el
+          índice es indicativo; requiere un año completo para ser concluyente.
         </p>
       )}
       {d.categorias.length === 0 ? (
-        <SinDatos>Todavía no hay ventas para ver temporadas.</SinDatos>
+        <SinDatos>Sin ventas suficientes para calcular la estacionalidad.</SinDatos>
       ) : (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[720px] border-separate border-spacing-1 text-center text-[11px]">
@@ -36,7 +36,7 @@ export function Estacionalidad({ d }: { d: Datos }) {
                   </th>
                 ))}
                 <th scope="col" className="pl-2 text-left font-medium">
-                  Pedir en
+                  Reposición
                 </th>
               </tr>
             </thead>
@@ -55,7 +55,7 @@ export function Estacionalidad({ d }: { d: Datos }) {
                     return (
                       <td
                         key={MESES_CORTOS[i]}
-                        title={`${MESES_CORTOS[i] ?? ""}: ${String(v)}${pico ? " · mejor mes" : ""}${pedir ? " · pedir" : ""}`}
+                        title={`${MESES_CORTOS[i] ?? ""}: ${String(v)}${pico ? " · mes pico" : ""}${pedir ? " · reposición" : ""}`}
                         style={{ background: calor(v) }}
                         className={cn(
                           "relative h-9 rounded-[8px] tabular-nums",
@@ -87,7 +87,7 @@ export function Estacionalidad({ d }: { d: Datos }) {
             </span>
             <span className="flex items-center gap-1.5">
               <span className="size-1.5 rounded-full bg-[#f2b544]" />
-              Pedir: dos meses antes del pico
+              Reposición: dos meses antes del pico
             </span>
           </p>
         </div>

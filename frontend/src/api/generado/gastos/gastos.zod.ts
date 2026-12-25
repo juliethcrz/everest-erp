@@ -74,7 +74,7 @@ export const GastosResumenResponse = zod.object({
       gastos: zod.string(),
       utilidad: zod.string(),
       margen_neto_pct: zod.string(),
-      fiado_pendiente: zod.string().describe("Está en la utilidad pero todavía no en la caja"),
+      credito_pendiente: zod.string().describe("Está en la utilidad pero todavía no en la caja"),
     })
     .describe("De la venta al bolsillo: ventas − costo PEPS = bruta − gastos = te quedó."),
   por_categoria: zod.array(

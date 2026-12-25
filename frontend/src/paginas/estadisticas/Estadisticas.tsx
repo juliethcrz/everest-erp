@@ -17,7 +17,7 @@ import { ComoCompran } from "./ComoCompran";
 import { DetalleClientes } from "./DetalleClientes";
 import { Estacionalidad } from "./Estacionalidad";
 import { Evolucion } from "./Evolucion";
-import { Plata } from "./Plata";
+import { Recaudo } from "./Recaudo";
 import { Productos } from "./Productos";
 import { Pulso } from "./Pulso";
 import { Rotacion } from "./Rotacion";
@@ -29,7 +29,7 @@ const SECCIONES: { seccion: Seccion; nombre: string }[] = [
   { seccion: "ventas", nombre: "Ventas" },
   { seccion: "productos", nombre: "Productos" },
   { seccion: "clientes", nombre: "Clientes" },
-  { seccion: "territorio", nombre: "Territorio y plata" },
+  { seccion: "territorio", nombre: "Territorio y recaudo" },
 ];
 
 const PILDORA =
@@ -83,7 +83,7 @@ export function Estadisticas() {
           <p className="mt-2 text-sm text-muted-foreground md:text-[15px]">
             {periodo
               ? `${periodo.etiqueta}${periodo.compara_desde && periodo.compara_hasta ? ` · contra ${rangoDeFechas(periodo.compara_desde, periodo.compara_hasta)}` : ""}`
-              : "Qué viene pasando con las ventas, los productos y los clientes."}
+              : "Análisis de ventas, productos y clientes."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -176,7 +176,7 @@ export function Estadisticas() {
         {seccion === "territorio" && (
           <>
             <Territorio vista={vista} mes={mes} />
-            <Plata vista={vista} mes={mes} />
+            <Recaudo vista={vista} mes={mes} />
           </>
         )}
       </div>

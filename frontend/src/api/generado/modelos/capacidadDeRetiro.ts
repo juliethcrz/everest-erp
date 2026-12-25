@@ -6,7 +6,7 @@
  */
 import type { MesDeRetiro } from "./mesDeRetiro";
 
-export interface CuantoPuedoSacar {
+export interface CapacidadDeRetiro {
   retiro_mensual: string;
   para_vivir: string | null;
   meses_que_no_alcanzan: number;

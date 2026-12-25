@@ -32,7 +32,9 @@ async def _contenido(archivo: UploadFile) -> bytes:
     # Se lee un byte de más para saber si se pasó del límite sin cargar archivos gigantes
     contenido = await archivo.read(TAMANO_MAXIMO + 1)
     if len(contenido) > TAMANO_MAXIMO:
-        raise ErrorDeNegocio("El archivo pesa más de 5 MB: divídelo en partes")
+        raise ErrorDeNegocio(
+            "El archivo supera el tamaño máximo de 5 MB. Divida la información en varios archivos"
+        )
     return contenido
 
 

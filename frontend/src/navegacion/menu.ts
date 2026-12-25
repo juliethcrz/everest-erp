@@ -26,6 +26,8 @@ export interface OpcionMenu {
   icono: LucideIcon;
   /** Permiso que pide la API para esta pantalla. Sin él, la opción no aparece. */
   permiso?: string;
+  /** Otro permiso que la API exige además, como ver costos en las pantallas de análisis. */
+  tambien?: string;
   /** Módulo activable del que depende (RF-004). Apagado, la opción no aparece. */
   modulo?: CodigoModulo;
 }
@@ -63,6 +65,7 @@ export const MENU: GrupoMenu[] = [
         titulo: "Estadísticas",
         icono: BarChart3,
         permiso: "estadisticas.ver",
+        tambien: "costos.ver",
         modulo: "ANALITICA",
       },
       {
@@ -70,6 +73,7 @@ export const MENU: GrupoMenu[] = [
         titulo: "Inteligencia",
         icono: Lightbulb,
         permiso: "inteligencia.simular",
+        tambien: "costos.ver",
         modulo: "INTELIGENCIA",
       },
       {
@@ -77,6 +81,7 @@ export const MENU: GrupoMenu[] = [
         titulo: "Proyecciones",
         icono: LineChart,
         permiso: "proyecciones.ver",
+        tambien: "costos.ver",
         modulo: "PLANEACION",
       },
       { ruta: "/reportes", titulo: "Reportes", icono: FileText, permiso: "reportes.generar" },
@@ -110,6 +115,7 @@ export function menuVisible(
     opciones: grupo.opciones.filter(
       (opcion) =>
         tienePermiso(usuario, opcion.permiso) &&
+        tienePermiso(usuario, opcion.tambien) &&
         !(opcion.modulo && modulosApagados.has(opcion.modulo)),
     ),
   })).filter((grupo) => grupo.opciones.length > 0);

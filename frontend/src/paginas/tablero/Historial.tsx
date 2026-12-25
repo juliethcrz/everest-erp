@@ -121,7 +121,7 @@ export function Historial({ className }: { className?: string }) {
       ) : error ? (
         <ErrorDeCarga error={error} />
       ) : !opciones || !mejor ? (
-        <SinDatos>Aún no hay ventas registradas.</SinDatos>
+        <SinDatos>Sin ventas registradas.</SinDatos>
       ) : (
         <Cuerpo>
           <Leyenda

@@ -22,8 +22,8 @@ export function PorCategoria({
   const mayor = Math.max(1, ...filas.map((f) => aNumero(f.real)));
   return (
     <Tarjeta
-      titulo="En qué se va la plata"
-      subtitulo="Lo gastado por categoría contra el presupuesto del mes"
+      titulo="Gasto por categoría"
+      subtitulo="Ejecución por categoría frente al presupuesto del mes"
       className={className}
       accion={
         alPresupuestar && (
@@ -39,7 +39,7 @@ export function PorCategoria({
       }
     >
       {filas.length === 0 ? (
-        <SinDatos>Todavía no hay gastos ni presupuesto en este mes.</SinDatos>
+        <SinDatos>Sin gastos ni presupuesto en el mes.</SinDatos>
       ) : (
         <ul className="mt-3 flex flex-1 flex-col">
           {filas.map((f) => {
@@ -79,7 +79,7 @@ export function PorCategoria({
                     {plan === null
                       ? "sin presupuesto"
                       : uso && uso.tono === "rojo"
-                        ? `se pasó ${pesos(real - plan)}`
+                        ? `excede en ${pesos(real - plan)}`
                         : `${porcentaje(uso?.pct ?? 0, 0)} de ${pesos(plan)}`}
                   </span>
                 </div>

@@ -109,7 +109,7 @@ def comprobante_venta(sesion: Session, venta_id: uuid.UUID) -> tuple[bytes, str]
     if venta.estado.value == "ANULADA":
         pdf.nota(f"VENTA ANULADA. Motivo: {venta.motivo_anulacion}")
     pdf.nota(
-        "Gracias por tu compra. Este comprobante no reemplaza la factura electrónica de venta."
+        "Gracias por su compra. Este comprobante no reemplaza la factura electrónica de venta."
     )
     return pdf.bytes(), f"{venta.numero}.pdf"
 
@@ -129,7 +129,7 @@ def recibo_de_abono(sesion: Session, recibo_id: uuid.UUID) -> tuple[bytes, str]:
     pdf.etiqueta_valor("Fecha", fecha_hora(recibo.fecha), 50)
     pdf.ln(14)
     pdf.tabla(
-        ["Abonado a la compra", "Valor abonado", "Queda debiendo"],
+        ["Abonado a la compra", "Valor abonado", "Saldo pendiente de la compra"],
         [[a.venta_numero, pesos(a.valor), pesos(a.saldo_restante)] for a in detalle.aplicado_a],
         [84, 50, 50],
         derecha={1, 2},
@@ -239,7 +239,7 @@ def whatsapp_cobro(sesion: Session, cliente_id: uuid.UUID) -> MensajeWhatsApp:
 
 
 def whatsapp_reactivacion(sesion: Session, cliente_id: uuid.UUID) -> MensajeWhatsApp:
-    """Para una clienta que dejó de venir (RF-111): cercano, sin hablar de plata."""
+    """Para un cliente que dejó de venir (RF-111): cercano, sin hablar de plata."""
     cliente = _cliente(sesion, cliente_id)
     empresa = obtener_empresa(sesion)
     mensaje = (

@@ -65,7 +65,7 @@ def main() -> None:
     with SesionLocal.begin() as sesion:
         admins = administradores(sesion)
         if not admins:
-            sys.exit("No hay administradores activos. Carga la semilla primero.")
+            sys.exit("No hay administradores activos. Cargue primero la semilla.")
         print("Administradores:")
         for admin in admins:
             print(f"  - {admin.correo}  ({admin.nombre})")
@@ -73,13 +73,13 @@ def main() -> None:
         correo = admins[0].correo if len(admins) == 1 else input("\nCorreo a restablecer: ")
         print(f"\nNueva contraseña para {correo}. Mínimo 10 caracteres.")
         nueva = getpass("Contraseña (no se muestra al escribir): ")
-        if getpass("Repite la contraseña: ") != nueva:
+        if getpass("Confirme la contraseña: ") != nueva:
             sys.exit("Las contraseñas no coinciden. No se cambió nada.")
         try:
             restablecer(sesion, correo, nueva)
         except (LookupError, contrasenas.ContrasenaDebil) as error:
             sys.exit(f"{error}. No se cambió nada.")
-    print("Listo. Ya puedes ingresar con la contraseña nueva.")
+    print("Contraseña actualizada. Ya es posible ingresar con la nueva contraseña.")
 
 
 if __name__ == "__main__":

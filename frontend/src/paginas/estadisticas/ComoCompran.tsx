@@ -25,11 +25,11 @@ export function ComoCompran({ vista, mes }: { vista: Vista; mes: string }) {
   return (
     <div className="grid grid-cols-1 gap-3 md:gap-3.5 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-4">
       <Tarjeta
-        titulo="Qué se lleva junto"
-        subtitulo={`De ${String(d.ventas_analizadas)} ventas del período: con qué acompañan cada producto`}
+        titulo="Análisis de canasta"
+        subtitulo={`Productos comprados en conjunto · ${String(d.ventas_analizadas)} ventas analizadas`}
       >
         {d.canastas.length === 0 ? (
-          <SinDatos>Hacen falta más ventas con varios productos.</SinDatos>
+          <SinDatos>Datos insuficientes: se requieren más ventas con varios productos.</SinDatos>
         ) : (
           <ul className="mt-3 flex flex-col">
             {d.canastas.map((c) => (
@@ -60,11 +60,11 @@ export function ComoCompran({ vista, mes }: { vista: Vista; mes: string }) {
         )}
       </Tarjeta>
       <Tarjeta
-        titulo="La primera compra que trae de vuelta"
-        subtitulo="Con qué producto llegaron los clientes y cuántos volvieron a comprar"
+        titulo="Producto de entrada y recompra"
+        subtitulo="Producto de la primera compra y tasa de recompra asociada"
       >
         {d.entrada.length === 0 ? (
-          <SinDatos>Todavía no hay clientes nuevos en el período.</SinDatos>
+          <SinDatos>Sin clientes nuevos en el período.</SinDatos>
         ) : (
           <ul className="mt-3 flex flex-col">
             {d.entrada.map((e) => (
@@ -72,7 +72,7 @@ export function ComoCompran({ vista, mes }: { vista: Vista; mes: string }) {
                 <p className="flex items-baseline justify-between gap-3 text-[13px]">
                   <span className="min-w-0 truncate">{e.producto}</span>
                   <span className="text-xs whitespace-nowrap text-muted-foreground">
-                    {e.volvieron} de {e.clientas}
+                    {e.volvieron} de {e.clientes}
                   </span>
                 </p>
                 <span className="mt-1.5 flex items-center gap-2">

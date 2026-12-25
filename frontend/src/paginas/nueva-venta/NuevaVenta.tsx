@@ -88,7 +88,7 @@ export function NuevaVenta() {
     cotizada?.valida ?? true,
   );
   if (pedido && !alDia && !falta.length) falta.push("Calculando los totales…");
-  if (!sedeId) falta.unshift("No hay una sede para vender");
+  if (!sedeId) falta.unshift("No hay una sede habilitada para ventas");
 
   const registrar = useMutation({
     mutationFn: (venta: VentaCrear) =>
@@ -112,7 +112,7 @@ export function NuevaVenta() {
       toast.error(
         error instanceof ErrorApi
           ? error.message
-          : "No se pudo registrar la venta. Intenta de nuevo.",
+          : "No fue posible registrar la venta. Intente de nuevo.",
       );
     },
   });

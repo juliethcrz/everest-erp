@@ -15,8 +15,8 @@ export interface Pulso {
   margen_bruto_pct: Porcentaje;
   ticket_promedio: Cifra;
   numero_ventas: Cifra;
-  clientas: Cifra;
-  clientas_registradas: number;
+  clientes: Cifra;
+  clientes_registradas: number;
   unidades: number;
   unidades_por_venta: string | null;
   gastos: string;

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { puntos } from "./textos";
 
 const ORDENES: { orden: OrdenProductos; nombre: string }[] = [
-  { orden: "GANANCIA", nombre: "Ganancia" },
+  { orden: "GANANCIA", nombre: "Utilidad" },
   { orden: "VENTAS", nombre: "Ventas" },
   { orden: "UNIDADES", nombre: "Unidades" },
   { orden: "MARGEN", nombre: "Margen" },
@@ -43,8 +43,8 @@ export function Productos({ vista, mes }: { vista: Vista; mes: string }) {
   return (
     <>
       <Tarjeta
-        titulo="Los productos"
-        subtitulo="Los 10 primeros del período según lo que elijas"
+        titulo="Ranking de productos"
+        subtitulo="Top 10 del período según el criterio seleccionado"
         accion={
           <div
             role="group"
@@ -71,7 +71,7 @@ export function Productos({ vista, mes }: { vista: Vista; mes: string }) {
         }
       >
         {d.productos.length === 0 ? (
-          <SinDatos>No hay ventas en este período.</SinDatos>
+          <SinDatos>Sin ventas en el período seleccionado.</SinDatos>
         ) : (
           <>
             <div className="mt-4 hidden overflow-x-auto md:block">
@@ -92,7 +92,7 @@ export function Productos({ vista, mes }: { vista: Vista; mes: string }) {
                       Margen
                     </th>
                     <th scope="col" className="w-[22%]">
-                      Parte de la ganancia
+                      Participación en la utilidad
                     </th>
                   </tr>
                 </thead>
@@ -163,9 +163,9 @@ export function Productos({ vista, mes }: { vista: Vista; mes: string }) {
       </Tarjeta>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-3.5 xl:gap-4">
-        <Tarjeta titulo="Por categoría" subtitulo="Parte de las ventas y margen de cada una">
+        <Tarjeta titulo="Por categoría" subtitulo="Participación en ventas y margen por categoría">
           {d.categorias.length === 0 ? (
-            <SinDatos>No hay ventas en este período.</SinDatos>
+            <SinDatos>Sin ventas en el período seleccionado.</SinDatos>
           ) : (
             <ul className="mt-3 flex flex-1 flex-col">
               {d.categorias.map((c) => (
@@ -200,8 +200,8 @@ export function Productos({ vista, mes }: { vista: Vista; mes: string }) {
         </Tarjeta>
 
         <Tarjeta
-          titulo="Lo que se va en descuentos"
-          subtitulo="El margen que habría quedado con los precios del catálogo"
+          titulo="Impacto de los descuentos"
+          subtitulo="Margen real frente al margen con precios de catálogo"
         >
           <div className="mt-4 grid grid-cols-2 gap-2.5">
             <div className="rounded-[14px] bg-muted px-3.5 py-3">
@@ -214,14 +214,14 @@ export function Productos({ vista, mes }: { vista: Vista; mes: string }) {
             </div>
           </div>
           <p className="mt-3 text-[13px]">
-            Se dieron <span className="font-medium">{pesos(m.descuentos)}</span> en descuentos
+            Descuentos otorgados: <span className="font-medium">{pesos(m.descuentos)}</span>
             {diferencia !== 0 && (
               <>
-                , que le quitaron{" "}
+                , con una reducción de{" "}
                 <span className="font-medium text-[#c23030] dark:text-[#f19a9a]">
                   {puntos(String(Math.abs(diferencia)))?.replace("+", "")}
                 </span>{" "}
-                al margen
+                en el margen
               </>
             )}
             .

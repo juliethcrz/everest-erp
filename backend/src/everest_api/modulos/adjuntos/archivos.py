@@ -105,8 +105,8 @@ def _limpiar_logo(datos: bytes) -> ArchivoLimpio:
 def _revisar_pdf(datos: bytes) -> ArchivoLimpio:
     if PDF_PELIGROSO.search(datos):
         raise ErrorDeNegocio(
-            "El PDF trae contenido activo (scripts o archivos incrustados). "
-            "Guárdalo de nuevo como PDF o súbelo como foto."
+            "El PDF contiene elementos activos (scripts o archivos incrustados). "
+            "Guárdelo de nuevo como PDF o adjúntelo como imagen."
         )
     return ArchivoLimpio(datos, "application/pdf", "pdf")
 
@@ -115,7 +115,7 @@ def limpiar(datos: bytes, *, es_logo: bool) -> ArchivoLimpio:
     if not datos:
         raise ErrorDeNegocio("El archivo está vacío")
     if len(datos) > MAX_BYTES:
-        raise ErrorDeNegocio("El archivo pesa más de 5 MB")
+        raise ErrorDeNegocio("El archivo supera el tamaño máximo de 5 MB")
     es_imagen = datos.startswith(FIRMAS_IMAGEN) or _es_webp(datos)
     if es_logo:
         if not es_imagen:
@@ -125,4 +125,4 @@ def limpiar(datos: bytes, *, es_logo: bool) -> ArchivoLimpio:
         return _limpiar_comprobante(datos)
     if datos.startswith(b"%PDF-"):
         return _revisar_pdf(datos)
-    raise ErrorDeNegocio("Solo se aceptan fotos (JPG, PNG, WEBP) o PDF")
+    raise ErrorDeNegocio("Formatos admitidos: JPG, PNG, WEBP o PDF")

@@ -225,7 +225,7 @@ def test_regla_de_sugerencia(datos: Datos, estado: EstadoSugerencia | None, cant
 def test_la_razon_explica_las_ventas_perdidas() -> None:
     _, _, razon = calcular(Datos(0, 2, 0, 32, 6))
 
-    assert razon == "Agotado hace 6 días: se habrían vendido unas 3"
+    assert razon == "Agotado hace 6 días: ventas no realizadas estimadas en 3 unidades"
 
 
 def test_sugerencias_sugiere_al_ultimo_proveedor(

@@ -27,7 +27,7 @@ export function IndicadoresCompras({
         Icono={ShoppingBag}
         tono="azul"
         valor={<Cifra valor={r.comprado_mes} />}
-        nota={`${String(r.recepciones_mes)} ${r.recepciones_mes === 1 ? "llegada" : "llegadas"}`}
+        nota={`${String(r.recepciones_mes)} ${r.recepciones_mes === 1 ? "recepción" : "recepciones"}`}
         chip={
           antes
             ? {
@@ -36,7 +36,7 @@ export function IndicadoresCompras({
               }
             : undefined
         }
-        pie={{ izquierda: `Mes pasado ${pesosCortos(antes)}` }}
+        pie={{ izquierda: `Mes anterior ${pesosCortos(antes)}` }}
         avance={antes ? Math.min(100, (mes / antes) * 100) : 100}
       />
       <Indicador
@@ -48,7 +48,7 @@ export function IndicadoresCompras({
         pie={{
           izquierda: r.proxima_llegada
             ? `Próxima: ${fecha(r.proxima_llegada)}`
-            : "Sin fecha de llegada",
+            : "Sin fecha estimada",
         }}
         avance={r.ordenes_abiertas ? 50 : 0}
       />
@@ -60,7 +60,7 @@ export function IndicadoresCompras({
         valorMalo={vencido > 0}
         nota={`${String(p?.cuentas ?? 0)} ${p?.cuentas === 1 ? "factura" : "facturas"}`}
         pie={{
-          izquierda: vencido > 0 ? `${pesosCortos(vencido)} vencidos` : "Nada vencido",
+          izquierda: vencido > 0 ? `${pesosCortos(vencido)} vencidos` : "Sin saldo vencido",
           derecha: `${pesosCortos(p?.vence_en_7_dias ?? 0)} en 7 días`,
         }}
         avance={deuda ? (vencido / deuda) * 100 : 0}
@@ -74,7 +74,7 @@ export function IndicadoresCompras({
         pie={{
           izquierda:
             aNumero(r.saldo_a_favor_proveedores) > 0
-              ? `A favor con proveedores ${pesosCortos(r.saldo_a_favor_proveedores)}`
+              ? `Saldo a favor con proveedores ${pesosCortos(r.saldo_a_favor_proveedores)}`
               : "Sumado al costo de cada producto",
         }}
         avance={Math.min(100, aNumero(r.flete_mes_pct) * 5)}

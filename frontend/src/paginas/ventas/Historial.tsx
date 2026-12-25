@@ -102,7 +102,7 @@ export function Historial(p: Props) {
   return (
     <Tarjeta
       titulo="Historial de ventas"
-      subtitulo="De la más reciente a la más antigua"
+      subtitulo="Ordenado de la más reciente a la más antigua"
       className={p.className}
     >
       <div className="mt-4 flex flex-wrap items-center gap-2.5">
@@ -232,7 +232,9 @@ export function Historial(p: Props) {
         <ErrorDeCarga error={p.error} />
       ) : !ventas?.length ? (
         <SinDatos>
-          {hayFiltros ? "Ninguna venta coincide con los filtros." : "No hay ventas en este mes."}
+          {hayFiltros
+            ? "Ninguna venta coincide con los filtros aplicados."
+            : "Sin ventas en el mes seleccionado."}
         </SinDatos>
       ) : (
         <>

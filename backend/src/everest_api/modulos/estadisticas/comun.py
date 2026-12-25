@@ -54,7 +54,7 @@ def describir(rango: Rango) -> PeriodoMirado:
 class ItemNeto:
     """Cada línea vendida menos lo que se devolvió de ella.
 
-    Las cifras por producto y por clienta son netas de devoluciones, como en la ficha del
+    Las cifras por producto y por cliente son netas de devoluciones, como en la ficha del
     cliente: un edredón devuelto deja de contar en lo vendido y en la ganancia.
     """
 

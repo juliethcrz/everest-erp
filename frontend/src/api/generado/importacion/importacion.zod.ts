@@ -39,7 +39,7 @@ export const ImportacionVistaPreviaResponse = zod
     filas_leidas: zod.int(),
     filas_validas: zod.int(),
     filas_con_error: zod.int(),
-    registros: zod.int().describe("Lo que se crearía: productos, clientas o ventas"),
+    registros: zod.int().describe("Lo que se crearía: productos, clientes o ventas"),
     resumen: zod.record(zod.string(), zod.string()),
     errores: zod
       .array(

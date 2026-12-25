@@ -34,10 +34,10 @@ export function Historico({ anio, className }: { anio: number; className?: strin
           const plan = m.presupuesto === null ? "sin presupuesto" : pesos(m.presupuesto);
           return [
             `<b>${mesCorto(m.mes)} ${m.mes.slice(0, 4)}</b>`,
-            `Gastado: ${pesos(m.gastado)}`,
+            `Ejecutado: ${pesos(m.gastado)}`,
             `Presupuesto: ${plan}`,
             `Sobre ventas: ${porcentaje(m.gasto_sobre_ventas_pct, 1)}`,
-            `Te quedó: ${pesos(m.utilidad)}`,
+            `Utilidad operacional: ${pesos(m.utilidad)}`,
           ].join("<br/>");
         },
       },
@@ -64,7 +64,7 @@ export function Historico({ anio, className }: { anio: number; className?: strin
       ],
       series: [
         {
-          name: "Gastado",
+          name: "Ejecutado",
           type: "bar",
           barMaxWidth: 18,
           itemStyle: { color: p.azul, borderRadius: [4, 4, 0, 0] },
@@ -96,7 +96,7 @@ export function Historico({ anio, className }: { anio: number; className?: strin
   return (
     <Tarjeta
       titulo={`Gastos de ${String(anio)}`}
-      subtitulo="Mes a mes, contra el presupuesto y como parte de las ventas"
+      subtitulo="Ejecución mensual frente al presupuesto y participación sobre las ventas"
       className={className}
     >
       {historico.isPending ? (

@@ -6,7 +6,7 @@ pantalla las calculara por su cuenta, tarde o temprano dirían números distinto
 Reglas:
 - Las ventas anuladas no cuentan.
 - Una devolución resta en el periodo en que ocurre, no en el de la venta: así un mes ya
-  cerrado no cambia porque una clienta devolvió algo después.
+  cerrado no cambia porque un cliente devolvió algo después.
 - El costo es el PEPS real de lo que salió; el flete ya está dentro de él.
 """
 
@@ -81,7 +81,7 @@ class ResultadoVentas:
     costo: Decimal
     numero_ventas: int
     clientes: int
-    fiado_pendiente: Decimal
+    credito_pendiente: Decimal
 
     @property
     def ganancia_bruta(self) -> Decimal:
@@ -127,7 +127,7 @@ def resultado_ventas(sesion: Session, periodo: Periodo) -> ResultadoVentas:
         costo=vendido[2] - devuelto[2],
         numero_ventas=vendido[3],
         clientes=vendido[4],
-        fiado_pendiente=fiado or CERO,
+        credito_pendiente=fiado or CERO,
     )
 
 
@@ -207,7 +207,7 @@ def flujo_de_caja(sesion: Session, periodo: Periodo) -> FlujoDeCaja:
         )
     )
     # Sale: los gastos, las compras de contado, los pagos a proveedores y lo que se le
-    # reembolsó a una clienta
+    # reembolsó a un cliente
     compras = suma(
         select(func.sum(Compra.total - Compra.saldo_aplicado)).where(
             Compra.estado == EstadoCompra.REGISTRADA,

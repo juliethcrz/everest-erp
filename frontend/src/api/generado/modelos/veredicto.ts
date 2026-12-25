@@ -8,8 +8,8 @@
 export type Veredicto = (typeof Veredicto)[keyof typeof Veredicto];
 
 export const Veredicto = {
-  CONVIENE: "CONVIENE",
-  NO_CONVIENE: "NO_CONVIENE",
+  VIABLE: "VIABLE",
+  NO_VIABLE: "NO_VIABLE",
   ALCANZABLE: "ALCANZABLE",
   EXIGENTE: "EXIGENTE",
   FUERA_DE_ALCANCE: "FUERA_DE_ALCANCE",

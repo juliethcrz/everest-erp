@@ -27,11 +27,11 @@ export function Antiguedad({ panorama, className }: P) {
   return (
     <Tarjeta
       titulo="Antigüedad de la cartera"
-      subtitulo="Entre más vieja la deuda, más difícil cobrarla"
+      subtitulo="Saldos por tramo de mora"
       className={className}
     >
       {total === 0 ? (
-        <SinDatos>No hay cuentas pendientes.</SinDatos>
+        <SinDatos>Sin cuentas pendientes.</SinDatos>
       ) : (
         <Cuerpo>
           <div
@@ -122,11 +122,11 @@ export function Recaudo({ panorama, className }: P) {
   return (
     <Tarjeta
       titulo="Recaudo de los últimos 30 días"
-      subtitulo="Lo que entró por abonos, día por día"
+      subtitulo="Abonos recibidos por día"
       className={className}
     >
       {total === 0 ? (
-        <SinDatos>No hubo abonos en los últimos 30 días.</SinDatos>
+        <SinDatos>Sin abonos en los últimos 30 días.</SinDatos>
       ) : (
         <Cuerpo>
           <Grafica
@@ -151,11 +151,11 @@ export function ProximosVencimientos({ panorama, className }: P) {
   return (
     <Tarjeta
       titulo="Próximos vencimientos"
-      subtitulo="Para recordarles antes de que se atrasen"
+      subtitulo="Para gestionar el recordatorio antes del vencimiento"
       className={className}
     >
       {panorama.proximos_vencimientos.length === 0 ? (
-        <SinDatos>No hay cuentas por vencer.</SinDatos>
+        <SinDatos>Sin cuentas próximas a vencer.</SinDatos>
       ) : (
         <ul className="mt-3 flex flex-1 flex-col">
           {panorama.proximos_vencimientos.map((v) => (
@@ -194,9 +194,9 @@ export function AbonosRecientes({
 }: P & { puedeEliminar: boolean }) {
   const [eliminando, setEliminando] = useState<ReciboResumen | null>(null);
   return (
-    <Tarjeta titulo="Abonos recientes" subtitulo="Cada uno con su recibo" className={className}>
+    <Tarjeta titulo="Abonos recientes" subtitulo="Con su recibo de abono" className={className}>
       {panorama.recibos_recientes.length === 0 ? (
-        <SinDatos>Todavía no hay abonos.</SinDatos>
+        <SinDatos>Sin abonos registrados.</SinDatos>
       ) : (
         <ul className="mt-3 flex flex-1 flex-col">
           {panorama.recibos_recientes.map((r) => (
@@ -219,7 +219,7 @@ export function AbonosRecientes({
                 aria-label={`Abrir el recibo ${r.numero}`}
                 onClick={() => {
                   abrirArchivo(getDocumentosReciboUrl(r.id)).catch(() => {
-                    toast.error("No se pudo abrir el recibo");
+                    toast.error("No fue posible abrir el recibo");
                   });
                 }}
                 className="inline-flex size-8 items-center justify-center rounded-full bg-muted hover:bg-secondary"
@@ -273,11 +273,11 @@ function EliminarAbono({ recibo, alCerrar }: { recibo: ReciboResumen; alCerrar: 
             Eliminar el abono {recibo.numero}
           </Dialog.Title>
           <Dialog.Description className="mt-1.5 text-sm text-muted-foreground">
-            {recibo.cliente_nombre} vuelve a deber {pesos(recibo.valor)}. El recibo queda tachado en
-            el historial y se puede restaurar.
+            El saldo de {recibo.cliente_nombre} aumenta en {pesos(recibo.valor)}. El recibo queda
+            marcado como eliminado en el historial y se puede restaurar.
           </Dialog.Description>
           <label htmlFor="motivo-eliminar" className="mt-5 block text-sm font-medium">
-            ¿Por qué se elimina?
+            Motivo de la eliminación
           </label>
           <textarea
             id="motivo-eliminar"
@@ -287,7 +287,7 @@ function EliminarAbono({ recibo, alCerrar }: { recibo: ReciboResumen; alCerrar: 
             onChange={(e) => {
               setMotivo(e.target.value);
             }}
-            placeholder="Por ejemplo: se registró dos veces"
+            placeholder="Ejemplo: registro duplicado"
             className="mt-2 w-full rounded-xl border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
           />
           <div className="mt-6 flex justify-end gap-2">
@@ -308,7 +308,7 @@ function EliminarAbono({ recibo, alCerrar }: { recibo: ReciboResumen; alCerrar: 
                     },
                     onError: (e) => {
                       toast.error(
-                        e instanceof ErrorApi ? e.message : "No se pudo eliminar el abono",
+                        e instanceof ErrorApi ? e.message : "No fue posible eliminar el abono",
                       );
                     },
                   },

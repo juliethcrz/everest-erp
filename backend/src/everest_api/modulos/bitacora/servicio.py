@@ -130,7 +130,7 @@ def _recibo(vigente: bool) -> Callable[[Session, uuid.UUID], str | None]:
 
 def _eliminar_abono(sesion: Session, i: uuid.UUID, p: RevertirPedido, a: UsuarioActual) -> str:
     recibo = cartera.eliminar_recibo(sesion, i, p.motivo, a)
-    return f"El abono {recibo.numero} quedó eliminado y la deuda volvió a como estaba"
+    return f"El abono {recibo.numero} quedó eliminado y el saldo de la cuenta se restableció"
 
 
 def _restaurar_abono(sesion: Session, i: uuid.UUID, p: RevertirPedido, a: UsuarioActual) -> str:
@@ -160,7 +160,10 @@ def _pago(sesion: Session, i: uuid.UUID) -> str | None:
 def _anular_pago(sesion: Session, i: uuid.UUID, p: RevertirPedido, a: UsuarioActual) -> str:
     pago = sesion.get(PagoProveedor, i)
     pagar.anular_pago(sesion, i, p.motivo, a)
-    return f"El pago {pago.numero if pago else ''} quedó anulado y la deuda volvió a como estaba"
+    return (
+        f"El pago {pago.numero if pago else ''} quedó anulado y el saldo de la cuenta por "
+        "pagar se restableció"
+    )
 
 
 REVERSIBLES: dict[tuple[str, str], _Reversible] = {
@@ -210,7 +213,7 @@ def _reversion(sesion: Session, r: RegistroAuditoria, actor: UsuarioActual) -> R
     except ValueError:
         impedimento = "El registro no apunta a un documento válido"
     if impedimento is None and regla.permiso not in actor.permisos:
-        impedimento = "No tienes permiso para esta reversión"
+        impedimento = "No cuenta con permiso para esta reversión"
     return Reversion(
         etiqueta=regla.etiqueta,
         permiso=regla.permiso,

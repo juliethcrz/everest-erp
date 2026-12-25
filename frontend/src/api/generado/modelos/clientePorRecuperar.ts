@@ -5,7 +5,7 @@
  * OpenAPI spec version: 0.5.0
  */
 
-export interface ClientaPorRecuperar {
+export interface ClientePorRecuperar {
   cliente_id: string;
   nombre: string;
   segmento: string;

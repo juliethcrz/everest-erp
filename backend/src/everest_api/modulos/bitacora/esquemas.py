@@ -32,7 +32,7 @@ class RegistroBitacora(BaseModel):
 
 class RevertirPedido(BaseModel):
     motivo: str = Field(min_length=5, max_length=300)
-    # Solo aplica al anular una venta: qué pasa con lo que la clienta ya había pagado
+    # Solo aplica al anular una venta: qué pasa con lo que el cliente ya había pagado
     forma_reintegro: FormaReintegro = FormaReintegro.SALDO_A_FAVOR
 
 

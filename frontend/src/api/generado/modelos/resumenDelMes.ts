@@ -10,7 +10,7 @@ export interface ResumenDelMes {
   etiqueta: string;
   vendido: string;
   numero_ventas: number;
-  clientas: number;
+  clientes: number;
   contra_mes_anterior_pct: string | null;
   costo_de_mercancia: string;
   costo_sobre_ventas_pct: string;
@@ -20,5 +20,5 @@ export interface ResumenDelMes {
   despues_de_gastos: string;
   /** Lo que de verdad quedó en caja: entró menos salió */
   entro_a_caja: string;
-  quedo_fiado: string;
+  vendido_a_credito: string;
 }

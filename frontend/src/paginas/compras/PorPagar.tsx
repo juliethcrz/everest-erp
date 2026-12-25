@@ -43,7 +43,7 @@ function Pagar({ cuenta, alCerrar }: { cuenta: CuentaPorPagarSalida; alCerrar: (
       alCerrar();
     },
     onError: (e) => {
-      toast.error(e instanceof ErrorApi ? e.message : "No se pudo registrar el pago");
+      toast.error(e instanceof ErrorApi ? e.message : "No fue posible registrar el pago");
     },
   });
   const valido = valor > 0 && valor <= saldo;
@@ -118,7 +118,7 @@ function Pagar({ cuenta, alCerrar }: { cuenta: CuentaPorPagarSalida; alCerrar: (
             <p className="rounded-xl bg-muted px-3.5 py-2.5 text-[13px]">
               {valor >= saldo
                 ? "La factura queda pagada."
-                : `Quedarán ${pesos(saldo - valor)} por pagar.`}
+                : `Saldo pendiente: ${pesos(saldo - valor)}.`}
             </p>
             <div className="flex justify-end gap-2">
               <Dialog.Close type="button" className="h-10 rounded-full border px-4 text-sm">
@@ -146,7 +146,7 @@ export function PorPagar({ puedePagar }: { puedePagar: boolean }) {
   if (isPending) return <Cargando />;
   if (error) return <ErrorDeCarga error={error} />;
   const cuentas = [...data.elementos].sort((a, b) => a.dias_para_vencer - b.dias_para_vencer);
-  if (!cuentas.length) return <SinDatos>No se le debe nada a ningún proveedor.</SinDatos>;
+  if (!cuentas.length) return <SinDatos>Sin cuentas por pagar pendientes.</SinDatos>;
   return (
     <>
       <ul className="mt-4 grid gap-2.5">

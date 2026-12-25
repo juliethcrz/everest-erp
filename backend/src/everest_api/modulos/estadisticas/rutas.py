@@ -10,19 +10,19 @@ from fastapi import APIRouter, Depends, Query
 
 from everest_api.core.esquemas import Pagina
 from everest_api.modulos.auth.dependencias import SesionBD, requiere_permiso
-from everest_api.modulos.estadisticas import clientas, plata, productos, territorio, ventas
+from everest_api.modulos.estadisticas import clientes, productos, recaudo, territorio, ventas
 from everest_api.modulos.estadisticas.esquemas import (
-    ClientaDetalle,
-    Clientas,
+    ClienteDetalle,
+    Clientes,
     ComoCompran,
     Estacionalidad,
     Evolucion,
     Inventario,
-    OrdenClientas,
+    OrdenClientes,
     OrdenProductos,
-    PlataYRiesgo,
     Productos,
     Pulso,
+    RecaudoYRiesgo,
     TerritorioEstadistica,
 )
 from everest_api.modulos.estadisticas.periodo import (
@@ -96,19 +96,19 @@ def como_compran(sesion: SesionBD, rango: RangoPedido) -> ComoCompran:
     return productos.como_compran(sesion, rango)
 
 
-@router.get("/clientas")
-def resumen_clientas(sesion: SesionBD, rango: RangoPedido) -> Clientas:
-    return clientas.clientas(sesion, rango)
+@router.get("/clientes")
+def resumen_clientes(sesion: SesionBD, rango: RangoPedido) -> Clientes:
+    return clientes.clientes(sesion, rango)
 
 
-@router.get("/clientas/detalle")
-def detalle_clientas(
+@router.get("/clientes/detalle")
+def detalle_clientes(
     sesion: SesionBD,
-    orden: OrdenClientas = OrdenClientas.GANANCIA,
+    orden: OrdenClientes = OrdenClientes.GANANCIA,
     limite: Annotated[int, Query(ge=1, le=100)] = 25,
     desplazamiento: Annotated[int, Query(ge=0)] = 0,
-) -> Pagina[ClientaDetalle]:
-    filas, total = clientas.detalle(sesion, orden, limite, desplazamiento)
+) -> Pagina[ClienteDetalle]:
+    filas, total = clientes.detalle(sesion, orden, limite, desplazamiento)
     return Pagina(elementos=filas, total=total)
 
 
@@ -117,6 +117,6 @@ def territorio_del_periodo(sesion: SesionBD, rango: RangoPedido) -> TerritorioEs
     return territorio.territorio(sesion, rango)
 
 
-@router.get("/plata")
-def plata_y_riesgo(sesion: SesionBD, rango: RangoPedido) -> PlataYRiesgo:
-    return plata.plata(sesion, rango)
+@router.get("/recaudo")
+def recaudo_y_riesgo(sesion: SesionBD, rango: RangoPedido) -> RecaudoYRiesgo:
+    return recaudo.recaudo(sesion, rango)

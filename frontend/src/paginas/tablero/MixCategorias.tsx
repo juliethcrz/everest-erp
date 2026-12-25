@@ -42,7 +42,7 @@ export function MixCategorias({
 
   return (
     <Tarjeta
-      titulo="Mix de categorías"
+      titulo="Ventas por categoría"
       subtitulo="Participación en las ventas"
       className={className}
     >
@@ -51,7 +51,7 @@ export function MixCategorias({
       ) : error ? (
         <ErrorDeCarga error={error} />
       ) : total === 0 ? (
-        <SinDatos>No hay ventas en este periodo.</SinDatos>
+        <SinDatos>Sin ventas en el período seleccionado.</SinDatos>
       ) : (
         <Cuerpo>
           <Dona

@@ -119,7 +119,7 @@ def tablas_a_borrar(conservar_maestros: bool) -> list[Table]:
 
 
 # Excel ejecuta como fórmula una celda que empieza así: un nombre como «=HYPERLINK(...)»
-# escrito en la ficha de una clienta se volvería un enlace al abrir el respaldo
+# escrito en la ficha de un cliente se volvería un enlace al abrir el respaldo
 INICIO_DE_FORMULA = ("=", "+", "-", "@", "\t", "\r")
 
 
@@ -186,7 +186,7 @@ def reiniciar(
     ip: str | None,
 ) -> Resultado:
     if confirmacion != PALABRA_DE_CONFIRMACION:
-        raise ErrorDeNegocio(f"Para reiniciar escribe {PALABRA_DE_CONFIRMACION} en mayúsculas")
+        raise ErrorDeNegocio(f"Para reiniciar, escriba {PALABRA_DE_CONFIRMACION} en mayúsculas")
     usuario = sesion.get(Usuario, actor.id)
     if usuario is None or not verificar_contrasena(contrasena, usuario.hash_contrasena):
         raise ErrorDeNegocio("La contraseña no es correcta")

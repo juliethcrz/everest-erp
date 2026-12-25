@@ -28,11 +28,11 @@ export function DetalleProducto({ producto, sedeId, alAjustar }: Props) {
     <div className="grid gap-3 lg:grid-cols-2">
       <section className="rounded-[14px] border bg-card p-4">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="text-sm font-medium">Lotes, del más antiguo al más nuevo</h3>
-          <span className="text-xs text-muted-foreground">Salen primero los de arriba</span>
+          <h3 className="text-sm font-medium">Lotes, del más antiguo al más reciente</h3>
+          <span className="text-xs text-muted-foreground">Orden de salida PEPS</span>
         </div>
         {data.lotes.length === 0 ? (
-          <p className="mt-3 text-[13px] text-muted-foreground">No quedan unidades en esta sede.</p>
+          <p className="mt-3 text-[13px] text-muted-foreground">Sin existencias en esta sede.</p>
         ) : (
           <ul className="mt-2">
             {data.lotes.map((l, i) => (
@@ -74,7 +74,7 @@ export function DetalleProducto({ producto, sedeId, alAjustar }: Props) {
           </span>
         </div>
         {data.kardex.length === 0 ? (
-          <p className="mt-3 text-[13px] text-muted-foreground">Todavía no tiene movimientos.</p>
+          <p className="mt-3 text-[13px] text-muted-foreground">Sin movimientos registrados.</p>
         ) : (
           <table className="mt-2 w-full text-[13px]">
             <thead className="sr-only">

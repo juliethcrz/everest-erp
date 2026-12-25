@@ -51,7 +51,7 @@ function Detalle({ compra, alAnular }: { compra: CompraResumen; alAnular?: () =>
                   <span className="block">{i.descripcion}</span>
                   <span className="block text-xs text-muted-foreground">
                     {i.sku}
-                    {i.es_adicional && " · no estaba en la orden"}
+                    {i.es_adicional && " · no incluido en la orden"}
                   </span>
                 </td>
                 <td className="py-2 text-right">{i.cantidad}</td>
@@ -101,7 +101,7 @@ export function Historial({ puedeAnular }: { puedeAnular: boolean }) {
 
   if (isPending) return <Cargando />;
   if (error) return <ErrorDeCarga error={error} />;
-  if (!data.elementos.length) return <SinDatos>Todavía no hay compras registradas.</SinDatos>;
+  if (!data.elementos.length) return <SinDatos>Sin compras registradas.</SinDatos>;
   return (
     <>
       <div className="mt-4 overflow-x-auto">
@@ -238,7 +238,7 @@ export function Historial({ puedeAnular }: { puedeAnular: boolean }) {
       {anulando && (
         <Motivo
           titulo={`Anular la compra ${anulando.numero}`}
-          detalle="Las unidades salen del inventario y la cuenta por pagar se cancela. Solo se puede si esas unidades no se han vendido."
+          detalle="Las unidades se retiran del inventario y la cuenta por pagar se cancela. Solo es posible si esas unidades no se han vendido."
           accion="Anular compra"
           peligro
           enviando={anular.isPending}
@@ -252,7 +252,9 @@ export function Historial({ puedeAnular }: { puedeAnular: boolean }) {
                   setAnulando(null);
                 },
                 onError: (e) => {
-                  toast.error(e instanceof ErrorApi ? e.message : "No se pudo anular la compra");
+                  toast.error(
+                    e instanceof ErrorApi ? e.message : "No fue posible anular la compra",
+                  );
                 },
               },
             );

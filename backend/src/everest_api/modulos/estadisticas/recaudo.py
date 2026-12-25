@@ -8,12 +8,12 @@ from sqlalchemy import extract, func, select
 from sqlalchemy.orm import Session
 
 from everest_api.modulos.cartera.modelos import Abono, CuentaPorCobrar, EstadoCuenta, ReciboPago
-from everest_api.modulos.estadisticas.clientas import dias_de_pago
+from everest_api.modulos.estadisticas.clientes import dias_de_pago
 from everest_api.modulos.estadisticas.comun import VALIDA, describir, en
 from everest_api.modulos.estadisticas.esquemas import (
     CarteraDelMes,
     MedioDePago,
-    PlataYRiesgo,
+    RecaudoYRiesgo,
     VelocidadDePago,
 )
 from everest_api.modulos.estadisticas.periodo import Rango, sumar_meses
@@ -84,13 +84,13 @@ def _por_medio(sesion: Session, periodo: Periodo) -> list[MedioDePago]:
     )
 
 
-def plata(sesion: Session, rango: Rango) -> PlataYRiesgo:
+def recaudo(sesion: Session, rango: Rango) -> RecaudoYRiesgo:
     periodo = rango.periodo
     vendido = (
         sesion.scalar(select(func.coalesce(func.sum(Venta.total), 0)).where(VALIDA, *en(periodo)))
         or CERO
     )
-    fiado = (
+    a_credito = (
         sesion.scalar(
             select(func.coalesce(func.sum(CuentaPorCobrar.valor_inicial), 0))
             .join(Venta, Venta.id == CuentaPorCobrar.venta_id)
@@ -110,7 +110,7 @@ def plata(sesion: Session, rango: Rango) -> PlataYRiesgo:
         .join(Venta, Venta.id == CuentaPorCobrar.venta_id)
         .where(ReciboPago.eliminado_en.is_(None), Abono.fecha >= inicio, Abono.fecha < fin)
     )
-    por_clienta = dias_de_pago(sesion, inicio, fin).values()
+    por_cliente = dias_de_pago(sesion, inicio, fin).values()
 
     meses = []
     ancla = periodo.hasta.replace(day=1)
@@ -129,17 +129,17 @@ def plata(sesion: Session, rango: Rango) -> PlataYRiesgo:
             )
         )
 
-    return PlataYRiesgo(
+    return RecaudoYRiesgo(
         periodo=describir(rango),
         vendido=vendido,
-        fiado=fiado,
-        fiado_pct=porcentaje(fiado, vendido),
+        vendido_a_credito=a_credito,
+        credito_pct=porcentaje(a_credito, vendido),
         por_medio=_por_medio(sesion, periodo),
         dias_promedio_cobro=round(promedio) if promedio is not None else None,
-        clientas_por_velocidad=VelocidadDePago(
-            menos_de_15_dias=sum(1 for d in por_clienta if d < RAPIDA),
-            de_15_a_45_dias=sum(1 for d in por_clienta if RAPIDA <= d <= LENTA),
-            mas_de_45_dias=sum(1 for d in por_clienta if d > LENTA),
+        clientes_por_velocidad=VelocidadDePago(
+            menos_de_15_dias=sum(1 for d in por_cliente if d < RAPIDA),
+            de_15_a_45_dias=sum(1 for d in por_cliente if RAPIDA <= d <= LENTA),
+            mas_de_45_dias=sum(1 for d in por_cliente if d > LENTA),
         ),
         cartera_sobre_ventas=meses,
     )

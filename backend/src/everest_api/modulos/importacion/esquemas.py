@@ -28,7 +28,7 @@ class VistaPrevia(BaseModel):
     filas_leidas: int
     filas_validas: int
     filas_con_error: int
-    registros: int = Field(description="Lo que se crearía: productos, clientas o ventas")
+    registros: int = Field(description="Lo que se crearía: productos, clientes o ventas")
     resumen: dict[str, str]
     errores: list[ErrorDeFila] = Field(description="Los primeros 200")
     errores_totales: int

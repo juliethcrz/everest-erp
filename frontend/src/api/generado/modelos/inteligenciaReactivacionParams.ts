@@ -5,7 +5,7 @@
  * OpenAPI spec version: 0.5.0
  */
 
-export type InteligenciaDormidasParams = {
+export type InteligenciaReactivacionParams = {
   /**
    * @minimum 0
    * @maximum 10000

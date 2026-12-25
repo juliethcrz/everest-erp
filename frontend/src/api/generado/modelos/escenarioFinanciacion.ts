@@ -6,15 +6,15 @@
  */
 import type { Veredicto } from "./veredicto";
 
-export interface PedirPrestado {
+export interface EscenarioFinanciacion {
   monto: string;
   interes_mensual_pct: string;
   meses: number;
   cuota: string;
   intereses: string;
   /** Ganancia de vender esa mercancía */
-  genera: string;
-  te_queda: string;
+  utilidad_generada: string;
+  resultado_neto: string;
   /** Interés mensual con el que la ganancia apenas paga los intereses */
   interes_maximo_pct: string | null;
   veredicto: Veredicto;

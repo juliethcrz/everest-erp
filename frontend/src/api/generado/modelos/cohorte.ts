@@ -7,7 +7,7 @@
 
 export interface Cohorte {
   mes: string;
-  nuevas: number;
+  nuevos: number;
   /** Índice 0 es el mes de llegada (100 %); nulo si ese mes no ha pasado */
   retencion_pct: (string | null)[];
 }

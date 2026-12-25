@@ -7,7 +7,7 @@
 import type { OpcionProveedor } from "./opcionProveedor";
 import type { Veredicto } from "./veredicto";
 
-export interface CompararProveedor {
+export interface EvaluacionProveedor {
   pedido_mensual_al_costo: string;
   actual: OpcionProveedor;
   otro: OpcionProveedor;

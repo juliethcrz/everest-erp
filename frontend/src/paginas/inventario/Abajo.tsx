@@ -24,11 +24,11 @@ export function PorCategoria({ panorama, className }: P) {
   return (
     <Tarjeta
       titulo="Por categoría"
-      subtitulo={aCosto ? "Dónde está la plata del inventario" : "A precio de venta"}
+      subtitulo={aCosto ? "Valor del inventario por categoría" : "A precio de venta"}
       className={className}
     >
       {partes.length === 0 ? (
-        <SinDatos>No hay unidades en la sede.</SinDatos>
+        <SinDatos>Sin existencias en la sede.</SinDatos>
       ) : (
         <div className="mt-4 flex flex-1 flex-wrap items-center justify-center gap-6">
           <Dona
@@ -60,12 +60,12 @@ export function PorReponer({ panorama, className, puedeComprar }: P & { puedeCom
   return (
     <Tarjeta
       titulo="Por reponer"
-      subtitulo="Agotados o bajo el mínimo, primero lo que más se vende"
+      subtitulo="Agotados o bajo el mínimo, ordenados por rotación"
       accion={puedeComprar ? <EnlacePildora to="/compras">Nueva compra</EnlacePildora> : undefined}
       className={className}
     >
       {panorama.por_reponer.length === 0 ? (
-        <SinDatos>Todo está por encima del mínimo.</SinDatos>
+        <SinDatos>Todas las referencias superan el stock mínimo.</SinDatos>
       ) : (
         <ul className="mt-3 flex flex-1 flex-col">
           {panorama.por_reponer.map((r) => (

@@ -297,7 +297,7 @@ def test_eliminar_un_abono_devuelve_la_deuda_y_se_puede_restaurar(
     cabecera = encabezados(*TESORERA)
     _vender(cliente, cabecera, _a_credito(local, marta))
     recibo = _abonar(cliente, cabecera, marta, "150000").json()
-    motivo = {"motivo": "Se registró a la clienta equivocada"}
+    motivo = {"motivo": "Se registró al cliente equivocado"}
 
     eliminado = cliente.post(
         f"/api/cartera/recibos/{recibo['id']}/eliminar", json=motivo, headers=cabecera

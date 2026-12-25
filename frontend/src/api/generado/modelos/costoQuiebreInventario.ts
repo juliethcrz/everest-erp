@@ -6,7 +6,7 @@
  */
 import type { ProductoAgotado } from "./productoAgotado";
 
-export interface CostoDeAgotarse {
+export interface CostoQuiebreInventario {
   /** Suma de los días sin existencias de cada producto */
   dias_agotado: number;
   unidades_perdidas: string;

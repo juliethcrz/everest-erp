@@ -15,7 +15,7 @@ export function IndicadoresGastos({ r }: { r: ResumenGastos }) {
   return (
     <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 xl:gap-3.5">
       <Indicador
-        titulo="Gastado en el mes"
+        titulo="Gasto del mes"
         Icono={Receipt}
         tono="azul"
         valor={<Cifra valor={r.total} />}
@@ -48,7 +48,7 @@ export function IndicadoresGastos({ r }: { r: ResumenGastos }) {
         Icono={CalendarClock}
         tono="violeta"
         valor={<Cifra valor={r.fijos} />}
-        nota={`${porcentaje(r.fijos_pct, 0)} de lo gastado`}
+        nota={`${porcentaje(r.fijos_pct, 0)} del gasto total`}
         pie={
           faltan
             ? {
@@ -56,7 +56,7 @@ export function IndicadoresGastos({ r }: { r: ResumenGastos }) {
                 derecha: `${String(faltan)} ${faltan === 1 ? "fijo" : "fijos"}`,
                 derechaMala: true,
               }
-            : { izquierda: "Todos al día" }
+            : { izquierda: "Todos registrados" }
         }
         avance={aNumero(r.fijos_pct)}
       />
@@ -66,9 +66,11 @@ export function IndicadoresGastos({ r }: { r: ResumenGastos }) {
         tono="ambar"
         valor={porcentaje(sobreVentas, 1)}
         nota={
-          ventas ? `$${String(Math.round(sobreVentas))} por cada $100` : "todavía no hay ventas"
+          ventas
+            ? `$${String(Math.round(sobreVentas))} por cada $100 vendidos`
+            : "sin ventas en el mes"
         }
-        pie={{ izquierda: `Vendido ${pesosCortos(ventas)}` }}
+        pie={{ izquierda: `Ventas ${pesosCortos(ventas)}` }}
         avance={Math.min(100, sobreVentas)}
       />
       <Indicador
@@ -76,17 +78,17 @@ export function IndicadoresGastos({ r }: { r: ResumenGastos }) {
         Icono={Scale}
         tono="turquesa"
         valor={equilibrio === null ? "—" : <Cifra valor={equilibrio} />}
-        nota="ventas para cubrir los fijos"
+        nota="ventas requeridas para cubrir los fijos"
         pie={
           equilibrio === null
-            ? { izquierda: "Falta margen o gastos fijos" }
+            ? { izquierda: "Requiere margen y gastos fijos registrados" }
             : ventas >= equilibrio
               ? {
                   izquierda: "Cubiertos",
                   derecha: `+${pesosCortos(ventas - equilibrio)}`,
                 }
               : {
-                  izquierda: "Faltan",
+                  izquierda: "Pendiente",
                   derecha: pesos(equilibrio - ventas),
                   derechaMala: true,
                 }

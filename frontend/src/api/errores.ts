@@ -25,7 +25,7 @@ export function mensajeDeError(cuerpo: unknown, estado: number): string {
     if (texto) return texto;
   }
   if (estado === 413) return "El archivo o los datos son demasiado grandes.";
-  if (estado === 429) return "Demasiados intentos. Espera unos minutos e intenta de nuevo.";
-  if (estado >= 500) return "El servidor tuvo un problema. Intenta de nuevo en un momento.";
-  return "No se pudo completar la operación.";
+  if (estado === 429) return "Demasiados intentos. Intente de nuevo en unos minutos.";
+  if (estado >= 500) return "Error del servidor. Intente de nuevo en unos momentos.";
+  return "No fue posible completar la operación.";
 }

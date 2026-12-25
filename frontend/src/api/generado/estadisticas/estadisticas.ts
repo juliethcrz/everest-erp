@@ -18,24 +18,24 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
-  Clientas,
+  Clientes,
   ComoCompran,
   Estacionalidad,
   EstadisticasComoCompranParams,
-  EstadisticasDetalleClientasParams,
+  EstadisticasDetalleClientesParams,
   EstadisticasEvolucionParams,
-  EstadisticasPlataYRiesgoParams,
   EstadisticasProductosDelPeriodoParams,
   EstadisticasPulsoParams,
-  EstadisticasResumenClientasParams,
+  EstadisticasRecaudoYRiesgoParams,
+  EstadisticasResumenClientesParams,
   EstadisticasTerritorioDelPeriodoParams,
   Evolucion,
   HTTPValidationError,
   Inventario,
-  PaginaClientaDetalle,
-  PlataYRiesgo,
+  PaginaClienteDetalle,
   Productos,
   Pulso,
+  RecaudoYRiesgo,
   TerritorioEstadistica,
 } from "../modelos";
 
@@ -1116,7 +1116,7 @@ export function useEstadisticasComoCompran<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getEstadisticasResumenClientasUrl = (params?: EstadisticasResumenClientasParams) => {
+export const getEstadisticasResumenClientesUrl = (params?: EstadisticasResumenClientesParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -1128,83 +1128,83 @@ export const getEstadisticasResumenClientasUrl = (params?: EstadisticasResumenCl
   const stringifiedParams = normalizedParams.toString();
 
   return stringifiedParams.length > 0
-    ? `/api/estadisticas/clientas?${stringifiedParams}`
-    : `/api/estadisticas/clientas`;
+    ? `/api/estadisticas/clientes?${stringifiedParams}`
+    : `/api/estadisticas/clientes`;
 };
 
 /**
- * @summary Resumen Clientas
+ * @summary Resumen Clientes
  */
-export const estadisticasResumenClientas = async (
-  params?: EstadisticasResumenClientasParams,
+export const estadisticasResumenClientes = async (
+  params?: EstadisticasResumenClientesParams,
   options?: Parameters<typeof pedir>[1],
-): Promise<Clientas> => {
-  return pedir<Clientas>(getEstadisticasResumenClientasUrl(params), {
+): Promise<Clientes> => {
+  return pedir<Clientes>(getEstadisticasResumenClientesUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getEstadisticasResumenClientasQueryKey = (
-  params?: EstadisticasResumenClientasParams,
+export const getEstadisticasResumenClientesQueryKey = (
+  params?: EstadisticasResumenClientesParams,
 ) => {
-  const queryKey = [`/api/estadisticas/clientas`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/estadisticas/clientes`, ...(params ? [params] : [])] as const;
   return queryKey as DataTag<
     typeof queryKey,
-    Awaited<ReturnType<typeof estadisticasResumenClientas>>,
+    Awaited<ReturnType<typeof estadisticasResumenClientes>>,
     HTTPValidationError
   >;
 };
 
-export const getEstadisticasResumenClientasQueryOptions = <
-  TData = Awaited<ReturnType<typeof estadisticasResumenClientas>>,
+export const getEstadisticasResumenClientesQueryOptions = <
+  TData = Awaited<ReturnType<typeof estadisticasResumenClientes>>,
   TError = HTTPValidationError,
 >(
-  params?: EstadisticasResumenClientasParams,
+  params?: EstadisticasResumenClientesParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof estadisticasResumenClientas>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof estadisticasResumenClientes>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getEstadisticasResumenClientasQueryKey(params);
+  const queryKey = queryOptions?.queryKey ?? getEstadisticasResumenClientesQueryKey(params);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof estadisticasResumenClientas>>> = ({
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof estadisticasResumenClientes>>> = ({
     signal,
-  }) => estadisticasResumenClientas(params, { signal, ...requestOptions });
+  }) => estadisticasResumenClientes(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof estadisticasResumenClientas>>,
+    Awaited<ReturnType<typeof estadisticasResumenClientes>>,
     TError,
     TData
   > & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasResumenClientas>>, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasResumenClientes>>, TError>;
   };
 };
 
-export type EstadisticasResumenClientasQueryResult = NonNullable<
-  Awaited<ReturnType<typeof estadisticasResumenClientas>>
+export type EstadisticasResumenClientesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof estadisticasResumenClientes>>
 >;
-export type EstadisticasResumenClientasQueryError = HTTPValidationError;
+export type EstadisticasResumenClientesQueryError = HTTPValidationError;
 
-/** @summary Resumen Clientas */
-export function useEstadisticasResumenClientas<
-  TData = Awaited<ReturnType<typeof estadisticasResumenClientas>>,
+/** @summary Resumen Clientes */
+export function useEstadisticasResumenClientes<
+  TData = Awaited<ReturnType<typeof estadisticasResumenClientes>>,
   TError = HTTPValidationError,
 >(
-  params: undefined | EstadisticasResumenClientasParams,
+  params: undefined | EstadisticasResumenClientesParams,
   options: {
     query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof estadisticasResumenClientas>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof estadisticasResumenClientes>>, TError, TData>
     > &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof estadisticasResumenClientas>>,
+          Awaited<ReturnType<typeof estadisticasResumenClientes>>,
           TError,
-          Awaited<ReturnType<typeof estadisticasResumenClientas>>
+          Awaited<ReturnType<typeof estadisticasResumenClientes>>
         >,
         "initialData"
       >;
@@ -1212,23 +1212,23 @@ export function useEstadisticasResumenClientas<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasResumenClientas>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasResumenClientes>>, TError>;
 };
-/** @summary Resumen Clientas */
-export function useEstadisticasResumenClientas<
-  TData = Awaited<ReturnType<typeof estadisticasResumenClientas>>,
+/** @summary Resumen Clientes */
+export function useEstadisticasResumenClientes<
+  TData = Awaited<ReturnType<typeof estadisticasResumenClientes>>,
   TError = HTTPValidationError,
 >(
-  params?: EstadisticasResumenClientasParams,
+  params?: EstadisticasResumenClientesParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof estadisticasResumenClientas>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof estadisticasResumenClientes>>, TError, TData>
     > &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof estadisticasResumenClientas>>,
+          Awaited<ReturnType<typeof estadisticasResumenClientes>>,
           TError,
-          Awaited<ReturnType<typeof estadisticasResumenClientas>>
+          Awaited<ReturnType<typeof estadisticasResumenClientes>>
         >,
         "initialData"
       >;
@@ -1236,50 +1236,50 @@ export function useEstadisticasResumenClientas<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasResumenClientas>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasResumenClientes>>, TError>;
 };
-/** @summary Resumen Clientas */
-export function useEstadisticasResumenClientas<
-  TData = Awaited<ReturnType<typeof estadisticasResumenClientas>>,
+/** @summary Resumen Clientes */
+export function useEstadisticasResumenClientes<
+  TData = Awaited<ReturnType<typeof estadisticasResumenClientes>>,
   TError = HTTPValidationError,
 >(
-  params?: EstadisticasResumenClientasParams,
+  params?: EstadisticasResumenClientesParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof estadisticasResumenClientas>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof estadisticasResumenClientes>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasResumenClientas>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasResumenClientes>>, TError>;
 };
-/** @summary Resumen Clientas */
-export function useEstadisticasResumenClientas<
-  TData = Awaited<ReturnType<typeof estadisticasResumenClientas>>,
+/** @summary Resumen Clientes */
+export function useEstadisticasResumenClientes<
+  TData = Awaited<ReturnType<typeof estadisticasResumenClientes>>,
   TError = HTTPValidationError,
 >(
-  params?: EstadisticasResumenClientasParams,
+  params?: EstadisticasResumenClientesParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof estadisticasResumenClientas>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof estadisticasResumenClientes>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasResumenClientas>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasResumenClientes>>, TError>;
 } {
-  const queryOptions = getEstadisticasResumenClientasQueryOptions(params, options);
+  const queryOptions = getEstadisticasResumenClientesQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasResumenClientas>>, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasResumenClientes>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getEstadisticasDetalleClientasUrl = (params?: EstadisticasDetalleClientasParams) => {
+export const getEstadisticasDetalleClientesUrl = (params?: EstadisticasDetalleClientesParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -1291,83 +1291,83 @@ export const getEstadisticasDetalleClientasUrl = (params?: EstadisticasDetalleCl
   const stringifiedParams = normalizedParams.toString();
 
   return stringifiedParams.length > 0
-    ? `/api/estadisticas/clientas/detalle?${stringifiedParams}`
-    : `/api/estadisticas/clientas/detalle`;
+    ? `/api/estadisticas/clientes/detalle?${stringifiedParams}`
+    : `/api/estadisticas/clientes/detalle`;
 };
 
 /**
- * @summary Detalle Clientas
+ * @summary Detalle Clientes
  */
-export const estadisticasDetalleClientas = async (
-  params?: EstadisticasDetalleClientasParams,
+export const estadisticasDetalleClientes = async (
+  params?: EstadisticasDetalleClientesParams,
   options?: Parameters<typeof pedir>[1],
-): Promise<PaginaClientaDetalle> => {
-  return pedir<PaginaClientaDetalle>(getEstadisticasDetalleClientasUrl(params), {
+): Promise<PaginaClienteDetalle> => {
+  return pedir<PaginaClienteDetalle>(getEstadisticasDetalleClientesUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getEstadisticasDetalleClientasQueryKey = (
-  params?: EstadisticasDetalleClientasParams,
+export const getEstadisticasDetalleClientesQueryKey = (
+  params?: EstadisticasDetalleClientesParams,
 ) => {
-  const queryKey = [`/api/estadisticas/clientas/detalle`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/estadisticas/clientes/detalle`, ...(params ? [params] : [])] as const;
   return queryKey as DataTag<
     typeof queryKey,
-    Awaited<ReturnType<typeof estadisticasDetalleClientas>>,
+    Awaited<ReturnType<typeof estadisticasDetalleClientes>>,
     HTTPValidationError
   >;
 };
 
-export const getEstadisticasDetalleClientasQueryOptions = <
-  TData = Awaited<ReturnType<typeof estadisticasDetalleClientas>>,
+export const getEstadisticasDetalleClientesQueryOptions = <
+  TData = Awaited<ReturnType<typeof estadisticasDetalleClientes>>,
   TError = HTTPValidationError,
 >(
-  params?: EstadisticasDetalleClientasParams,
+  params?: EstadisticasDetalleClientesParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof estadisticasDetalleClientas>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof estadisticasDetalleClientes>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getEstadisticasDetalleClientasQueryKey(params);
+  const queryKey = queryOptions?.queryKey ?? getEstadisticasDetalleClientesQueryKey(params);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof estadisticasDetalleClientas>>> = ({
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof estadisticasDetalleClientes>>> = ({
     signal,
-  }) => estadisticasDetalleClientas(params, { signal, ...requestOptions });
+  }) => estadisticasDetalleClientes(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof estadisticasDetalleClientas>>,
+    Awaited<ReturnType<typeof estadisticasDetalleClientes>>,
     TError,
     TData
   > & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasDetalleClientas>>, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasDetalleClientes>>, TError>;
   };
 };
 
-export type EstadisticasDetalleClientasQueryResult = NonNullable<
-  Awaited<ReturnType<typeof estadisticasDetalleClientas>>
+export type EstadisticasDetalleClientesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof estadisticasDetalleClientes>>
 >;
-export type EstadisticasDetalleClientasQueryError = HTTPValidationError;
+export type EstadisticasDetalleClientesQueryError = HTTPValidationError;
 
-/** @summary Detalle Clientas */
-export function useEstadisticasDetalleClientas<
-  TData = Awaited<ReturnType<typeof estadisticasDetalleClientas>>,
+/** @summary Detalle Clientes */
+export function useEstadisticasDetalleClientes<
+  TData = Awaited<ReturnType<typeof estadisticasDetalleClientes>>,
   TError = HTTPValidationError,
 >(
-  params: undefined | EstadisticasDetalleClientasParams,
+  params: undefined | EstadisticasDetalleClientesParams,
   options: {
     query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof estadisticasDetalleClientas>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof estadisticasDetalleClientes>>, TError, TData>
     > &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof estadisticasDetalleClientas>>,
+          Awaited<ReturnType<typeof estadisticasDetalleClientes>>,
           TError,
-          Awaited<ReturnType<typeof estadisticasDetalleClientas>>
+          Awaited<ReturnType<typeof estadisticasDetalleClientes>>
         >,
         "initialData"
       >;
@@ -1375,23 +1375,23 @@ export function useEstadisticasDetalleClientas<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasDetalleClientas>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasDetalleClientes>>, TError>;
 };
-/** @summary Detalle Clientas */
-export function useEstadisticasDetalleClientas<
-  TData = Awaited<ReturnType<typeof estadisticasDetalleClientas>>,
+/** @summary Detalle Clientes */
+export function useEstadisticasDetalleClientes<
+  TData = Awaited<ReturnType<typeof estadisticasDetalleClientes>>,
   TError = HTTPValidationError,
 >(
-  params?: EstadisticasDetalleClientasParams,
+  params?: EstadisticasDetalleClientesParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof estadisticasDetalleClientas>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof estadisticasDetalleClientes>>, TError, TData>
     > &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof estadisticasDetalleClientas>>,
+          Awaited<ReturnType<typeof estadisticasDetalleClientes>>,
           TError,
-          Awaited<ReturnType<typeof estadisticasDetalleClientas>>
+          Awaited<ReturnType<typeof estadisticasDetalleClientes>>
         >,
         "initialData"
       >;
@@ -1399,44 +1399,44 @@ export function useEstadisticasDetalleClientas<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasDetalleClientas>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasDetalleClientes>>, TError>;
 };
-/** @summary Detalle Clientas */
-export function useEstadisticasDetalleClientas<
-  TData = Awaited<ReturnType<typeof estadisticasDetalleClientas>>,
+/** @summary Detalle Clientes */
+export function useEstadisticasDetalleClientes<
+  TData = Awaited<ReturnType<typeof estadisticasDetalleClientes>>,
   TError = HTTPValidationError,
 >(
-  params?: EstadisticasDetalleClientasParams,
+  params?: EstadisticasDetalleClientesParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof estadisticasDetalleClientas>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof estadisticasDetalleClientes>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasDetalleClientas>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasDetalleClientes>>, TError>;
 };
-/** @summary Detalle Clientas */
-export function useEstadisticasDetalleClientas<
-  TData = Awaited<ReturnType<typeof estadisticasDetalleClientas>>,
+/** @summary Detalle Clientes */
+export function useEstadisticasDetalleClientes<
+  TData = Awaited<ReturnType<typeof estadisticasDetalleClientes>>,
   TError = HTTPValidationError,
 >(
-  params?: EstadisticasDetalleClientasParams,
+  params?: EstadisticasDetalleClientesParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof estadisticasDetalleClientas>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof estadisticasDetalleClientes>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasDetalleClientas>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasDetalleClientes>>, TError>;
 } {
-  const queryOptions = getEstadisticasDetalleClientasQueryOptions(params, options);
+  const queryOptions = getEstadisticasDetalleClientesQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasDetalleClientas>>, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasDetalleClientes>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -1615,7 +1615,7 @@ export function useEstadisticasTerritorioDelPeriodo<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getEstadisticasPlataYRiesgoUrl = (params?: EstadisticasPlataYRiesgoParams) => {
+export const getEstadisticasRecaudoYRiesgoUrl = (params?: EstadisticasRecaudoYRiesgoParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -1627,79 +1627,83 @@ export const getEstadisticasPlataYRiesgoUrl = (params?: EstadisticasPlataYRiesgo
   const stringifiedParams = normalizedParams.toString();
 
   return stringifiedParams.length > 0
-    ? `/api/estadisticas/plata?${stringifiedParams}`
-    : `/api/estadisticas/plata`;
+    ? `/api/estadisticas/recaudo?${stringifiedParams}`
+    : `/api/estadisticas/recaudo`;
 };
 
 /**
- * @summary Plata Y Riesgo
+ * @summary Recaudo Y Riesgo
  */
-export const estadisticasPlataYRiesgo = async (
-  params?: EstadisticasPlataYRiesgoParams,
+export const estadisticasRecaudoYRiesgo = async (
+  params?: EstadisticasRecaudoYRiesgoParams,
   options?: Parameters<typeof pedir>[1],
-): Promise<PlataYRiesgo> => {
-  return pedir<PlataYRiesgo>(getEstadisticasPlataYRiesgoUrl(params), {
+): Promise<RecaudoYRiesgo> => {
+  return pedir<RecaudoYRiesgo>(getEstadisticasRecaudoYRiesgoUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getEstadisticasPlataYRiesgoQueryKey = (params?: EstadisticasPlataYRiesgoParams) => {
-  const queryKey = [`/api/estadisticas/plata`, ...(params ? [params] : [])] as const;
+export const getEstadisticasRecaudoYRiesgoQueryKey = (
+  params?: EstadisticasRecaudoYRiesgoParams,
+) => {
+  const queryKey = [`/api/estadisticas/recaudo`, ...(params ? [params] : [])] as const;
   return queryKey as DataTag<
     typeof queryKey,
-    Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>,
+    Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>,
     HTTPValidationError
   >;
 };
 
-export const getEstadisticasPlataYRiesgoQueryOptions = <
-  TData = Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>,
+export const getEstadisticasRecaudoYRiesgoQueryOptions = <
+  TData = Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>,
   TError = HTTPValidationError,
 >(
-  params?: EstadisticasPlataYRiesgoParams,
+  params?: EstadisticasRecaudoYRiesgoParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getEstadisticasPlataYRiesgoQueryKey(params);
+  const queryKey = queryOptions?.queryKey ?? getEstadisticasRecaudoYRiesgoQueryKey(params);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>> = ({
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>> = ({
     signal,
-  }) => estadisticasPlataYRiesgo(params, { signal, ...requestOptions });
+  }) => estadisticasRecaudoYRiesgo(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>,
+    Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>, TError> };
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>, TError>;
+  };
 };
 
-export type EstadisticasPlataYRiesgoQueryResult = NonNullable<
-  Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>
+export type EstadisticasRecaudoYRiesgoQueryResult = NonNullable<
+  Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>
 >;
-export type EstadisticasPlataYRiesgoQueryError = HTTPValidationError;
+export type EstadisticasRecaudoYRiesgoQueryError = HTTPValidationError;
 
-/** @summary Plata Y Riesgo */
-export function useEstadisticasPlataYRiesgo<
-  TData = Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>,
+/** @summary Recaudo Y Riesgo */
+export function useEstadisticasRecaudoYRiesgo<
+  TData = Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>,
   TError = HTTPValidationError,
 >(
-  params: undefined | EstadisticasPlataYRiesgoParams,
+  params: undefined | EstadisticasRecaudoYRiesgoParams,
   options: {
     query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>, TError, TData>
     > &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>,
+          Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>,
           TError,
-          Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>
+          Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>
         >,
         "initialData"
       >;
@@ -1707,23 +1711,23 @@ export function useEstadisticasPlataYRiesgo<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>, TError>;
 };
-/** @summary Plata Y Riesgo */
-export function useEstadisticasPlataYRiesgo<
-  TData = Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>,
+/** @summary Recaudo Y Riesgo */
+export function useEstadisticasRecaudoYRiesgo<
+  TData = Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>,
   TError = HTTPValidationError,
 >(
-  params?: EstadisticasPlataYRiesgoParams,
+  params?: EstadisticasRecaudoYRiesgoParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>, TError, TData>
     > &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>,
+          Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>,
           TError,
-          Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>
+          Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>
         >,
         "initialData"
       >;
@@ -1731,44 +1735,44 @@ export function useEstadisticasPlataYRiesgo<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>, TError>;
 };
-/** @summary Plata Y Riesgo */
-export function useEstadisticasPlataYRiesgo<
-  TData = Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>,
+/** @summary Recaudo Y Riesgo */
+export function useEstadisticasRecaudoYRiesgo<
+  TData = Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>,
   TError = HTTPValidationError,
 >(
-  params?: EstadisticasPlataYRiesgoParams,
+  params?: EstadisticasRecaudoYRiesgoParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>, TError>;
 };
-/** @summary Plata Y Riesgo */
-export function useEstadisticasPlataYRiesgo<
-  TData = Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>,
+/** @summary Recaudo Y Riesgo */
+export function useEstadisticasRecaudoYRiesgo<
+  TData = Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>,
   TError = HTTPValidationError,
 >(
-  params?: EstadisticasPlataYRiesgoParams,
+  params?: EstadisticasRecaudoYRiesgoParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>, TError>;
 } {
-  const queryOptions = getEstadisticasPlataYRiesgoQueryOptions(params, options);
+  const queryOptions = getEstadisticasRecaudoYRiesgoQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasPlataYRiesgo>>, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estadisticasRecaudoYRiesgo>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

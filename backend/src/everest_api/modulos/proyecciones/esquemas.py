@@ -55,7 +55,7 @@ class Base(BaseModel):
     descuentos_pct: Decimal = Field(description="Puntos de margen que se van en descuentos")
     ticket_promedio: Decimal
     ventas_por_mes: Decimal
-    clientas_por_mes: Decimal
+    clientes_por_mes: Decimal
     dias_con_ventas_por_mes: Decimal
     gastos_fijos: Decimal
     gastos_fijos_adicionales: Decimal
@@ -116,7 +116,7 @@ class EstadoDeResultados(BaseModel):
     mes: str
     en_curso: bool
     numero_ventas: int
-    clientas: int
+    clientes: int
     ventas_brutas: Decimal = Field(description="A precio de lista")
     descuentos: Decimal
     devoluciones: Decimal
@@ -193,7 +193,7 @@ class MesDeCaja(BaseModel):
     abonos_de_cartera: Decimal
     pagos_a_proveedores: Decimal
     gastos: Decimal
-    otros: Decimal = Field(description="Reembolsos: + de proveedores, − a clientas")
+    otros: Decimal = Field(description="Reembolsos: + de proveedores, − a clientes")
     flujo_del_mes: Decimal
     caja_al_cerrar: Decimal | None
 

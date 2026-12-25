@@ -16,7 +16,7 @@ export interface PuntoDePartida {
   ticket_promedio: string;
   caja_hoy: string | null;
   meta_mensual: string;
-  dormidas: number;
+  inactivos: number;
   proveedor: ProveedorActual;
   retiro_mensual: string;
   suficiente: boolean;

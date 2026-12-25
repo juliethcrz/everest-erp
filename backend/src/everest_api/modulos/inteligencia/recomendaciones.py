@@ -23,7 +23,7 @@ from everest_api.modulos.configuracion.servicio import obtener_empresa
 from everest_api.modulos.documentos import servicio as documentos
 from everest_api.modulos.documentos.pdf import pesos
 from everest_api.modulos.estadisticas import productos as estadisticas
-from everest_api.modulos.estadisticas.clientas import historias
+from everest_api.modulos.estadisticas.clientes import historias
 from everest_api.modulos.estadisticas.esquemas import EstadoRotacion, OrdenProductos
 from everest_api.modulos.estadisticas.periodo import NOMBRES_MES, Rango, Vista
 from everest_api.modulos.estadisticas.ventas import estacionalidad
@@ -31,11 +31,11 @@ from everest_api.modulos.finanzas.resultado import BOGOTA, CERO, Periodo, porcen
 from everest_api.modulos.inteligencia import servicio as simuladores
 from everest_api.modulos.inteligencia.esquemas import (
     CambioDePrecio,
-    ClientaPorCobrar,
-    ClientaPorRecuperar,
+    ClientePorCobrar,
+    ClientePorRecuperar,
     EfectoPrecio,
+    PerfilDeRiesgo,
     Prioridad,
-    Prudencia,
     Recomendacion,
     TipoRecomendacion,
 )
@@ -45,7 +45,7 @@ from everest_api.modulos.terceros.modelos import Tercero
 from everest_api.modulos.ventas.modelos import EstadoVenta, ItemVenta, Venta
 
 UNO = Decimal(1)
-# Una clienta con ritmo se está enfriando cuando pasa de 1,5 veces su ritmo (y al menos
+# Un cliente con ritmo se está enfriando cuando pasa de 1,5 veces su ritmo (y al menos
 # 15 días más); después de 180 días ya se considera perdida y es otra campaña
 COMPRAS_PARA_TENER_RITMO = 3
 DIAS_PERDIDA = 180
@@ -55,7 +55,7 @@ PUNTOS_CAIDA_MARGEN = Decimal(3)
 PUNTOS_BAJO_OBJETIVO = Decimal(2)
 PROBABILIDAD_SIN_HISTORIAL = Decimal("0.7")
 MORA_MAXIMA_QUE_PESA = 90
-CONCENTRACION_CLIENTAS = Decimal(35)
+CONCENTRACION_CLIENTES = Decimal(35)
 CONCENTRACION_PRODUCTOS = Decimal(50)
 CONCENTRACION_PROVEEDOR = Decimal(70)
 ORDEN_PRIORIDAD = {Prioridad.ALTA: 0, Prioridad.MEDIA: 1, Prioridad.BAJA: 2}
@@ -66,10 +66,10 @@ def _rango(desde: datetime, hasta: datetime | None = None) -> Rango:
     return Rango(Vista.TODO, Periodo(desde.date(), fin), None, False, "")
 
 
-# --- Clientas valiosas que se están enfriando (RF-111) ---------------------------
+# --- Clientes valiosas que se están enfriando (RF-111) ---------------------------
 
 
-def clientas_por_recuperar(sesion: Session) -> list[ClientaPorRecuperar]:
+def clientes_por_recuperar(sesion: Session) -> list[ClientePorRecuperar]:
     todas = historias(sesion)
     agregados = metricas.agregados(sesion)
     candidatas = []
@@ -99,7 +99,7 @@ def clientas_por_recuperar(sesion: Session) -> list[ClientaPorRecuperar]:
         except ErrorDeNegocio:
             pass  # sin celular: aparece igual, pero sin el botón de WhatsApp
         salida.append(
-            ClientaPorRecuperar(
+            ClientePorRecuperar(
                 cliente_id=cliente_id,
                 nombre=persona.nombre,
                 segmento=rfm.segmentar(dias, agregado.compras_ultimo_anio).value,
@@ -122,7 +122,7 @@ def clientas_por_recuperar(sesion: Session) -> list[ClientaPorRecuperar]:
 def probabilidad_de_pago(sesion: Session, ids: list[uuid.UUID]) -> dict[uuid.UUID, Decimal]:
     """Qué tan probable es que pague a tiempo, según las deudas que ya terminó de pagar.
 
-    La deuda que se está evaluando no cuenta: si contara, toda clienta con algo vencido
+    La deuda que se está evaluando no cuenta: si contara, toda cliente con algo vencido
     saldría con probabilidad cero. Se suaviza hacia el 70 % (como si tuviera dos deudas
     más de prueba) para que un solo caso no la mande a 0 % o a 100 %.
     """
@@ -155,7 +155,7 @@ def probabilidad_de_pago(sesion: Session, ids: list[uuid.UUID]) -> dict[uuid.UUI
     }
 
 
-def cobrar_hoy(sesion: Session) -> list[ClientaPorCobrar]:
+def cobrar_hoy(sesion: Session) -> list[ClientePorCobrar]:
     """La cartera en el orden en que conviene cobrarla.
 
     Pesa el saldo, cuánto lleva vencido (hasta 90 días: más allá la mora ya no dice más) y
@@ -167,18 +167,18 @@ def cobrar_hoy(sesion: Session) -> list[ClientaPorCobrar]:
             CuentaPorCobrar.cliente_id, CuentaPorCobrar.saldo, CuentaPorCobrar.fecha_vencimiento
         ).where(CuentaPorCobrar.estado == EstadoCuenta.PENDIENTE, CuentaPorCobrar.saldo > 0)
     ).all()
-    por_clienta: dict[uuid.UUID, list[tuple[Decimal, int]]] = defaultdict(list)
+    por_cliente: dict[uuid.UUID, list[tuple[Decimal, int]]] = defaultdict(list)
     for cliente_id, saldo, vence in cuentas:
-        por_clienta[cliente_id].append((saldo, (dia - vence).days))
-    if not por_clienta:
+        por_cliente[cliente_id].append((saldo, (dia - vence).days))
+    if not por_cliente:
         return []
-    ids = list(por_clienta)
+    ids = list(por_cliente)
     probabilidades = probabilidad_de_pago(sesion, ids)
     nombres = dict(
         sesion.execute(select(Tercero.id, Tercero.nombre).where(Tercero.id.in_(ids))).all()
     )
     salida = []
-    for cliente_id, deudas in por_clienta.items():
+    for cliente_id, deudas in por_cliente.items():
         saldo = sum((s for s, _ in deudas), CERO)
         vencido = sum((s for s, d in deudas if d > 0), CERO)
         mora = max((d for _, d in deudas), default=0)
@@ -189,7 +189,7 @@ def cobrar_hoy(sesion: Session) -> list[ClientaPorCobrar]:
         except ErrorDeNegocio:
             url = None
         salida.append(
-            ClientaPorCobrar(
+            ClientePorCobrar(
                 cliente_id=cliente_id,
                 nombre=nombres[cliente_id],
                 saldo=saldo,
@@ -209,14 +209,18 @@ def cobrar_hoy(sesion: Session) -> list[ClientaPorCobrar]:
 
 def _efecto(cambio: Decimal, volumen: Decimal | None) -> EfectoPrecio:
     if volumen is None:
-        return EfectoPrecio.NEUTRO
+        return EfectoPrecio.SIN_EFECTO
     if cambio > 0:
         if volumen >= 0:
-            return EfectoPrecio.PODIAS_SUBIR_MAS
-        return EfectoPrecio.NEUTRO if volumen >= -CAIDA_TOLERABLE else EfectoPrecio.TE_PASASTE
+            return EfectoPrecio.MARGEN_SIN_APROVECHAR
+        return (
+            EfectoPrecio.SIN_EFECTO
+            if volumen >= -CAIDA_TOLERABLE
+            else EfectoPrecio.CAIDA_DE_VOLUMEN
+        )
     if volumen > CAIDA_TOLERABLE:
-        return EfectoPrecio.BAJASTE_Y_FUNCIONO
-    return EfectoPrecio.BAJASTE_SIN_EFECTO
+        return EfectoPrecio.REDUCCION_EFECTIVA
+    return EfectoPrecio.REDUCCION_SIN_EFECTO
 
 
 def cambios_de_precio(sesion: Session) -> list[CambioDePrecio]:
@@ -291,30 +295,30 @@ def _cobrar(sesion: Session) -> list[Recomendacion]:
         Recomendacion(
             tipo=TipoRecomendacion.COBRAR,
             prioridad=Prioridad.ALTA,
-            titulo=f"Cobrar hoy a {len(lista)} clientas con deuda vencida",
-            dato=f"{pesos(vencido)} vencidos. Empieza por {primera.nombre}: "
+            titulo=f"Cartera vencida: {len(lista)} clientes con saldo en mora",
+            dato=f"{pesos(vencido)} vencidos. Prioridad: {primera.nombre}, "
             f"{pesos(primera.vencido)} con {primera.dias_de_mora} días de mora.",
             impacto=vencido,
-            accion="Ver a quién cobrar",
+            accion="Ver gestión de cobro",
             enlace="/inteligencia/cobrar",
         )
     ]
 
 
 def _recuperar(sesion: Session) -> list[Recomendacion]:
-    lista = clientas_por_recuperar(sesion)
+    lista = clientes_por_recuperar(sesion)
     if not lista:
         return []
     al_mes = sum((c.compra_mensual for c in lista), CERO)
     return [
         Recomendacion(
-            tipo=TipoRecomendacion.CLIENTAS_POR_RECUPERAR,
+            tipo=TipoRecomendacion.CLIENTES_POR_RECUPERAR,
             prioridad=Prioridad.ALTA,
-            titulo=f"Escribirle a {len(lista)} clientas que se están enfriando",
+            titulo=f"{len(lista)} clientes superaron su frecuencia habitual de compra",
             dato=f"Compraban {pesos(al_mes)} al mes entre todas y ya pasaron su ritmo "
             "habitual. Todavía te tienen presente.",
             impacto=al_mes,
-            accion="Ver los mensajes listos",
+            accion="Ver clientes inactivos",
             enlace="/inteligencia/recuperar",
         )
     ]
@@ -329,8 +333,8 @@ def _pedir_antes_del_pico(sesion: Session) -> list[Recomendacion]:
         Recomendacion(
             tipo=TipoRecomendacion.PEDIR_ANTES_DEL_PICO,
             prioridad=Prioridad.ALTA,
-            titulo=f"Pedir {c.categoria.lower()} antes de {NOMBRES_MES[c.mes_pico - 1]}",
-            dato=f"{NOMBRES_MES[c.mes_pico - 1].capitalize()} es su mejor mes: lo que no "
+            titulo=f"Reposición de {c.categoria.lower()} antes de {NOMBRES_MES[c.mes_pico - 1]}",
+            dato=f"{NOMBRES_MES[c.mes_pico - 1].capitalize()} es su temporada alta: los pedidos "
             "esté pedido ahora llega tarde.",
             impacto=None,
             accion="Ver sugerencias de compra",
@@ -345,15 +349,16 @@ def _estancados(sesion: Session) -> list[Recomendacion]:
     quietos = [
         p
         for p in estadisticas.inventario(sesion).productos
-        if p.estado == EstadoRotacion.NO_ROTA and p.plata_quieta > 0
+        if p.estado == EstadoRotacion.SIN_ROTACION and p.inventario_inmovilizado > 0
     ]
     return [
         Recomendacion(
             tipo=TipoRecomendacion.PRODUCTO_ESTANCADO,
             prioridad=Prioridad.MEDIA,
             titulo=f"Liquidar {p.nombre}",
-            dato=f"{pesos(p.plata_quieta)} llevan más de 90 días quietos en la bodega.",
-            impacto=p.plata_quieta,
+            dato=f"{pesos(p.inventario_inmovilizado)} con más de 90 días en inventario sin "
+            "rotación.",
+            impacto=p.inventario_inmovilizado,
             accion="Ver en inventario",
             enlace=f"/inventario?producto={p.producto_id}",
         )
@@ -388,9 +393,9 @@ def _caida_de_margen(sesion: Session) -> list[Recomendacion]:
             Recomendacion(
                 tipo=TipoRecomendacion.CAIDA_DE_MARGEN,
                 prioridad=Prioridad.MEDIA,
-                titulo=f"El margen de {nombre.lower()} está bajando",
+                titulo=f"Caída del margen en {nombre.lower()}",
                 dato=f"Pasó de {previo.margen_pct} % a {actual.margen_pct} % en el último "
-                "mes. Revisa descuentos y costos de compra.",
+                "mes. Revisar descuentos y costos de compra.",
                 impacto=None,
                 accion="Ver productos",
                 enlace="/estadisticas#productos",
@@ -436,9 +441,10 @@ def _ajustes_de_precio(sesion: Session) -> list[Recomendacion]:
             tipo=TipoRecomendacion.AJUSTE_DE_PRECIO,
             prioridad=Prioridad.MEDIA,
             titulo=f"Revisar el precio de {nombre} ({sku})",
-            dato=f"Con el último costo deja {margen.quantize(Decimal('0.1'))} %, bajo tu "
-            f"objetivo de {objetivo} %. A {pesos(sugerido)} volvería al objetivo "
-            f"(hoy está a {pesos(precio)}).",
+            dato=f"Con el último costo el margen es {margen.quantize(Decimal('0.1'))} %, por "
+            "debajo del "
+            f"objetivo de {objetivo} %. Precio sugerido: {pesos(sugerido)} "
+            f"(actual: {pesos(precio)}).",
             impacto=None,
             accion="Ir al producto",
             enlace=f"/catalogo?sku={sku}",
@@ -454,27 +460,28 @@ def _efecto_de_precios(sesion: Session) -> list[Recomendacion]:
         if c.variante_id in vistos:
             continue  # solo el cambio más reciente de cada producto
         vistos.add(c.variante_id)
-        if c.efecto == EfectoPrecio.PODIAS_SUBIR_MAS:
+        if c.efecto == EfectoPrecio.MARGEN_SIN_APROVECHAR:
             salida.append(
                 Recomendacion(
                     tipo=TipoRecomendacion.ESPACIO_PARA_SUBIR,
                     prioridad=Prioridad.BAJA,
-                    titulo=f"Hay espacio para subir {c.nombre}",
-                    dato=f"Lo subiste {c.cambio_pct} % y pasó de {c.unidades_mes_antes} a "
-                    f"{c.unidades_mes_despues} unidades al mes: no te comparan en precio.",
+                    titulo=f"Margen de aumento en {c.nombre}",
+                    dato=f"Tras un aumento de {c.cambio_pct} %, el volumen pasó de "
+                    f"{c.unidades_mes_antes} "
+                    f"a {c.unidades_mes_despues} unidades al mes: demanda poco sensible al precio.",
                     impacto=None,
                     accion="Ir al producto",
                     enlace=f"/catalogo?sku={c.sku}",
                 )
             )
-        elif c.efecto == EfectoPrecio.TE_PASASTE:
+        elif c.efecto == EfectoPrecio.CAIDA_DE_VOLUMEN:
             salida.append(
                 Recomendacion(
                     tipo=TipoRecomendacion.PRECIO_DEMASIADO_ALTO,
                     prioridad=Prioridad.MEDIA,
-                    titulo=f"{c.nombre} se vende menos desde que subió",
-                    dato=f"Subió {c.cambio_pct} % y el volumen cayó {abs(c.volumen_pct or 0)} %. "
-                    "Ahí sí te comparan con otros.",
+                    titulo=f"Caída de volumen en {c.nombre} tras el aumento",
+                    dato=f"Aumento de {c.cambio_pct} % con una caída de volumen de "
+                    f"{abs(c.volumen_pct or 0)} %: demanda sensible al precio.",
                     impacto=None,
                     accion="Ir al producto",
                     enlace=f"/catalogo?sku={c.sku}",
@@ -487,7 +494,7 @@ def _cupos(sesion: Session) -> list[Recomendacion]:
     """Cupos asignados que su forma de pagar no respalda (RF-119)."""
     revisar = [
         c
-        for c in simuladores.cupos(sesion, Prudencia.NORMAL)
+        for c in simuladores.cupos(sesion, PerfilDeRiesgo.MODERADO)
         if c.cupo_actual > 0 and (c.en_mora or c.cupo_actual > c.cupo_sugerido * Decimal("1.5"))
     ]
     if not revisar:
@@ -497,8 +504,8 @@ def _cupos(sesion: Session) -> list[Recomendacion]:
         Recomendacion(
             tipo=TipoRecomendacion.REVISAR_CUPO,
             prioridad=Prioridad.MEDIA,
-            titulo=f"Revisar el cupo de {len(revisar)} clientas",
-            dato=f"{nombres}: su cupo es mayor de lo que respalda su forma de pagar.",
+            titulo=f"Cupos de crédito por revisar: {len(revisar)} clientes",
+            dato=f"{nombres}: el cupo asignado supera lo que respalda su comportamiento de pago.",
             impacto=sum((c.cupo_actual - c.cupo_sugerido for c in revisar), CERO),
             accion="Ver cupos sugeridos",
             enlace="/inteligencia#cupos",
@@ -507,30 +514,29 @@ def _cupos(sesion: Session) -> list[Recomendacion]:
 
 
 def _concentracion(sesion: Session) -> list[Recomendacion]:
-    """Pocas clientas, productos o proveedores con demasiado peso (RF-120)."""
+    """Pocas clientes, productos o proveedores con demasiado peso (RF-120)."""
     hace_un_anio = datetime.now(BOGOTA) - timedelta(days=365)
     salida = []
 
-    por_clienta = sorted(
+    por_cliente = sorted(
         (
             sum((v for d, v in h.compras if d >= hace_un_anio.date()), CERO)
             for h in historias(sesion).values()
         ),
         reverse=True,
     )
-    total = sum(por_clienta, CERO)
-    top = porcentaje(sum(por_clienta[:4], CERO), total)
-    if len(por_clienta) > 4 and top >= CONCENTRACION_CLIENTAS:
+    total = sum(por_cliente, CERO)
+    top = porcentaje(sum(por_cliente[:4], CERO), total)
+    if len(por_cliente) > 4 and top >= CONCENTRACION_CLIENTES:
         salida.append(
             Recomendacion(
                 tipo=TipoRecomendacion.CONCENTRACION,
                 prioridad=Prioridad.BAJA,
-                titulo="Tus ventas dependen de pocas clientas",
-                dato=f"El {top} % de lo vendido en el año viene de 4 clientas. "
-                "Si una se va, se nota.",
+                titulo="Concentración de ventas en pocos clientes",
+                dato=f"4 clientes generan el {top} % de las ventas del año.",
                 impacto=None,
-                accion="Ver clientas",
-                enlace="/estadisticas#clientas",
+                accion="Ver clientes",
+                enlace="/estadisticas#clientes",
             )
         )
 
@@ -542,8 +548,8 @@ def _concentracion(sesion: Session) -> list[Recomendacion]:
                 Recomendacion(
                     tipo=TipoRecomendacion.CONCENTRACION,
                     prioridad=Prioridad.BAJA,
-                    titulo="Tres productos sostienen el negocio",
-                    dato=f"{', '.join(p.nombre for p in productos.productos[:3])} son el "
+                    titulo="Concentración de ventas en tres productos",
+                    dato=f"{', '.join(p.nombre for p in productos.productos[:3])} generan el "
                     f"{top_productos} % de las ventas del año.",
                     impacto=None,
                     accion="Ver productos",
@@ -566,9 +572,9 @@ def _concentracion(sesion: Session) -> list[Recomendacion]:
                 Recomendacion(
                     tipo=TipoRecomendacion.CONCENTRACION,
                     prioridad=Prioridad.BAJA,
-                    titulo=f"Dependes casi solo de {compras[0][0]}",
-                    dato=f"Es el {peso} % de lo que compraste en el año. Un retraso suyo "
-                    "te deja sin mercancía.",
+                    titulo=f"Concentración de compras en {compras[0][0]}",
+                    dato=f"{peso} % de las compras del año. Un retraso en sus entregas "
+                    "compromete el abastecimiento.",
                     impacto=None,
                     accion="Comparar proveedores",
                     enlace="/inteligencia#proveedor",
@@ -589,8 +595,8 @@ def _datos_incompletos(sesion: Session) -> list[Recomendacion]:
                     Tercero.municipio_codigo.is_(None),
                 )
             ),
-            "clientas sin municipio",
-            "No aparecen en el mapa ni en el análisis por territorio.",
+            "clientes sin municipio",
+            "Quedan fuera del mapa y del análisis territorial.",
             "/clientes?sin_municipio=true",
         ),
         (
@@ -598,7 +604,7 @@ def _datos_incompletos(sesion: Session) -> list[Recomendacion]:
                 select(func.count()).where(Variante.activo.is_(True), Variante.stock_minimo == 0)
             ),
             "productos sin stock mínimo",
-            "El sistema no puede avisarte cuándo pedirlos.",
+            "Sin stock mínimo, el sistema no genera alertas de reposición.",
             "/inventario?sin_minimo=true",
         ),
         (
@@ -610,7 +616,7 @@ def _datos_incompletos(sesion: Session) -> list[Recomendacion]:
                 )
             ),
             "ventas sin costo",
-            "Inflan el margen: parece que esas ventas dejaron el 100 %.",
+            "Distorsionan el margen: esas ventas figuran con utilidad del 100 %.",
             "/ventas?sin_costo=true",
         ),
         (
@@ -623,7 +629,7 @@ def _datos_incompletos(sesion: Session) -> list[Recomendacion]:
                 )
             ),
             "categorías vacías",
-            "Aparecen en los filtros y en las estadísticas sin nada adentro.",
+            "Aparecen en filtros y estadísticas sin productos asociados.",
             "/catalogo/categorias",
         ),
     ]

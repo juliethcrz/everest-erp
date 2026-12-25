@@ -60,15 +60,15 @@ export function Abono({ inicial, alCerrar }: Props) {
       void consultas.invalidateQueries();
     },
     onError: (error) => {
-      toast.error(error instanceof ErrorApi ? error.message : "No se pudo registrar el abono");
+      toast.error(error instanceof ErrorApi ? error.message : "No fue posible registrar el abono");
     },
   });
   const falta = !deudor
-    ? "Elige el cliente"
+    ? "Seleccione el cliente"
     : valor <= 0
-      ? "Indica el valor"
+      ? "Indique el valor"
       : valor > deuda
-        ? `Debe ${pesos(deuda)}: no se recibe más`
+        ? `El valor supera el saldo de ${pesos(deuda)}`
         : null;
 
   return (
@@ -87,7 +87,7 @@ export function Abono({ inicial, alCerrar }: Props) {
             <>
               <Dialog.Title className="text-lg font-medium">Registrar abono</Dialog.Title>
               <Dialog.Description className="mt-1 text-sm text-muted-foreground">
-                Se aplica primero a la deuda más antigua. Queda el recibo para enviarle.
+                Se aplica primero a la deuda más antigua y genera un recibo para el cliente.
               </Dialog.Description>
               <form
                 className="mt-5 grid gap-4"
@@ -101,7 +101,7 @@ export function Abono({ inicial, alCerrar }: Props) {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{deudor.nombre}</p>
                       <p className="text-xs text-muted-foreground">
-                        Debe {pesos(deudor.deuda)}
+                        Saldo: {pesos(deudor.deuda)}
                         {aNumero(deudor.vencido) > 0 && (
                           <span className="text-[#c23030] dark:text-destructive">
                             {" "}
@@ -133,7 +133,7 @@ export function Abono({ inicial, alCerrar }: Props) {
                         onChange={(e) => {
                           setTexto(e.target.value);
                         }}
-                        placeholder="Nombre o celular de quien paga…"
+                        placeholder="Nombre o celular del cliente…"
                         autoFocus
                         className="min-w-0 flex-1 bg-transparent outline-none"
                       />
@@ -151,7 +151,7 @@ export function Abono({ inicial, alCerrar }: Props) {
                             >
                               <span className="truncate">{d.nombre}</span>
                               <span className="shrink-0 text-xs text-muted-foreground">
-                                debe {pesos(d.deuda)}
+                                saldo {pesos(d.deuda)}
                               </span>
                             </button>
                           </li>
@@ -160,7 +160,7 @@ export function Abono({ inicial, alCerrar }: Props) {
                     )}
                     {opciones.data?.elementos.length === 0 && (
                       <p className="mt-2 text-xs text-muted-foreground">
-                        Nadie con deuda coincide.
+                        Ningún cliente con saldo coincide con la búsqueda.
                       </p>
                     )}
                   </div>
@@ -193,7 +193,7 @@ export function Abono({ inicial, alCerrar }: Props) {
                           }}
                           className="rounded-full border bg-card px-3 py-1 text-xs hover:bg-muted"
                         >
-                          Lo vencido · {pesos(deudor.vencido)}
+                          Saldo vencido · {pesos(deudor.vencido)}
                         </button>
                       )}
                       <button
@@ -203,7 +203,7 @@ export function Abono({ inicial, alCerrar }: Props) {
                         }}
                         className="rounded-full border bg-card px-3 py-1 text-xs hover:bg-muted"
                       >
-                        Todo · {pesos(deuda)}
+                        Saldo total · {pesos(deuda)}
                       </button>
                     </div>
                   )}
@@ -255,11 +255,11 @@ export function Abono({ inicial, alCerrar }: Props) {
                   <p className="rounded-xl bg-muted px-3.5 py-2.5 text-[13px]">
                     {valor === deuda ? (
                       <>
-                        Queda <b>a paz y salvo</b>.
+                        La cuenta queda <b>a paz y salvo</b>.
                       </>
                     ) : (
                       <>
-                        Seguirá debiendo <b>{pesos(deuda - valor)}</b>.
+                        Saldo pendiente después del abono: <b>{pesos(deuda - valor)}</b>.
                       </>
                     )}
                   </p>
@@ -321,11 +321,9 @@ function ReciboListo({
           </li>
         ))}
         <li className="flex justify-between gap-3 border-t py-2.5 text-sm font-medium">
-          <span>Sigue debiendo</span>
+          <span>Saldo pendiente</span>
           <span>
-            {aNumero(recibo.deuda_restante) > 0
-              ? pesos(recibo.deuda_restante)
-              : "Nada: a paz y salvo"}
+            {aNumero(recibo.deuda_restante) > 0 ? pesos(recibo.deuda_restante) : "A paz y salvo"}
           </span>
         </li>
       </ul>
@@ -334,7 +332,7 @@ function ReciboListo({
           type="button"
           onClick={() => {
             abrirArchivo(getDocumentosReciboUrl(recibo.id)).catch(() => {
-              toast.error("No se pudo abrir el recibo");
+              toast.error("No fue posible abrir el recibo");
             });
           }}
           className="inline-flex h-11 items-center justify-center gap-2 rounded-full border bg-card text-sm hover:bg-muted"
@@ -354,7 +352,7 @@ function ReciboListo({
           </a>
         ) : (
           <span className="inline-flex h-11 items-center justify-center rounded-full bg-muted px-3 text-xs text-muted-foreground">
-            {whatsapp.data ? "No autorizó WhatsApp" : "Preparando mensaje…"}
+            {whatsapp.data ? "Sin autorización de WhatsApp" : "Preparando mensaje…"}
           </span>
         )}
       </div>

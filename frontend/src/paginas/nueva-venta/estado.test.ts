@@ -61,8 +61,8 @@ describe("lo que falta para confirmar", () => {
   it("sin cliente ni productos", () => {
     const b = { ...BORRADOR_VACIO };
     expect(pendientes(b, cuentas(b, 0, 0), null, true)).toEqual([
-      "Elige el cliente",
-      "Agrega al menos un producto",
+      "Seleccione el cliente",
+      "Agregue al menos un producto",
     ]);
   });
 
@@ -86,7 +86,7 @@ describe("lo que falta para confirmar", () => {
       ],
     });
     expect(pendientes(b, cuentas(b, 100000, 0), cliente, true)).toContain(
-      "Los dos pagos deben sumar lo que se cobra",
+      "Los dos pagos deben sumar el total a recaudar",
     );
   });
 });

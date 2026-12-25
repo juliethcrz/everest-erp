@@ -16,7 +16,7 @@ export interface TerritorioEstadistica {
   total_departamentos: number;
   municipios_con_ventas: number;
   total_municipios: number;
-  clientas_sin_municipio: number;
+  clientes_sin_municipio: number;
   departamentos: DepartamentoEstadistica[];
   municipios: MunicipioEstadistica[];
   vecinos_sin_tocar: MunicipioSinTocar[];

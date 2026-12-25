@@ -14,9 +14,9 @@ import { Proveedores } from "@/paginas/acceso/Proveedores";
 import { destinoSeguro, ingresar } from "@/sesion/acciones";
 
 const AVISOS: Record<string, string> = {
-  "contrasena-cambiada": "Cambiaste tu contraseña. Ingresa de nuevo con la nueva.",
-  "contrasena-restablecida": "Listo, ya tienes contraseña nueva. Ingresa con ella.",
-  "sesion-vencida": "Tu sesión se cerró. Ingresa de nuevo para continuar.",
+  "contrasena-cambiada": "Contraseña actualizada. Ingrese con la nueva contraseña.",
+  "contrasena-restablecida": "Contraseña restablecida. Ingrese con la nueva contraseña.",
+  "sesion-vencida": "La sesión finalizó. Ingrese de nuevo para continuar.",
 };
 
 export function Ingreso() {
@@ -44,7 +44,7 @@ export function Ingreso() {
   const textoAviso = aviso ? AVISOS[aviso] : undefined;
 
   return (
-    <PantallaDeAcceso titulo="Bienvenido de nuevo" descripcion="Inicia sesión para continuar">
+    <PantallaDeAcceso titulo="Bienvenido de nuevo" descripcion="Inicie sesión para continuar">
       <form noValidate onSubmit={(e) => void enviar(e)} className="grid grid-cols-1 gap-[15px]">
         {textoAviso && !error && <Mensaje tipo="exito">{textoAviso}</Mensaje>}
         {error && <Mensaje tipo="error">{error}</Mensaje>}
@@ -75,7 +75,7 @@ export function Ingreso() {
             Recordarme
           </label>
           <Link to="/recuperar" className="text-enlace hover:underline">
-            ¿Olvidaste tu contraseña?
+            ¿Olvidó su contraseña?
           </Link>
         </div>
         <BotonAcceso type="submit" disabled={isSubmitting}>

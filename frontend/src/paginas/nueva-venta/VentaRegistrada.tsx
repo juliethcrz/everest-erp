@@ -39,15 +39,15 @@ export function VentaRegistrada({ venta, cupoDisponible, vence, alNuevaVenta }: 
       clase: "bg-muted",
     },
     {
-      titulo: "Pagó hoy",
+      titulo: "Pagado hoy",
       valor: pesos(pagadoHoy),
-      nota: comoPago || "Nada todavía",
+      nota: comoPago || "Sin pago",
       clase: "bg-[#e9f6ef] text-[#1f7a45] dark:bg-exito/15 dark:text-exito",
     },
     ...(fiado > 0
       ? [
           {
-            titulo: "Queda a crédito",
+            titulo: "Saldo a crédito",
             valor: pesos(fiado),
             nota: vence ? `Vence el ${vence}` : "En Cartera",
             clase:
@@ -98,7 +98,7 @@ export function VentaRegistrada({ venta, cupoDisponible, vence, alNuevaVenta }: 
             <p className="truncate text-base font-medium">{venta.cliente_nombre}</p>
             {fiado > 0 && cupoDisponible !== null && (
               <p className="mt-0.5 text-[13px] text-muted-foreground">
-                Le quedan {pesos(Math.max(0, cupoDisponible - fiado))} de cupo
+                Cupo disponible: {pesos(Math.max(0, cupoDisponible - fiado))}
               </p>
             )}
           </div>
@@ -152,7 +152,7 @@ export function VentaRegistrada({ venta, cupoDisponible, vence, alNuevaVenta }: 
             type="button"
             onClick={() => {
               abrirComprobante(venta.id).catch(() => {
-                toast.error("No se pudo abrir el comprobante");
+                toast.error("No fue posible abrir el comprobante");
               });
             }}
             className="inline-flex h-12 items-center justify-center gap-2 rounded-full border bg-card text-sm font-medium hover:bg-muted"
@@ -172,7 +172,9 @@ export function VentaRegistrada({ venta, cupoDisponible, vence, alNuevaVenta }: 
             </a>
           ) : (
             <span className="inline-flex h-12 items-center justify-center rounded-full bg-muted px-4 text-center text-xs text-muted-foreground">
-              {whatsapp.data ? "No autorizó mensajes por WhatsApp" : "Preparando el mensaje…"}
+              {whatsapp.data
+                ? "Sin autorización de mensajes por WhatsApp"
+                : "Preparando el mensaje…"}
             </span>
           )}
           <button
@@ -189,7 +191,7 @@ export function VentaRegistrada({ venta, cupoDisponible, vence, alNuevaVenta }: 
           <Link to={HISTORIAL} className="underline underline-offset-4">
             Ver en el historial de ventas
           </Link>
-          <span>El inventario ya bajó{fiado > 0 ? " y el crédito quedó en Cartera" : ""}.</span>
+          <span>Inventario actualizado{fiado > 0 ? " y crédito registrado en Cartera" : ""}.</span>
         </div>
       </div>
     </section>

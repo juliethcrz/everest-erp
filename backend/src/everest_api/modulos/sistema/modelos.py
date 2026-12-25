@@ -23,7 +23,7 @@ DESCRIPCION_MODULOS: dict[CodigoModulo, tuple[str, str]] = {
     ),
     CodigoModulo.ANALITICA: (
         "Analítica comercial",
-        "Estadísticas de ventas, productos, clientas y el mapa por municipio",
+        "Estadísticas de ventas, productos, clientes y el mapa por municipio",
     ),
     CodigoModulo.PLANEACION: (
         "Planeación financiera",

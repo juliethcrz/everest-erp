@@ -60,9 +60,9 @@ def test_el_libro_de_ventas_suma_con_formula_y_no_ejecuta_nombres(
     respuesta = _bajar(cliente, encabezados(*CONTADORA), "libro-de-ventas?formato=EXCEL")
 
     hoja = load_workbook(io.BytesIO(respuesta.content)).worksheets[0]
-    assert [hoja.cell(5, j).value for j in (1, 3, 9)] == ["Número", "Clienta", "Total"]
-    clientas = {hoja.cell(i, 3).value: hoja.cell(i, 3).data_type for i in (6, 7)}
-    assert clientas['=HYPERLINK("http://x.co","clic")'] == "s"  # texto, no fórmula
+    assert [hoja.cell(5, j).value for j in (1, 3, 9)] == ["Número", "Cliente", "Total"]
+    clientes = {hoja.cell(i, 3).value: hoja.cell(i, 3).data_type for i in (6, 7)}
+    assert clientes['=HYPERLINK("http://x.co","clic")'] == "s"  # texto, no fórmula
     assert hoja.cell(8, 1).value == "TOTAL"
     assert hoja.cell(8, 9).value == "=SUBTOTAL(9,I6:I7)"
     mes = datetime.now(BOGOTA).strftime("%Y-%m")
@@ -119,7 +119,7 @@ def test_resumen_del_mes(
 ) -> None:
     resumen = _bajar(cliente, encabezados(*CONTADORA), "resumen").json()
 
-    assert (resumen["vendido"], resumen["numero_ventas"], resumen["clientas"]) == (
+    assert (resumen["vendido"], resumen["numero_ventas"], resumen["clientes"]) == (
         "295000.00",
         2,
         2,

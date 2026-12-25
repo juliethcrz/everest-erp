@@ -13,7 +13,7 @@ export interface EstadoDeResultados {
   mes: string;
   en_curso: boolean;
   numero_ventas: number;
-  clientas: number;
+  clientes: number;
   /** A precio de lista */
   ventas_brutas: string;
   descuentos: string;

@@ -102,7 +102,7 @@ export function DetalleVenta({ venta, compacto }: { venta: VentaResumen; compact
           className={cn(BOTON, "border bg-card hover:bg-muted")}
           onClick={() => {
             abrirComprobante(venta.id).catch(() => {
-              toast.error("No se pudo abrir el comprobante");
+              toast.error("No fue posible abrir el comprobante");
             });
           }}
         >
@@ -148,8 +148,8 @@ export function DetalleVenta({ venta, compacto }: { venta: VentaResumen; compact
       </div>
       {whatsapp.data && !whatsapp.data.autoriza_tratamiento_datos && !anulada && (
         <p className="text-xs text-[#a25e0b] dark:text-alerta">
-          Este cliente no ha autorizado el tratamiento de sus datos: envía el mensaje solo si él te
-          lo pidió.
+          El cliente no ha autorizado el tratamiento de sus datos. Enviar el mensaje solo si lo
+          solicitó.
         </p>
       )}
       {puedeAnular && <AnularVenta venta={venta} abierto={anulando} alCambiar={setAnulando} />}

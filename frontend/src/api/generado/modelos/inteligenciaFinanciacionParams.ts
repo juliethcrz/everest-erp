@@ -5,7 +5,7 @@
  * OpenAPI spec version: 0.5.0
  */
 
-export type InteligenciaPrestamoParams = {
+export type InteligenciaFinanciacionParams = {
   monto: number | string;
   interes_mensual_pct: number | string;
   /**
@@ -18,5 +18,5 @@ export type InteligenciaPrestamoParams = {
    * @minimum 1
    * @maximum 24
    */
-  vueltas?: number;
+  rotaciones?: number;
 };

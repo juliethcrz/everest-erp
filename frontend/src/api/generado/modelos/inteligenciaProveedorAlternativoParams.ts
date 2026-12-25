@@ -5,7 +5,7 @@
  * OpenAPI spec version: 0.5.0
  */
 
-export type InteligenciaProveedorParams = {
+export type InteligenciaProveedorAlternativoParams = {
   descuento_pct: number | string;
   /**
    * @minimum 0

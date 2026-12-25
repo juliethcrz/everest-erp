@@ -76,7 +76,7 @@ def _agotados(sesion: Session) -> Alerta | None:
         tipo="STOCK_AGOTADO",
         severidad=Severidad.CRITICA,
         titulo="Stock agotado",
-        detalle=f"{agotados} productos que vendiste la semana pasada ya no tienen existencias.",
+        detalle=f"{agotados} productos con ventas la semana pasada están sin existencias.",
         accion="Pedir",
         enlace="/compras?vista=sugerencias",
     )
@@ -91,8 +91,8 @@ def _meta_en_riesgo(sesion: Session, dia: date) -> Alerta | None:
         tipo="META_EN_RIESGO",
         severidad=Severidad.ATENCION,
         titulo="Meta en riesgo",
-        detalle=f"Faltan {_pesos(meta.falta)} en {meta.dias_restantes} días: hay que vender "
-        f"{_pesos(necesario)} diarios y vas en {_pesos(meta.ritmo_actual_diario)}.",
+        detalle=f"Faltan {_pesos(meta.falta)} en {meta.dias_restantes} días: se requieren "
+        f"{_pesos(necesario)} diarios y el ritmo actual es {_pesos(meta.ritmo_actual_diario)}.",
         accion="Ver ventas",
         enlace="/ventas",
     )
@@ -115,13 +115,18 @@ def _cliente_dormido(sesion: Session) -> Alerta | None:
         return None
     _, dias_dormido, cada, cliente_id = max(dormidos)
     nombre = sesion.scalar(select(Tercero.nombre).where(Tercero.id == cliente_id))
-    otros = f" Hay {len(dormidos) - 1} más." if len(dormidos) > 1 else ""
+    otros = (
+        f" {len(dormidos) - 1} clientes adicionales en la misma situación."
+        if len(dormidos) > 1
+        else ""
+    )
     return Alerta(
         tipo="CLIENTE_DORMIDO",
         severidad=Severidad.ATENCION,
-        titulo="Cliente dormido",
-        detalle=f"{nombre}: {dias_dormido} días sin comprar. Suele volver cada {cada}.{otros}",
-        accion="Escribir",
+        titulo="Cliente inactivo",
+        detalle=f"{nombre}: {dias_dormido} días sin compras; frecuencia habitual: cada {cada} "
+        f"días.{otros}",
+        accion="Contactar",
         enlace=f"/clientes/{cliente_id}",
     )
 
@@ -135,7 +140,7 @@ def _gastos_fijos_pendientes(sesion: Session) -> Alerta | None:
         tipo="GASTO_FIJO_PENDIENTE",
         severidad=Severidad.ATENCION,
         titulo="Gasto fijo sin registrar",
-        detalle=f"Falta {', '.join(pendientes)}: la utilidad del mes sale más alta de lo que es.",
+        detalle=f"Falta {', '.join(pendientes)}: la utilidad del mes aparece sobrestimada.",
         accion="Registrar",
         enlace="/gastos?vista=fijos",
     )
@@ -156,7 +161,11 @@ def _clientes_sin_municipio(sesion: Session) -> Alerta | None:
         tipo="DATOS_INCOMPLETOS",
         severidad=Severidad.ATENCION,
         titulo="Clientes sin municipio",
-        detalle=f"{faltan} clientes no aparecen en el mapa porque les falta el municipio.",
+        detalle=(
+            "1 cliente sin municipio queda fuera del mapa."
+            if faltan == 1
+            else f"{faltan} clientes sin municipio quedan fuera del mapa."
+        ),
         accion="Completar",
         enlace="/clientes?sin_municipio=true",
     )
@@ -205,8 +214,8 @@ def _oportunidad(sesion: Session) -> Alerta | None:
         severidad=Severidad.OPORTUNIDAD,
         titulo="Oportunidad",
         detalle=(
-            f"{mejor[0]} deja el {peso_margen:.0f}% del margen con el {peso_ventas:.0f}% de las "
-            "ventas. Darle más vitrina rinde más que vender más de lo demás."
+            f"{mejor[0]} aporta el {peso_margen:.0f}% del margen con el {peso_ventas:.0f}% de las "
+            "ventas. Ampliar su exhibición ofrece el mayor retorno."
         ),
         accion="Analizar",
         enlace="/estadisticas",

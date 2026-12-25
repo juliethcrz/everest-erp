@@ -75,13 +75,13 @@ def territorio(sesion: Session, rango: Rango) -> TerritorioEstadistica:
             departamento=depto,
             latitud=lat,
             longitud=lon,
-            clientas=clientas,
+            clientes=clientes,
             numero_ventas=n,
             ventas=ventas,
             participacion_pct=porcentaje(ventas, total),
             ticket_promedio=redondo(ventas / n) if n else CERO,
         )
-        for codigo, nombre, depto_codigo, depto, lat, lon, clientas, n, ventas in filas
+        for codigo, nombre, depto_codigo, depto, lat, lon, clientes, n, ventas in filas
     ]
 
     total_por_depto = dict(
@@ -96,7 +96,7 @@ def territorio(sesion: Session, rango: Rango) -> TerritorioEstadistica:
     for m in municipios:
         fila = acumulado[m.departamento_codigo]
         nombres[m.departamento_codigo] = m.departamento
-        for i, valor in enumerate((Decimal(m.clientas), Decimal(m.numero_ventas), m.ventas)):
+        for i, valor in enumerate((Decimal(m.clientes), Decimal(m.numero_ventas), m.ventas)):
             fila[i] += valor
         fila[3] += 1
     departamentos = sorted(
@@ -104,7 +104,7 @@ def territorio(sesion: Session, rango: Rango) -> TerritorioEstadistica:
             DepartamentoEstadistica(
                 codigo=codigo,
                 nombre=nombres[codigo],
-                clientas=int(c),
+                clientes=int(c),
                 numero_ventas=int(n),
                 ventas=v,
                 participacion_pct=porcentaje(v, total),
@@ -132,7 +132,7 @@ def territorio(sesion: Session, rango: Rango) -> TerritorioEstadistica:
         total_departamentos=sesion.scalar(select(func.count()).select_from(Departamento)) or 0,
         municipios_con_ventas=len(municipios),
         total_municipios=sum(total_por_depto.values()),
-        clientas_sin_municipio=sin_municipio or 0,
+        clientes_sin_municipio=sin_municipio or 0,
         departamentos=departamentos,
         municipios=municipios,
         vecinos_sin_tocar=_vecinos_sin_tocar(sesion, municipios),
@@ -142,13 +142,13 @@ def territorio(sesion: Session, rango: Rango) -> TerritorioEstadistica:
 def _vecinos_sin_tocar(
     sesion: Session, con_ventas: list[MunicipioEstadistica]
 ) -> list[MunicipioSinTocar]:
-    """Municipios cercanos a donde ya se vende y donde todavía no hay ni una clienta.
+    """Municipios cercanos a donde ya se vende y donde todavía no hay ni un cliente.
 
     Es el crecimiento más barato: quedan en la misma ruta de entrega.
     """
     if not con_ventas:
         return []
-    con_clientas = set(
+    con_clientes = set(
         sesion.scalars(
             select(Tercero.municipio_codigo)
             .where(Tercero.es_cliente.is_(True), Tercero.municipio_codigo.is_not(None))
@@ -166,7 +166,7 @@ def _vecinos_sin_tocar(
     ).all()
     vecinos = []
     for codigo, nombre, depto, lat, lon in candidatos:
-        if codigo in con_clientas:
+        if codigo in con_clientes:
             continue
         cercano, km = min(
             (

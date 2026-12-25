@@ -22,7 +22,7 @@ router = APIRouter(prefix="/api/auth", tags=["autenticacion"])
 COOKIE_REFRESCO = "everest_refresco"
 _DEMASIADOS = HTTPException(
     status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-    detail="Demasiados intentos. Intenta de nuevo en unos minutos.",
+    detail="Demasiados intentos. Intente de nuevo en unos minutos.",
     headers={"Retry-After": "900"},
 )
 
@@ -129,8 +129,8 @@ def recuperar(
         # cuenta, y no se puede deducir por el tiempo
         tareas.add_task(enviar, correo)
     return {
-        "detail": "Si el correo está registrado, te llegará un enlace para restablecer la "
-        "contraseña. Revisa también la carpeta de spam."
+        "detail": "Si el correo está registrado, recibirá un enlace para restablecer la "
+        "contraseña. Revise también la carpeta de correo no deseado."
     }
 
 
@@ -142,7 +142,7 @@ def restablecer(datos: Restablecimiento, sesion: SesionBD, request: Request) -> 
     except servicio.EnlaceInvalido:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="El enlace no es válido o ya venció. Pide uno nuevo.",
+            detail="El enlace no es válido o ya venció. Solicite uno nuevo.",
         ) from None
     except ContrasenaDebil as error:
         raise HTTPException(

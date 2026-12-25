@@ -36,7 +36,7 @@ export function Restablecer() {
   return (
     <PantallaDeAcceso
       titulo="Nueva contraseña"
-      descripcion={`Mínimo ${MINIMO_CONTRASENA} caracteres. Una frase que recuerdes funciona mejor`}
+      descripcion={`Mínimo ${MINIMO_CONTRASENA} caracteres. Se recomienda una frase fácil de recordar`}
     >
       {!token ? (
         <Mensaje tipo="error">
@@ -59,7 +59,7 @@ export function Restablecer() {
             {...formulario.register("nueva")}
           />
           <Campo
-            etiqueta="Repite la contraseña"
+            etiqueta="Confirmar contraseña"
             icono={LockKeyhole}
             type="password"
             autoComplete="new-password"

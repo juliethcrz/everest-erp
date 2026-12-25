@@ -55,7 +55,7 @@ export function Movimientos({ mes, puedeAnular }: { mes: string; puedeAnular: bo
       setAnulando(null);
     },
     onError: (e) => {
-      toast.error(e instanceof ErrorApi ? e.message : "No se pudo anular el gasto");
+      toast.error(e instanceof ErrorApi ? e.message : "No fue posible anular el gasto");
     },
   });
   const total = gastos.data?.total ?? 0;
@@ -158,8 +158,8 @@ export function Movimientos({ mes, puedeAnular }: { mes: string; puedeAnular: bo
       ) : elementos.length === 0 ? (
         <SinDatos>
           {termino || categoria || soloFijos
-            ? "Ningún gasto coincide."
-            : "No hay gastos registrados en este mes."}
+            ? "Ningún gasto coincide con los filtros."
+            : "Sin gastos registrados en el mes."}
         </SinDatos>
       ) : (
         <>
@@ -286,7 +286,7 @@ export function Movimientos({ mes, puedeAnular }: { mes: string; puedeAnular: bo
       {anulando && (
         <Motivo
           titulo={`Anular ${anulando.numero}`}
-          detalle={`${anulando.descripcion} por ${pesos(anulando.valor)}. Deja de contar en el mes pero queda en el historial.`}
+          detalle={`${anulando.descripcion} por ${pesos(anulando.valor)}. Se excluye del mes y se conserva en el historial.`}
           accion="Anular gasto"
           peligro
           enviando={anular.isPending}

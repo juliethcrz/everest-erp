@@ -140,12 +140,12 @@ def test_no_admite_la_misma_variante_dos_veces(
 def test_solo_se_compra_a_proveedores(
     cliente: TestClient, encabezados: Encabezados, escenario: Escenario, sesion: Session
 ) -> None:
-    clienta = Tercero(nombre="Doña Rosa", es_cliente=True)
-    sesion.add(clienta)
+    persona = Tercero(nombre="Doña Rosa", es_cliente=True)
+    sesion.add(persona)
     sesion.flush()
 
     respuesta = _registrar(
-        cliente, encabezados(*COMPRADOR), escenario, proveedor_id=str(clienta.id)
+        cliente, encabezados(*COMPRADOR), escenario, proveedor_id=str(persona.id)
     )
 
     assert respuesta.status_code == 422

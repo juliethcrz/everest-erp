@@ -60,14 +60,14 @@ export function Directorio(p: Props) {
   ];
 
   return (
-    <Tarjeta titulo="Directorio" subtitulo="Ordenado por lo que ha comprado cada cliente">
+    <Tarjeta titulo="Directorio" subtitulo="Ordenado por valor acumulado de compras">
       <label className="mt-4 flex h-10 items-center gap-2 rounded-full border bg-card px-3.5 text-[13px] focus-within:border-primary">
         <Search className="size-4 text-muted-foreground" aria-hidden="true" />
         <span className="sr-only">Buscar clientes</span>
         <input
           type="search"
           value={filtros.buscar}
-          placeholder="Nombre, cédula o celular…"
+          placeholder="Nombre, documento o celular…"
           onChange={(e) => {
             alCambiar({ buscar: e.target.value, pagina: 0 });
           }}
@@ -115,8 +115,8 @@ export function Directorio(p: Props) {
       ) : !datos?.elementos.length ? (
         <SinDatos>
           {filtros.buscar || filtros.segmento
-            ? "Ningún cliente coincide."
-            : "Todavía no hay clientes."}
+            ? "Ningún cliente coincide con la búsqueda."
+            : "Sin clientes registrados."}
         </SinDatos>
       ) : (
         <>

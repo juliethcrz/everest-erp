@@ -23,11 +23,7 @@ export function PasoProductos({ sedeId, sede, lineas, cotizacion, despachar }: P
   const porId = new Map(cotizacion?.lineas.map((l) => [l.variante_id, l]));
   const unidades = lineas.reduce((s, l) => s + l.cantidad, 0);
   return (
-    <Paso
-      numero={2}
-      titulo="Productos"
-      subtitulo={`El precio y el stock son los de la sede ${sede}`}
-    >
+    <Paso numero={2} titulo="Productos" subtitulo={`Precios y existencias de la sede ${sede}`}>
       <BuscarProducto
         sedeId={sedeId}
         alElegir={(p) => {
@@ -36,7 +32,7 @@ export function PasoProductos({ sedeId, sede, lineas, cotizacion, despachar }: P
       />
       {lineas.length === 0 ? (
         <p className="mt-4 rounded-2xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
-          Busca un producto por su nombre o código y presiona Enter para agregarlo.
+          Buscar un producto por nombre o código y presionar Enter para agregarlo.
         </p>
       ) : (
         <>
@@ -153,7 +149,7 @@ function Nota({ linea, cotizada }: { linea: Linea; cotizada: LineaCotizada | und
   if (quedan > 0 && quedan <= linea.producto.stock_minimo) {
     return (
       <span className="mt-1 block text-xs text-[#a25e0b] dark:text-alerta">
-        Después de esta venta quedan {quedan}
+        Existencias tras la venta: {quedan}
       </span>
     );
   }
@@ -427,11 +423,13 @@ function BuscarProducto({
             );
           })}
           {!isFetching && opciones.length === 0 && (
-            <li className="px-3.5 py-2 text-xs text-muted-foreground">Ningún producto coincide.</li>
+            <li className="px-3.5 py-2 text-xs text-muted-foreground">
+              Ningún producto coincide con la búsqueda.
+            </li>
           )}
           {opciones.length > 0 && (
             <li aria-hidden="true" className="px-3.5 pt-2 pb-1 text-xs text-muted-foreground">
-              Enter agrega el resaltado · flechas para moverte
+              Enter agrega el resaltado · flechas para navegar
             </li>
           )}
         </ul>

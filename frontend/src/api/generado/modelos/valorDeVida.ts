@@ -6,7 +6,7 @@
  */
 
 export interface ValorDeVida {
-  clientas_con_compras: number;
+  clientes_con_compras: number;
   valor_promedio: string;
   ganancia_promedio: string;
   compras_promedio: string;

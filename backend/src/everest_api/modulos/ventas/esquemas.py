@@ -19,14 +19,14 @@ class ItemVentaCrear(BaseModel):
     variante_id: uuid.UUID
     cantidad: int = Field(gt=0, le=1_000)
     # El precio no viaja desde la pantalla: sale del catálogo, así nadie lo altera en el
-    # camino. Lo que se negocia con la clienta es el descuento, en porcentaje o en pesos
+    # camino. Lo que se negocia con el cliente es el descuento, en porcentaje o en pesos
     descuento_pct: Porcentaje = Decimal(0)
     descuento_valor: Precio = Decimal("0.00")
 
     @model_validator(mode="after")
     def _un_solo_descuento(self) -> Self:
         if self.descuento_pct and self.descuento_valor:
-            raise ValueError("El descuento va en porcentaje o en pesos, no en ambos")
+            raise ValueError("El descuento se indica en porcentaje o en pesos, no en ambos")
         return self
 
 
@@ -38,7 +38,7 @@ class PagoCrear(BaseModel):
 def sin_repetidos(items: list[ItemVentaCrear]) -> None:
     variantes = [item.variante_id for item in items]
     if len(variantes) != len(set(variantes)):
-        raise ValueError("Cada variante va una sola vez; suma las cantidades")
+        raise ValueError("Cada variante debe aparecer una sola vez; sume las cantidades")
 
 
 class VentaCrear(BaseModel):
@@ -65,12 +65,12 @@ class VentaCrear(BaseModel):
     def _sin_repetidos(self) -> Self:
         sin_repetidos(self.items)
         if self.forma_pago == FormaPago.CREDITO and self.medio_pago:
-            # Lo que la clienta paga el día de la venta a crédito (abono inicial) va en pagos
-            raise ValueError("En una venta a crédito, lo que se paga hoy va en pagos")
+            # Lo que el cliente paga el día de la venta a crédito (abono inicial) va en pagos
+            raise ValueError("En una venta a crédito, el abono inicial se registra en pagos")
         if self.medio_pago and self.pagos:
-            raise ValueError("Indica un solo medio de pago o el pago repartido, no ambos")
+            raise ValueError("Indique un solo medio de pago o el pago dividido, no ambos")
         if self.pagos and len({p.medio_pago for p in self.pagos}) != len(self.pagos):
-            raise ValueError("Cada medio de pago va una sola vez")
+            raise ValueError("Cada medio de pago debe aparecer una sola vez")
         return self
 
 
@@ -94,7 +94,7 @@ class DevolucionVentaCrear(Reintegro):
     def _sin_repetidos(self) -> Self:
         variantes = [item.variante_id for item in self.items]
         if len(variantes) != len(set(variantes)):
-            raise ValueError("Cada variante va una sola vez; suma las cantidades")
+            raise ValueError("Cada variante debe aparecer una sola vez; sume las cantidades")
         return self
 
 

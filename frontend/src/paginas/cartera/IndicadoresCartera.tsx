@@ -33,7 +33,7 @@ export function IndicadoresCartera({ panorama: p }: { panorama: PanoramaCartera 
         valorMalo={vencido > 0}
         nota={`${String(p.clientes_en_mora)} en mora`}
         pie={{
-          izquierda: "De la cartera",
+          izquierda: "del total de la cartera",
           derecha: total ? porcentaje((vencido / total) * 100, 0) : "0%",
           derechaMala: vencido > 0,
         }}

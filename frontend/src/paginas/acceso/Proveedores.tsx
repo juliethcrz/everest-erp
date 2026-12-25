@@ -18,7 +18,7 @@ function BotonProveedor({ clave, nombre }: { clave: string; nombre: string }) {
       type="button"
       aria-label={`Continuar con ${nombre} (próximamente)`}
       onClick={() => {
-        toast.info(`Ingresar con ${nombre} llega en una próxima versión.`);
+        toast.info(`El ingreso con ${nombre} estará disponible en una próxima versión.`);
       }}
       className="flex size-[52px] items-center justify-center rounded-full bg-white/80 shadow-[0_4px_12px_-6px_rgb(19_37_74/0.35)] transition outline-none hover:bg-white focus-visible:ring-2 focus-visible:ring-enlace/50 dark:bg-white/90 dark:hover:bg-white"
     >

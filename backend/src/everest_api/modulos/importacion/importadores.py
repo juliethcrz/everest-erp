@@ -1,4 +1,4 @@
-"""Productos, clientas y ventas: qué columnas se aceptan, cómo se validan y cómo se guardan.
+"""Productos, clientes y ventas: qué columnas se aceptan, cómo se validan y cómo se guardan.
 
 Cada importador hace dos pasos separados. `analizar` lee y valida sin escribir nada: es la
 vista previa (RF-064). `guardar` escribe todo en una sola transacción: o entra el archivo
@@ -86,7 +86,7 @@ PRODUCTOS = [
         "codigo",
         "Código",
         ("codigo prod", "sku", "referencia", "ref"),
-        ayuda="Letras, números y guiones. Si lo dejas vacío, el sistema lo crea",
+        ayuda="Letras, números y guiones. Si se deja vacío, el sistema lo genera",
         ejemplo="COB-001",
         convertir=_codigo,
     ),
@@ -95,7 +95,7 @@ PRODUCTOS = [
         "Nombre",
         ("producto", "nombre prod", "descripcion"),
         True,
-        "Como lo reconoce la clienta",
+        "Nombre comercial del producto",
         "Cobija Burbuja doble",
         convertir=texto,
     ),
@@ -121,7 +121,7 @@ PRODUCTOS = [
         "costo",
         "Costo unitario",
         ("costo", "costo unit", "costo unitario"),
-        ayuda="Lo que te cuesta cada unidad con flete. Obligatorio si hay existencias",
+        ayuda="Costo por unidad con flete incluido. Obligatorio si hay existencias",
         ejemplo=30000,
         convertir=pesos,
     ),
@@ -129,7 +129,7 @@ PRODUCTOS = [
         "existencias",
         "Existencias",
         ("stock", "stock actual", "cantidad", "cant inv", "inventario", "unidades"),
-        ayuda="Las unidades que tienes hoy",
+        ayuda="Existencias actuales",
         ejemplo=12,
         convertir=entero,
     ),
@@ -137,7 +137,7 @@ PRODUCTOS = [
         "stock_minimo",
         "Stock mínimo",
         ("minimo", "stock min"),
-        ayuda="Para avisarte cuándo pedir",
+        ayuda="Nivel que activa la alerta de reposición",
         ejemplo=3,
         convertir=entero,
     ),
@@ -145,7 +145,7 @@ PRODUCTOS = [
         "iva",
         "IVA %",
         ("iva", "iva pct"),
-        ayuda="0 si no cobras IVA",
+        ayuda="0 si el producto no tiene IVA",
         ejemplo=0,
         convertir=porcentaje,
     ),
@@ -313,7 +313,7 @@ def guardar_productos(
     return analisis.resumen
 
 
-# --- Clientas ----------------------------------------------------------------------
+# --- Clientes ----------------------------------------------------------------------
 
 
 def _tipo_documento(valor: object) -> TipoDocumento:
@@ -328,7 +328,7 @@ CLIENTES = [
     Campo(
         "nombre",
         "Nombre",
-        ("cliente", "clienta", "nombre completo"),
+        ("cliente", "cliente", "nombre completo"),
         True,
         "Nombre y apellido",
         "Rosa Pinzón",
@@ -388,7 +388,7 @@ CLIENTES = [
         "cupo_credito",
         "Cupo de crédito",
         ("cupo",),
-        ayuda="Vacío si no se le fía",
+        ayuda="Vacío si no tiene crédito aprobado",
         ejemplo=300000,
         convertir=pesos,
     ),
@@ -446,7 +446,9 @@ def analizar_clientes(sesion: Session, lectura: Lectura) -> Analisis:
         if len(candidatos) > 1:
             deptos = ", ".join(sorted(c[1] for c in candidatos))
             lectura.error(
-                fila.numero, "Departamento", f"Hay un {v['municipio']} en {deptos}: indica cuál"
+                fila.numero,
+                "Departamento",
+                f"Hay un {v['municipio']} en {deptos}: indique el departamento",
             )
             continue
         documento = v.get("numero_documento")
@@ -455,7 +457,7 @@ def analizar_clientes(sesion: Session, lectura: Lectura) -> Analisis:
                 lectura.error(
                     fila.numero,
                     "Número de documento",
-                    f"Ya existe una clienta con el documento {documento}",
+                    f"Ya existe un cliente con el documento {documento}",
                 )
                 continue
             if documento in vistos:
@@ -489,7 +491,7 @@ def analizar_clientes(sesion: Session, lectura: Lectura) -> Analisis:
         analisis.registros.append((fila, datos, candidatos[0][1]))
     autorizan = sum(1 for _, d, _ in analisis.registros if d.autoriza_tratamiento_datos)
     analisis.resumen = {
-        "Clientas nuevas": str(len(analisis.registros)),
+        "Clientes nuevos": str(len(analisis.registros)),
         "Autorizaron el tratamiento de datos": str(autorizan),
         "Municipios distintos": str(len({d.municipio_codigo for _, d, _ in analisis.registros})),
     }
@@ -541,10 +543,10 @@ VENTAS = [
     Campo("fecha", "Fecha", ("dia",), True, "Día/mes/año", "15/11/2026", convertir=fecha),
     Campo(
         "cliente",
-        "Clienta",
+        "Cliente",
         ("cliente", "nombre cliente"),
         True,
-        "Como está registrada en el sistema",
+        "Nombre registrado en el sistema",
         "Rosa Pinzón",
         convertir=texto,
     ),
@@ -552,7 +554,7 @@ VENTAS = [
         "celular",
         "Celular",
         ("telefono", "whatsapp"),
-        ayuda="Solo si hay dos clientas con el mismo nombre",
+        ayuda="Solo si hay dos clientes con el mismo nombre",
         ejemplo="3112223344",
         convertir=texto,
     ),
@@ -570,7 +572,7 @@ VENTAS = [
         "precio",
         "Precio unitario",
         ("precio unit", "precio", "valor unitario", "precio venta uni"),
-        ayuda="Si lo dejas vacío, se usa el precio de lista",
+        ayuda="Si se deja vacío, se aplica el precio de lista",
         ejemplo=95000,
         convertir=pesos,
     ),
@@ -578,7 +580,7 @@ VENTAS = [
         "costo",
         "Costo unitario",
         ("costo unit", "costo"),
-        ayuda="Si lo dejas vacío, se usa el último costo conocido",
+        ayuda="Si se deja vacío, se aplica el último costo registrado",
         ejemplo=30000,
         convertir=pesos,
     ),
@@ -602,7 +604,7 @@ VENTAS = [
         "pendiente",
         "Pendiente",
         ("saldo", "debe", "por cobrar"),
-        ayuda="Lo que quedó debiendo de esta línea: abre la cuenta en cartera",
+        ayuda="Saldo pendiente de la línea; genera una cuenta por cobrar",
         ejemplo=0,
         convertir=pesos,
     ),
@@ -655,11 +657,12 @@ def _error_de_venta(
         return _Fallo("Fecha", "Es una fecha futura")
     if not posibles:
         return _Fallo(
-            "Clienta", f"«{v['cliente']}» no está registrada: importa primero las clientas"
+            "Cliente", f"«{v['cliente']}» no está registrado. Importe primero los clientes"
         )
     if len(posibles) > 1:
         return _Fallo(
-            "Clienta", f"Hay {len(posibles)} clientas llamadas {v['cliente']}: agrega el celular"
+            "Cliente",
+            f"Hay {len(posibles)} clientes con el nombre {v['cliente']}: agregue el celular",
         )
     variante = por_codigo.get(normalizar(v["producto"]))
     mismos = por_nombre.get(normalizar(v["producto"]), [])
@@ -668,7 +671,7 @@ def _error_de_venta(
     if variante is None:
         if mismos:
             return _Fallo(
-                "Producto", f"«{v['producto']}» tiene {len(mismos)} variantes: usa el código"
+                "Producto", f"«{v['producto']}» tiene {len(mismos)} variantes: utilice el código"
             )
         return _Fallo("Producto", f"«{v['producto']}» no está en el catálogo")
     if v["cantidad"] <= 0:
@@ -682,7 +685,7 @@ def _error_de_venta(
 
 
 def analizar_ventas(sesion: Session, lectura: Lectura) -> Analisis:
-    """Agrupa por clienta y día: ocho filas de Rosa el 15/11 son una venta de ocho líneas
+    """Agrupa por cliente y día: ocho filas de Rosa el 15/11 son una venta de ocho líneas
     (RF-063)."""
     analisis = Analisis(lectura)
     clientes: dict[str, list[Tercero]] = defaultdict(list)
@@ -771,12 +774,12 @@ def analizar_ventas(sesion: Session, lectura: Lectura) -> Analisis:
         "Total vendido": en_pesos(total),
         "Queda en cartera": en_pesos(fiado),
         "Filas anuladas que no se importan": str(anuladas),
-        "Inventario": "No se descuenta: tus existencias de hoy ya reflejan esas ventas",
+        "Inventario": "No se descuenta: las existencias actuales ya reflejan esas ventas",
     }
     analisis.muestra = [
         {
             "Fecha": g.dia.strftime("%d/%m/%Y"),
-            "Clienta": g.cliente.nombre,
+            "Cliente": g.cliente.nombre,
             "Líneas": str(len(g.lineas)),
             "Total": en_pesos(sum((_liquidar(linea)[0].total for linea in g.lineas), CERO)),
             "Pendiente": en_pesos(sum((linea.pendiente for linea in g.lineas), CERO)),

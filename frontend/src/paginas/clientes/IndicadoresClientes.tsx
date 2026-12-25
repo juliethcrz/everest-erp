@@ -19,7 +19,7 @@ export function IndicadoresClientes({ datos: d }: { datos: Datos }) {
             : undefined
         }
         nota={d.nuevos_del_mes ? undefined : "sin nuevos este mes"}
-        pie={{ izquierda: `${String(conCompras)} ya compraron` }}
+        pie={{ izquierda: `${String(conCompras)} con compras` }}
         avance={d.total_activos ? (conCompras / d.total_activos) * 100 : 0}
       />
       <Indicador
@@ -27,16 +27,16 @@ export function IndicadoresClientes({ datos: d }: { datos: Datos }) {
         Icono={UserPlus}
         tono="violeta"
         valor={<Cifra valor={d.valor_promedio} />}
-        nota="lo que compra en promedio"
-        pie={{ izquierda: "Entre los que ya compraron" }}
+        nota="compra promedio acumulada"
+        pie={{ izquierda: "Clientes con al menos una compra" }}
         avance={100}
       />
       <Indicador
-        titulo="Vuelven a comprar"
+        titulo="Tasa de recompra"
         Icono={HeartHandshake}
         tono="verde"
         valor={porcentaje(d.retencion_pct, 0)}
-        nota="compraron dos veces o más"
+        nota="dos o más compras"
         pie={{ izquierda: "Retención" }}
         avance={d.retencion_pct}
       />
@@ -46,9 +46,9 @@ export function IndicadoresClientes({ datos: d }: { datos: Datos }) {
         tono="ambar"
         valor={String(d.en_riesgo)}
         valorMalo={d.en_riesgo > 0}
-        nota="hace rato no compran"
+        nota="sin compras recientes"
         pie={{
-          izquierda: `${String(d.por_segmento.PERDIDOS ?? 0)} ya se perdieron`,
+          izquierda: `${String(d.por_segmento.PERDIDOS ?? 0)} perdidos`,
           derechaMala: true,
         }}
         avance={d.total_activos ? (d.en_riesgo / d.total_activos) * 100 : 0}

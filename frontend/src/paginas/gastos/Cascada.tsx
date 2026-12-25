@@ -12,28 +12,28 @@ interface Paso {
   detalle?: string;
 }
 
-/** De la venta al bolsillo: el estado de resultados del mes en cinco renglones (RF-090). */
+/** Estado de resultados del mes: el estado de resultados del mes en cinco renglones (RF-090). */
 export function Cascada({ c, mes, className }: { c: Datos; mes: string; className?: string }) {
   const ventas = aNumero(c.ventas);
   const iva = aNumero(c.iva);
   const utilidad = aNumero(c.utilidad);
-  const fiado = aNumero(c.fiado_pendiente);
+  const fiado = aNumero(c.credito_pendiente);
   const pasos: Paso[] = [
     {
-      nombre: "Vendiste",
+      nombre: "Ventas",
       valor: ventas,
       signo: "",
       detalle: `${String(c.numero_ventas)} ventas · ${String(c.clientes)} clientes`,
     },
     ...(iva ? [{ nombre: "IVA", valor: iva, signo: "−" as const }] : []),
-    { nombre: "Costo de la mercancía", valor: aNumero(c.costo_mercancia), signo: "−" },
+    { nombre: "Costo de la mercancía vendida", valor: aNumero(c.costo_mercancia), signo: "−" },
     {
-      nombre: "Ganancia bruta",
+      nombre: "Utilidad bruta",
       valor: aNumero(c.ganancia_bruta),
       signo: "=",
       detalle: `margen ${porcentaje(c.margen_bruto_pct, 1)}`,
     },
-    { nombre: "Gastos del mes", valor: aNumero(c.gastos), signo: "−" },
+    { nombre: "Gastos operacionales", valor: aNumero(c.gastos), signo: "−" },
   ];
   return (
     <section
@@ -46,7 +46,7 @@ export function Cascada({ c, mes, className }: { c: Datos; mes: string; classNam
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-[13px] font-medium">
           <Wallet className="size-4 text-white/80" aria-hidden="true" />
-          De la venta al bolsillo
+          Estado de resultados del mes
         </p>
         <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs capitalize">{mes}</span>
       </div>
@@ -71,7 +71,7 @@ export function Cascada({ c, mes, className }: { c: Datos; mes: string; classNam
         ))}
       </dl>
       <div className="mt-auto rounded-[16px] bg-white/10 p-4 backdrop-blur-sm">
-        <p className="text-xs text-white/75">Te quedó</p>
+        <p className="text-xs text-white/75">Utilidad operacional</p>
         <p className="mt-1 flex flex-wrap items-baseline gap-x-3">
           <span className={cn("text-[32px] leading-none", utilidad < 0 && "text-[#ffb4b0]")}>
             {pesos(utilidad)}
@@ -82,8 +82,8 @@ export function Cascada({ c, mes, className }: { c: Datos; mes: string; classNam
         </p>
         {fiado > 0 && (
           <p className="mt-2.5 text-[11px] leading-snug text-white/70">
-            {pesos(fiado)} de lo vendido está fiado: cuenta como ganancia pero todavía no ha entrado
-            a la caja.
+            {pesos(fiado)} corresponde a ventas a crédito: se reconoce como utilidad pero aún no ha
+            ingresado a caja.
           </p>
         )}
       </div>

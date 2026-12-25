@@ -78,7 +78,9 @@ export function ErrorDeCarga({ error }: { error: unknown }) {
   return (
     <SinDatos>
       <span role="alert">
-        {error instanceof ErrorApi ? error.message : "No se pudo cargar. Revisa tu conexión."}
+        {error instanceof ErrorApi
+          ? error.message
+          : "No fue posible cargar la información. Verifique la conexión."}
       </span>
     </SinDatos>
   );

@@ -4,10 +4,10 @@
  * Everest ERP
  * OpenAPI spec version: 0.5.0
  */
-import type { OrdenClientas } from "./ordenClientas";
+import type { OrdenClientes } from "./ordenClientes";
 
-export type EstadisticasDetalleClientasParams = {
-  orden?: OrdenClientas;
+export type EstadisticasDetalleClientesParams = {
+  orden?: OrdenClientes;
   /**
    * @minimum 1
    * @maximum 100

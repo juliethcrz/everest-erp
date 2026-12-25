@@ -21,10 +21,10 @@ export function Ayuda() {
           sideOffset={10}
           className="z-50 w-80 rounded-xl border bg-popover p-4 text-sm text-popover-foreground shadow-3"
         >
-          <p className="font-semibold">¿No puedes ingresar?</p>
+          <p className="font-semibold">¿Problemas para ingresar?</p>
           <p className="mt-1 text-muted-foreground">
-            Si olvidaste la contraseña, usa «¿Olvidaste tu contraseña?». Para crear tu cuenta o
-            desbloquearla, habla con la administradora de {nombre}.
+            Para recuperar la contraseña, use «¿Olvidó su contraseña?». Para crear o desbloquear una
+            cuenta, contacte al administrador de {nombre}.
           </p>
           {(correo ?? whatsapp) && (
             <div className="mt-3 grid gap-2">

@@ -29,32 +29,32 @@ export function Rotacion() {
   return (
     <Tarjeta
       titulo="Rotación del inventario"
-      subtitulo="Qué tan rápido sale lo que hay en bodega, al costo real de cada lote"
+      subtitulo="Velocidad de salida del inventario, valorizado al costo real de cada lote"
     >
       {consulta.isPending ? (
         <Cargando />
       ) : !d ? (
         <ErrorDeCarga error={consulta.error} />
       ) : d.productos.length === 0 ? (
-        <SinDatos>No hay inventario.</SinDatos>
+        <SinDatos>Sin inventario registrado.</SinDatos>
       ) : (
         <>
           <div className="mt-4">
             <Mosaicos
               items={[
                 {
-                  titulo: "En bodega",
+                  titulo: "Valor en bodega",
                   valor: pesos(d.valor_total),
                   valorCorto: pesosCortos(d.valor_total),
                 },
                 {
-                  titulo: "No rotan",
+                  titulo: "Sin rotación",
                   valor: `${String(d.productos_que_no_rotan)} productos`,
                   valorCorto: String(d.productos_que_no_rotan),
                   tono: d.productos_que_no_rotan ? "malo" : "neutro",
                 },
                 {
-                  titulo: "Plata quieta",
+                  titulo: "Inventario inmovilizado",
                   valor: pesos(d.valor_que_no_rota),
                   valorCorto: pesosCortos(d.valor_que_no_rota),
                   tono: aNumero(d.valor_que_no_rota) ? "malo" : "neutro",
@@ -62,7 +62,7 @@ export function Rotacion() {
               ]}
             />
           </div>
-          <p className="mt-4 text-xs font-medium">Cuánto lleva la plata en bodega</p>
+          <p className="mt-4 text-xs font-medium">Antigüedad del inventario</p>
           <div
             role="img"
             aria-label={d.por_antiguedad
@@ -93,16 +93,16 @@ export function Rotacion() {
                 <tr className="text-left text-xs text-muted-foreground [&>th]:bg-muted [&>th]:px-3 [&>th]:py-2.5 [&>th]:font-medium [&>th]:whitespace-nowrap [&>th:first-child]:rounded-l-xl [&>th:last-child]:rounded-r-xl">
                   <th scope="col">Producto</th>
                   <th scope="col" className="text-right">
-                    En bodega
+                    Existencias
                   </th>
                   <th scope="col" className="text-right">
-                    Vendidas en 90 días
+                    Ventas 90 días
                   </th>
                   <th scope="col" className="text-right">
-                    Alcanza para
+                    Cobertura
                   </th>
                   <th scope="col" className="text-right">
-                    Plata quieta
+                    Inmovilizado
                   </th>
                   <th scope="col">Estado</th>
                 </tr>
@@ -125,10 +125,13 @@ export function Rotacion() {
                     <td
                       className={cn(
                         "text-right whitespace-nowrap",
-                        aNumero(p.plata_quieta) > 0 && "text-[#c23030] dark:text-[#f19a9a]",
+                        aNumero(p.inventario_inmovilizado) > 0 &&
+                          "text-[#c23030] dark:text-[#f19a9a]",
                       )}
                     >
-                      {aNumero(p.plata_quieta) > 0 ? pesos(p.plata_quieta) : "—"}
+                      {aNumero(p.inventario_inmovilizado) > 0
+                        ? pesos(p.inventario_inmovilizado)
+                        : "—"}
                     </td>
                     <td>
                       <span

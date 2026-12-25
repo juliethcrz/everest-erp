@@ -48,7 +48,7 @@ class CompraCrear(BaseModel):
     def _validar(self) -> Self:
         variantes = [item.variante_id for item in self.items]
         if len(variantes) != len(set(variantes)):
-            raise ValueError("Cada variante va una sola vez; suma las cantidades")
+            raise ValueError("Cada variante debe aparecer una sola vez; sume las cantidades")
         total = sum((i.costo_unitario * i.cantidad for i in self.items), self.transporte)
         if self.saldo_aplicado > total:
             raise ValueError("El saldo aplicado no puede superar el total de la compra")
@@ -56,9 +56,9 @@ class CompraCrear(BaseModel):
             if self.forma_pago == FormaPagoCompra.CONTADO:
                 raise ValueError("El pago inicial solo aplica a compras a crédito")
             if self.medio_pago_inicial is None:
-                raise ValueError("Indica con qué se hizo el pago inicial")
+                raise ValueError("Indique el medio del pago inicial")
             if self.pago_inicial >= total - self.saldo_aplicado:
-                raise ValueError("Si se paga todo al recibir, la compra es de contado")
+                raise ValueError("Si el pago es total al recibir, registre la compra de contado")
         if self.fecha is not None:
             if self.fecha.tzinfo is None:
                 raise ValueError("La fecha debe incluir zona horaria")
@@ -133,7 +133,7 @@ class DevolucionCrear(BaseModel):
     def _sin_repetidos(self) -> Self:
         variantes = [item.variante_id for item in self.items]
         if len(variantes) != len(set(variantes)):
-            raise ValueError("Cada variante va una sola vez; suma las cantidades")
+            raise ValueError("Cada variante debe aparecer una sola vez; sume las cantidades")
         return self
 
 
@@ -198,7 +198,7 @@ class OrdenCrear(BaseModel):
     def _sin_repetidos(self) -> Self:
         variantes = [item.variante_id for item in self.items]
         if len(variantes) != len(set(variantes)):
-            raise ValueError("Cada variante va una sola vez; suma las cantidades")
+            raise ValueError("Cada variante debe aparecer una sola vez; sume las cantidades")
         return self
 
 

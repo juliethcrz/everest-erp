@@ -47,8 +47,8 @@ class Pulso(BaseModel):
     margen_bruto_pct: Porcentaje
     ticket_promedio: Cifra
     numero_ventas: Cifra
-    clientas: Cifra
-    clientas_registradas: int
+    clientes: Cifra
+    clientes_registradas: int
     unidades: int
     unidades_por_venta: Decimal | None
     gastos: Decimal
@@ -164,10 +164,10 @@ class Productos(BaseModel):
 
 
 class EstadoRotacion(StrEnum):
-    VUELA = "VUELA"
-    NORMAL = "NORMAL"
-    LENTO = "LENTO"
-    NO_ROTA = "NO_ROTA"
+    ALTA = "ALTA"
+    MEDIA = "MEDIA"
+    BAJA = "BAJA"
+    SIN_ROTACION = "SIN_ROTACION"
 
 
 class TramoAntiguedad(StrEnum):
@@ -191,7 +191,7 @@ class RotacionProducto(BaseModel):
     vendidas_90_dias: int
     rotacion_anual: Decimal | None = Field(description="Veces al año que se vende lo que hay")
     dias_de_inventario: int | None = Field(description="Nulo si no se vendió en 90 días")
-    plata_quieta: Decimal = Field(description="Valor de los lotes con más de 90 días")
+    inventario_inmovilizado: Decimal = Field(description="Valor de los lotes con más de 90 días")
     estado: EstadoRotacion
 
 
@@ -221,7 +221,7 @@ class Canasta(BaseModel):
 
 class ProductoDeEntrada(BaseModel):
     producto: str
-    clientas: int
+    clientes: int
     volvieron: int
     volvieron_pct: Decimal
 
@@ -233,22 +233,22 @@ class ComoCompran(BaseModel):
     entrada: list[ProductoDeEntrada]
 
 
-# --- Clientas (bloques 9, 10 y 11) --------------------------------------------------
+# --- Clientes (bloques 9, 10 y 11) --------------------------------------------------
 
 
 class Movimiento(BaseModel):
-    nuevas: int
-    ventas_nuevas: Decimal
+    nuevos: int
+    ventas_nuevos: Decimal
     recurrentes: int
     ventas_recurrentes: Decimal
-    perdidas: int = Field(description="Cumplieron 90 días sin volver dentro del período")
-    valor_historico_perdidas: Decimal
-    balance: int = Field(description="Nuevas menos perdidas")
+    perdidos: int = Field(description="Cumplieron 90 días sin volver dentro del período")
+    valor_historico_perdidos: Decimal
+    balance: int = Field(description="Nuevas menos perdidos")
 
 
 class GrupoRFM(BaseModel):
     segmento: SegmentoRFM
-    clientas: int
+    clientes: int
     valor: Decimal = Field(description="Lo que han comprado en toda la historia")
     ganancia: Decimal
     vuelven_cada_dias: int | None
@@ -257,14 +257,14 @@ class GrupoRFM(BaseModel):
 
 class Cohorte(BaseModel):
     mes: str
-    nuevas: int
+    nuevos: int
     retencion_pct: list[Decimal | None] = Field(
         description="Índice 0 es el mes de llegada (100 %); nulo si ese mes no ha pasado"
     )
 
 
 class ValorDeVida(BaseModel):
-    clientas_con_compras: int
+    clientes_con_compras: int
     valor_promedio: Decimal
     ganancia_promedio: Decimal
     compras_promedio: Decimal
@@ -282,7 +282,7 @@ class Concentracion(BaseModel):
     municipio_principal_pct: Decimal | None
 
 
-class Clientas(BaseModel):
+class Clientes(BaseModel):
     periodo: PeriodoMirado
     movimiento: Movimiento
     grupos: list[GrupoRFM]
@@ -292,14 +292,14 @@ class Clientas(BaseModel):
     concentracion: Concentracion
 
 
-class OrdenClientas(StrEnum):
+class OrdenClientes(StrEnum):
     GANANCIA = "GANANCIA"
     COMPRAS = "COMPRAS"
     MARGEN = "MARGEN"
     DIAS_DE_PAGO = "DIAS_DE_PAGO"
 
 
-class ClientaDetalle(BaseModel):
+class ClienteDetalle(BaseModel):
     cliente_id: uuid.UUID
     nombre: str
     municipio: str | None
@@ -322,7 +322,7 @@ class MunicipioEstadistica(BaseModel):
     departamento: str
     latitud: Decimal
     longitud: Decimal
-    clientas: int
+    clientes: int
     numero_ventas: int
     ventas: Decimal
     participacion_pct: Decimal
@@ -332,7 +332,7 @@ class MunicipioEstadistica(BaseModel):
 class DepartamentoEstadistica(BaseModel):
     codigo: str
     nombre: str
-    clientas: int
+    clientes: int
     numero_ventas: int
     ventas: Decimal
     participacion_pct: Decimal
@@ -358,7 +358,7 @@ class TerritorioEstadistica(BaseModel):
     total_departamentos: int
     municipios_con_ventas: int
     total_municipios: int
-    clientas_sin_municipio: int
+    clientes_sin_municipio: int
     departamentos: list[DepartamentoEstadistica]
     municipios: list[MunicipioEstadistica]
     vecinos_sin_tocar: list[MunicipioSinTocar]
@@ -386,12 +386,12 @@ class CarteraDelMes(BaseModel):
     cartera_sobre_ventas_pct: Decimal
 
 
-class PlataYRiesgo(BaseModel):
+class RecaudoYRiesgo(BaseModel):
     periodo: PeriodoMirado
     vendido: Decimal
-    fiado: Decimal
-    fiado_pct: Decimal
+    vendido_a_credito: Decimal
+    credito_pct: Decimal
     por_medio: list[MedioDePago]
     dias_promedio_cobro: int | None = Field(description="De los abonos de los últimos 12 meses")
-    clientas_por_velocidad: VelocidadDePago
+    clientes_por_velocidad: VelocidadDePago
     cartera_sobre_ventas: list[CarteraDelMes]

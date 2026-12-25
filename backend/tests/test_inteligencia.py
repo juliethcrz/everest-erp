@@ -35,13 +35,13 @@ def _hace_dias(dia: date) -> int:
 # --- Las fórmulas, con cuentas hechas a mano ------------------------------------
 
 
-def test_clientas_necesarias_parte_la_meta() -> None:
-    resultado = sim.clientas_necesarias(
+def test_clientes_necesarios_parte_la_meta() -> None:
+    resultado = sim.clientes_necesarios(
         Decimal(8_000_000), Decimal(221_578), Decimal("1.65"), Decimal(24), Decimal(8_420_000)
     )
 
     assert resultado.ventas_necesarias == 37  # 8.000.000 / 221.578 = 36,1
-    assert resultado.clientas_necesarias == 23  # 37 / 1,65
+    assert resultado.clientes_necesarios == 23  # 37 / 1,65
     assert resultado.ventas_por_dia == Decimal("1.5")
     assert resultado.veredicto == Veredicto.ALCANZABLE
 
@@ -51,7 +51,7 @@ def test_clientas_necesarias_parte_la_meta() -> None:
     [(9_000_000, Veredicto.EXIGENTE), (12_000_000, Veredicto.FUERA_DE_ALCANCE)],
 )
 def test_una_meta_lejos_del_mejor_mes(meta: int, veredicto: Veredicto) -> None:
-    resultado = sim.clientas_necesarias(
+    resultado = sim.clientes_necesarios(
         Decimal(meta), Decimal(200_000), Decimal(1), Decimal(24), Decimal(8_000_000)
     )
 
@@ -59,7 +59,7 @@ def test_una_meta_lejos_del_mejor_mes(meta: int, veredicto: Veredicto) -> None:
 
 
 def test_mas_barato_pero_lento_no_conviene() -> None:
-    resultado = sim.comparar_proveedor(
+    resultado = sim.evaluacion_proveedor(
         Decimal(1_200_000), "Samytex", Decimal(8), 7, Decimal(7), Decimal(12), 18
     )
 
@@ -69,55 +69,57 @@ def test_mas_barato_pero_lento_no_conviene() -> None:
     assert resultado.otro.stock_de_seguridad == Decimal(669_600)
     assert resultado.ahorro_mensual == Decimal(46_080)
     assert resultado.meses_para_recuperar == Decimal("8.5")
-    assert resultado.veredicto == Veredicto.NO_CONVIENE
+    assert resultado.veredicto == Veredicto.NO_VIABLE
 
 
 def test_mas_barato_y_igual_de_rapido_conviene() -> None:
-    resultado = sim.comparar_proveedor(
+    resultado = sim.evaluacion_proveedor(
         Decimal(1_200_000), "Samytex", Decimal(8), 7, Decimal(7), Decimal(8), 7
     )
 
-    assert resultado.veredicto == Veredicto.CONVIENE
+    assert resultado.veredicto == Veredicto.VIABLE
 
 
 def test_cuanto_subir_cuando_sube_el_costo() -> None:
-    resultado = sim.suben_los_costos(Decimal(10), Decimal("44.3"), Decimal(8_000_000), Decimal(1))
+    resultado = sim.sensibilidad_costos(
+        Decimal(10), Decimal("44.3"), Decimal(8_000_000), Decimal(1)
+    )
 
     assert resultado.margen_nuevo_pct == Decimal("38.7")  # 1 - 0,557 * 1,1
-    assert resultado.pierdes_al_mes == Decimal(445_600)  # 8.000.000 * 0,0557
+    assert resultado.perdida_mensual == Decimal(445_600)  # 8.000.000 * 0,0557
     assert resultado.subir_para_misma_ganancia_pct == Decimal("5.6")
     assert resultado.subir_para_mismo_margen_pct == Decimal(10)
 
 
 def test_cuota_de_banco_y_si_conviene_el_prestamo() -> None:
-    resultado = sim.pedir_prestado(Decimal(5_000_000), Decimal("2.5"), 12, Decimal("44.3"))
+    resultado = sim.escenario_financiacion(Decimal(5_000_000), Decimal("2.5"), 12, Decimal("44.3"))
 
     assert resultado.cuota == Decimal(487_436)
     assert resultado.intereses == Decimal(849_232)
     # $5 millones al costo se venden en 5.000.000 / 0,557 y dejan el 44,3 % de eso
-    assert resultado.genera == Decimal(3_976_661)
-    assert resultado.veredicto == Veredicto.CONVIENE
+    assert resultado.utilidad_generada == Decimal(3_976_661)
+    assert resultado.veredicto == Veredicto.VIABLE
     maximo = resultado.interes_maximo_pct
     assert maximo is not None
     # A ese interés, los intereses se comen justo lo que deja la mercancía
     intereses = sim.cuota_fija(Decimal(5_000_000), maximo, 12) * 12 - 5_000_000
-    assert abs(intereses - resultado.genera) < 10_000
+    assert abs(intereses - resultado.utilidad_generada) < 10_000
 
 
 def test_prestamo_sin_interes() -> None:
     assert sim.cuota_fija(Decimal(1_200_000), Decimal(0), 12) == Decimal(100_000)
 
 
-def test_recuperar_dormidas() -> None:
-    resultado = sim.recuperar_dormidas(14, 5, Decimal(79_200), Decimal("44.3"), Decimal(1))
+def test_reactivacion_inactivos() -> None:
+    resultado = sim.reactivacion_inactivos(14, 5, Decimal(79_200), Decimal("44.3"), Decimal(1))
 
     assert resultado.venden_al_mes == Decimal(396_000)
     assert resultado.ganancia_al_anio == Decimal(2_105_136)
-    assert resultado.puedes_gastar_hasta == Decimal(631_541)
+    assert resultado.inversion_maxima == Decimal(631_541)
 
 
 def test_no_vuelven_mas_de_las_que_hay() -> None:
-    assert sim.recuperar_dormidas(3, 10, Decimal(1), Decimal(1), Decimal(1)).vuelven == 3
+    assert sim.reactivacion_inactivos(3, 10, Decimal(1), Decimal(1), Decimal(1)).vuelven == 3
 
 
 # --- El modelo compartido ------------------------------------------------------
@@ -143,7 +145,7 @@ def test_la_base_descarta_el_primer_mes_a_medias(
     base = _get(cliente, encabezados(*DUENA), "/api/proyecciones/base")
 
     meses = {m["mes"]: m for m in base["meses"]}
-    assert meses[hace_3.strftime("%Y-%m")]["motivo"].startswith("Primer mes del sistema")
+    assert meses[hace_3.strftime("%Y-%m")]["motivo"].startswith("Primer mes de operación")
     assert hoy.strftime("%Y-%m") not in meses
     assert base["meses_usados"] == 2
     indices = INDICES_TEXTILES[hace_2.month - 1] + INDICES_TEXTILES[hace_1.month - 1]
@@ -200,7 +202,7 @@ def test_punto_de_partida_sin_historia(cliente: TestClient, encabezados: Encabez
     datos = _get(cliente, encabezados(*DUENA), "/api/inteligencia/punto-de-partida")
 
     assert datos["suficiente"] is False
-    assert datos["dormidas"] == 0
+    assert datos["inactivos"] == 0
     assert datos["proveedor"]["nombre"] is None
     assert datos["meta_mensual"] == "7000000.00"
 
@@ -218,14 +220,16 @@ def test_cupo_segun_como_paga(
     negocio.vender(de_contado, [Linea(negocio.cobija, 300000, 90000)], 40)
 
     cupos = _get(
-        cliente, encabezados(*DUENA), "/api/inteligencia/simuladores/cupos?prudencia=PRUDENTE"
+        cliente,
+        encabezados(*DUENA),
+        "/api/inteligencia/simuladores/cupos-credito?perfil=CONSERVADOR",
     )
 
     nubia, luz = cupos
     assert (nubia["nombre"], nubia["paga_en_dias"]) == ("Nubia Sorely", 8)
     # Compra $300.000 al mes, paga rápido (2 meses) y es prudente (0,6): $360.000
     assert nubia["cupo_sugerido"] == "360000"
-    assert luz["razon"].startswith("Sin historial a crédito")
+    assert luz["razon"].startswith("Sin historial crediticio")
     assert luz["cupo_sugerido"] == "90000"  # 300.000 * 0,5 * 0,6
 
 
@@ -259,7 +263,9 @@ def test_lo_que_cuesta_estar_agotada(
     )
 
     agotada = _get(
-        cliente, encabezados(*DUENA), "/api/inteligencia/simuladores/agotados?unidades_extra=5"
+        cliente,
+        encabezados(*DUENA),
+        "/api/inteligencia/simuladores/quiebre-inventario?unidades_extra=5",
     )
 
     # Vendía una por día los 10 días que tuvo y lleva unos 30 días sin nada
@@ -275,7 +281,9 @@ def test_lo_que_cuesta_estar_agotada(
 
 def test_retiro_sin_caja_contada(cliente: TestClient, encabezados: Encabezados) -> None:
     datos = _get(
-        cliente, encabezados(*DUENA), "/api/inteligencia/simuladores/retiro?retiro_mensual=1000000"
+        cliente,
+        encabezados(*DUENA),
+        "/api/inteligencia/simuladores/capacidad-retiro?retiro_mensual=1000000",
     )
 
     assert datos["falta_contar_caja"] is True
@@ -288,14 +296,14 @@ def test_retiro_sin_caja_contada(cliente: TestClient, encabezados: Encabezados) 
 
 def _deuda(negocio: Negocio, nombre: str, valor: int, vencida_hace: int, **extra: Any) -> None:
     tienda = negocio.tienda
-    clienta = tienda.cliente(nombre, **extra)
+    cliente = tienda.cliente(nombre, **extra)
     venta = negocio.vender(
-        clienta, [Linea(negocio.cobija, valor, valor // 3)], vencida_hace + 30, True
+        cliente, [Linea(negocio.cobija, valor, valor // 3)], vencida_hace + 30, True
     )
     tienda.sesion.add(
         CuentaPorCobrar(
             venta_id=venta.id,
-            cliente_id=clienta.id,
+            cliente_id=cliente.id,
             valor_inicial=Decimal(valor),
             saldo=Decimal(valor),
             fecha_vencimiento=datetime.now(BOGOTA).date() - timedelta(days=vencida_hace),
@@ -311,7 +319,7 @@ def test_a_quien_cobrar_primero(
     _deuda(negocio, "Mucha y vieja", 400000, 60)
     cabecera = encabezados(*DUENA)
 
-    lista = _get(cliente, cabecera, "/api/inteligencia/cobrar-hoy")
+    lista = _get(cliente, cabecera, "/api/inteligencia/cobro-prioritario")
     panel = _get(cliente, cabecera, "/api/inteligencia/recomendaciones")
 
     assert [c["nombre"] for c in lista] == ["Mucha y vieja", "Poca y reciente"]
@@ -320,11 +328,11 @@ def test_a_quien_cobrar_primero(
     assert lista[1]["url_whatsapp"].startswith("https://wa.me/573001112233")
     cobrar = panel[0]
     assert (cobrar["tipo"], cobrar["prioridad"]) == ("COBRAR", "ALTA")
-    assert cobrar["titulo"] == "Cobrar hoy a 2 clientas con deuda vencida"
+    assert cobrar["titulo"] == "Cartera vencida: 2 clientes con saldo en mora"
     assert cobrar["impacto"] == "500000.00"
 
 
-def test_clienta_que_se_enfria_con_mensaje_listo(
+def test_cliente_que_se_enfria_con_mensaje_listo(
     cliente: TestClient, encabezados: Encabezados, negocio: Negocio
 ) -> None:
     fiel = negocio.tienda.cliente("Yolanda Ramírez", celular="3105556677")
@@ -334,7 +342,7 @@ def test_clienta_que_se_enfria_con_mensaje_listo(
     for dias in (40, 20, 5):
         negocio.vender(puntual, [Linea(negocio.cobija, 95000, 30000)], dias)
 
-    lista = _get(cliente, encabezados(*DUENA), "/api/inteligencia/clientas-por-recuperar")
+    lista = _get(cliente, encabezados(*DUENA), "/api/inteligencia/clientes-inactivos")
 
     assert [c["nombre"] for c in lista] == ["Yolanda Ramírez"]
     yolanda = lista[0]
@@ -367,11 +375,11 @@ def test_efecto_de_un_cambio_de_precio(
     cambio = cambios[0]
     assert cambio["cambio_pct"] == "3.3"
     assert (cambio["unidades_mes_antes"], cambio["unidades_mes_despues"]) == ("1", "2")
-    assert cambio["efecto"] == "PODIAS_SUBIR_MAS"
+    assert cambio["efecto"] == "MARGEN_SIN_APROVECHAR"
     assert "ESPACIO_PARA_SUBIR" in {r["tipo"] for r in panel}
 
 
-def test_precio_que_quedo_bajo_el_objetivo_y_plata_quieta(
+def test_precio_bajo_el_objetivo_e_inventario_inmovilizado(
     cliente: TestClient, encabezados: Encabezados, negocio: Negocio
 ) -> None:
     negocio.tienda.sesion.add(
@@ -408,7 +416,7 @@ def test_datos_incompletos_y_orden_del_panel(
     panel = _get(cliente, encabezados(*DUENA), "/api/inteligencia/recomendaciones")
 
     titulos = [r["titulo"] for r in panel if r["tipo"] == "DATOS_INCOMPLETOS"]
-    assert "Completar 1 clientas sin municipio" in titulos
+    assert "Completar 1 clientes sin municipio" in titulos
     assert any(t.endswith("productos sin stock mínimo") for t in titulos)
     prioridades = [r["prioridad"] for r in panel]
     orden = {"ALTA": 0, "MEDIA": 1, "BAJA": 2}

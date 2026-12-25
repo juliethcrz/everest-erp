@@ -211,7 +211,7 @@ def test_la_foto_pierde_la_ubicacion_y_los_datos_del_celular() -> None:
 
 
 def test_se_mira_el_contenido_no_la_extension() -> None:
-    with pytest.raises(ErrorDeNegocio, match="Solo se aceptan"):
+    with pytest.raises(ErrorDeNegocio, match="Formatos admitidos"):
         archivos.limpiar(b"<script>alert(1)</script>", es_logo=False)
 
 
@@ -228,7 +228,7 @@ def test_solo_se_decodifican_los_formatos_aceptados() -> None:
 def test_rechaza_pdf_con_codigo_activo() -> None:
     malicioso = PDF.replace(b"/Type /Catalog", b"/Type /Catalog /OpenAction << /JS (x) >>")
 
-    with pytest.raises(ErrorDeNegocio, match="contenido activo"):
+    with pytest.raises(ErrorDeNegocio, match="elementos activos"):
         archivos.limpiar(malicioso, es_logo=False)
 
 

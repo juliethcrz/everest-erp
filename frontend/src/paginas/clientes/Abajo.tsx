@@ -28,11 +28,11 @@ export function Segmentos({ datos, className }: P) {
   return (
     <Tarjeta
       titulo="Segmentos"
-      subtitulo="Por qué tan seguido y qué tan reciente compran"
+      subtitulo="Segmentación por recencia y frecuencia de compra"
       className={className}
     >
       {total === 0 ? (
-        <SinDatos>Todavía no hay clientes.</SinDatos>
+        <SinDatos>Sin clientes registrados.</SinDatos>
       ) : (
         <div className="mt-4 flex flex-1 flex-wrap items-center justify-center gap-6">
           <Dona
@@ -67,12 +67,12 @@ export function MejoresClientes({ datos, className }: P) {
   const max = Number(datos.top_10[0]?.total_comprado ?? 0);
   return (
     <Tarjeta
-      titulo="Los 10 que más compran"
-      subtitulo="Lo que ha comprado cada uno desde el inicio"
+      titulo="Top 10 clientes por valor de compra"
+      subtitulo="Valor acumulado de compras desde el registro"
       className={className}
     >
       {datos.top_10.length === 0 ? (
-        <SinDatos>Todavía no hay compras.</SinDatos>
+        <SinDatos>Sin compras registradas.</SinDatos>
       ) : (
         <ol className="mt-3 flex flex-1 flex-col">
           {datos.top_10.map((c, i) => (

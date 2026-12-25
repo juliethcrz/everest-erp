@@ -46,7 +46,9 @@ export function BarraLateral({ grupos, compacta, alNavegar, className }: Props) 
             {!tieneLogo && (
               <div className="min-w-0">
                 <p className="truncate text-[21px] font-semibold tracking-tight">{nombre}</p>
-                <p className="text-[11px] text-muted-foreground">Números claros. Decide mejor.</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Números claros, mejores decisiones.
+                </p>
               </div>
             )}
           </>

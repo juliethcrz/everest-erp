@@ -161,7 +161,7 @@ def resumen_del_mes(sesion: Session, mes: str | None) -> ResumenDelMes:
         etiqueta=c.etiqueta,
         vendido=datos.ventas,
         numero_ventas=datos.numero_ventas,
-        clientas=datos.clientes,
+        clientes=datos.clientes,
         contra_mes_anterior_pct=variacion(datos.ventas, anterior.ventas),
         costo_de_mercancia=datos.costo,
         costo_sobre_ventas_pct=porcentaje(datos.costo, datos.ventas - datos.iva),
@@ -170,5 +170,5 @@ def resumen_del_mes(sesion: Session, mes: str | None) -> ResumenDelMes:
         margen_bruto_pct=datos.margen_bruto_pct,
         despues_de_gastos=datos.ganancia_bruta - resultado.gastos(sesion, c.periodo),
         entro_a_caja=caja.neto,
-        quedo_fiado=datos.fiado_pendiente,
+        vendido_a_credito=datos.credito_pendiente,
     )

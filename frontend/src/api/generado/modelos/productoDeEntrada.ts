@@ -7,7 +7,7 @@
 
 export interface ProductoDeEntrada {
   producto: string;
-  clientas: number;
+  clientes: number;
   volvieron: number;
   volvieron_pct: string;
 }

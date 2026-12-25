@@ -4,7 +4,7 @@ Cada unidad devuelta vuelve al mismo lote del que salió y con el mismo costo, g
 que la venta guardó de qué lotes tomó cada unidad. Así el inventario, el kardex y la
 ganancia quedan como si esas unidades nunca se hubieran vendido.
 
-Con el dinero se sigue este orden: primero se rebaja lo que la clienta todavía debe en
+Con el dinero se sigue este orden: primero se rebaja lo que el cliente todavía debe en
 esa venta, y lo que ya había pagado se le reintegra como saldo a favor (para un cambio)
 o se le reembolsa.
 """

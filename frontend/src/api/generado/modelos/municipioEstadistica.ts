@@ -12,7 +12,7 @@ export interface MunicipioEstadistica {
   departamento: string;
   latitud: string;
   longitud: string;
-  clientas: number;
+  clientes: number;
   numero_ventas: number;
   ventas: string;
   participacion_pct: string;

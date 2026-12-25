@@ -23,7 +23,7 @@ export interface VistaPrevia {
   filas_leidas: number;
   filas_validas: number;
   filas_con_error: number;
-  /** Lo que se crearía: productos, clientas o ventas */
+  /** Lo que se crearía: productos, clientes o ventas */
   registros: number;
   resumen: VistaPreviaResumen;
   /** Los primeros 200 */

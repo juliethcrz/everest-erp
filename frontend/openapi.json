@@ -7693,13 +7693,13 @@
         }
       }
     },
-    "/api/estadisticas/clientas": {
+    "/api/estadisticas/clientes": {
       "get": {
         "tags": [
           "estadisticas"
         ],
-        "summary": "Resumen Clientas",
-        "operationId": "estadisticas_resumen_clientas",
+        "summary": "Resumen Clientes",
+        "operationId": "estadisticas_resumen_clientes",
         "security": [
           {
             "HTTPBearer": []
@@ -7743,7 +7743,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Clientas"
+                  "$ref": "#/components/schemas/Clientes"
                 }
               }
             }
@@ -7761,13 +7761,13 @@
         }
       }
     },
-    "/api/estadisticas/clientas/detalle": {
+    "/api/estadisticas/clientes/detalle": {
       "get": {
         "tags": [
           "estadisticas"
         ],
-        "summary": "Detalle Clientas",
-        "operationId": "estadisticas_detalle_clientas",
+        "summary": "Detalle Clientes",
+        "operationId": "estadisticas_detalle_clientes",
         "security": [
           {
             "HTTPBearer": []
@@ -7779,7 +7779,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/OrdenClientas",
+              "$ref": "#/components/schemas/OrdenClientes",
               "default": "GANANCIA"
             }
           },
@@ -7813,7 +7813,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Pagina_ClientaDetalle_"
+                  "$ref": "#/components/schemas/Pagina_ClienteDetalle_"
                 }
               }
             }
@@ -7899,13 +7899,13 @@
         }
       }
     },
-    "/api/estadisticas/plata": {
+    "/api/estadisticas/recaudo": {
       "get": {
         "tags": [
           "estadisticas"
         ],
-        "summary": "Plata Y Riesgo",
-        "operationId": "estadisticas_plata_y_riesgo",
+        "summary": "Recaudo Y Riesgo",
+        "operationId": "estadisticas_recaudo_y_riesgo",
         "security": [
           {
             "HTTPBearer": []
@@ -7949,7 +7949,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlataYRiesgo"
+                  "$ref": "#/components/schemas/RecaudoYRiesgo"
                 }
               }
             }
@@ -8548,13 +8548,13 @@
         ]
       }
     },
-    "/api/inteligencia/simuladores/clientas-necesarias": {
+    "/api/inteligencia/simuladores/clientes-necesarios": {
       "get": {
         "tags": [
           "inteligencia"
         ],
-        "summary": "Clientas Necesarias",
-        "operationId": "inteligencia_clientas_necesarias",
+        "summary": "Clientes Necesarios",
+        "operationId": "inteligencia_clientes_necesarios",
         "security": [
           {
             "HTTPBearer": []
@@ -8586,7 +8586,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ClientasNecesarias"
+                  "$ref": "#/components/schemas/ClientesNecesarios"
                 }
               }
             }
@@ -8604,13 +8604,13 @@
         }
       }
     },
-    "/api/inteligencia/simuladores/dormidas": {
+    "/api/inteligencia/simuladores/reactivacion": {
       "get": {
         "tags": [
           "inteligencia"
         ],
-        "summary": "Dormidas",
-        "operationId": "inteligencia_dormidas",
+        "summary": "Reactivacion",
+        "operationId": "inteligencia_reactivacion",
         "security": [
           {
             "HTTPBearer": []
@@ -8636,7 +8636,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RecuperarDormidas"
+                  "$ref": "#/components/schemas/ReactivacionInactivos"
                 }
               }
             }
@@ -8654,13 +8654,13 @@
         }
       }
     },
-    "/api/inteligencia/simuladores/proveedor": {
+    "/api/inteligencia/simuladores/proveedor-alternativo": {
       "get": {
         "tags": [
           "inteligencia"
         ],
-        "summary": "Proveedor",
-        "operationId": "inteligencia_proveedor",
+        "summary": "Proveedor Alternativo",
+        "operationId": "inteligencia_proveedor_alternativo",
         "security": [
           {
             "HTTPBearer": []
@@ -8741,7 +8741,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CompararProveedor"
+                  "$ref": "#/components/schemas/EvaluacionProveedor"
                 }
               }
             }
@@ -8759,13 +8759,13 @@
         }
       }
     },
-    "/api/inteligencia/simuladores/agotados": {
+    "/api/inteligencia/simuladores/quiebre-inventario": {
       "get": {
         "tags": [
           "inteligencia"
         ],
-        "summary": "Agotados",
-        "operationId": "inteligencia_agotados",
+        "summary": "Quiebre Inventario",
+        "operationId": "inteligencia_quiebre_inventario",
         "security": [
           {
             "HTTPBearer": []
@@ -8791,7 +8791,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CostoDeAgotarse"
+                  "$ref": "#/components/schemas/CostoQuiebreInventario"
                 }
               }
             }
@@ -8809,13 +8809,13 @@
         }
       }
     },
-    "/api/inteligencia/simuladores/cupos": {
+    "/api/inteligencia/simuladores/cupos-credito": {
       "get": {
         "tags": [
           "inteligencia"
         ],
-        "summary": "Cupos",
-        "operationId": "inteligencia_cupos",
+        "summary": "Cupos Credito",
+        "operationId": "inteligencia_cupos_credito",
         "security": [
           {
             "HTTPBearer": []
@@ -8823,12 +8823,12 @@
         ],
         "parameters": [
           {
-            "name": "prudencia",
+            "name": "perfil",
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Prudencia",
-              "default": "NORMAL"
+              "$ref": "#/components/schemas/PerfilDeRiesgo",
+              "default": "MODERADO"
             }
           }
         ],
@@ -8842,7 +8842,7 @@
                   "items": {
                     "$ref": "#/components/schemas/CupoSugerido"
                   },
-                  "title": "Response Inteligencia Cupos"
+                  "title": "Response Inteligencia Cupos Credito"
                 }
               }
             }
@@ -8860,13 +8860,13 @@
         }
       }
     },
-    "/api/inteligencia/simuladores/retiro": {
+    "/api/inteligencia/simuladores/capacidad-retiro": {
       "get": {
         "tags": [
           "inteligencia"
         ],
-        "summary": "Retiro",
-        "operationId": "inteligencia_retiro",
+        "summary": "Capacidad Retiro",
+        "operationId": "inteligencia_capacidad_retiro",
         "security": [
           {
             "HTTPBearer": []
@@ -8898,7 +8898,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CuantoPuedoSacar"
+                  "$ref": "#/components/schemas/CapacidadDeRetiro"
                 }
               }
             }
@@ -8916,13 +8916,13 @@
         }
       }
     },
-    "/api/inteligencia/simuladores/costos": {
+    "/api/inteligencia/simuladores/sensibilidad-costos": {
       "get": {
         "tags": [
           "inteligencia"
         ],
-        "summary": "Costos",
-        "operationId": "inteligencia_costos",
+        "summary": "Sensibilidad Costos",
+        "operationId": "inteligencia_sensibilidad_costos",
         "security": [
           {
             "HTTPBearer": []
@@ -8954,7 +8954,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SubenLosCostos"
+                  "$ref": "#/components/schemas/SensibilidadCostos"
                 }
               }
             }
@@ -8972,13 +8972,13 @@
         }
       }
     },
-    "/api/inteligencia/simuladores/prestamo": {
+    "/api/inteligencia/simuladores/financiacion": {
       "get": {
         "tags": [
           "inteligencia"
         ],
-        "summary": "Prestamo",
-        "operationId": "inteligencia_prestamo",
+        "summary": "Financiacion",
+        "operationId": "inteligencia_financiacion",
         "security": [
           {
             "HTTPBearer": []
@@ -9033,7 +9033,7 @@
             }
           },
           {
-            "name": "vueltas",
+            "name": "rotaciones",
             "in": "query",
             "required": false,
             "schema": {
@@ -9042,7 +9042,7 @@
               "minimum": 1,
               "description": "Veces que se vende esa mercancía",
               "default": 1,
-              "title": "Vueltas"
+              "title": "Rotaciones"
             },
             "description": "Veces que se vende esa mercancía"
           }
@@ -9053,7 +9053,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PedirPrestado"
+                  "$ref": "#/components/schemas/EscenarioFinanciacion"
                 }
               }
             }
@@ -9101,13 +9101,13 @@
         ]
       }
     },
-    "/api/inteligencia/cobrar-hoy": {
+    "/api/inteligencia/cobro-prioritario": {
       "get": {
         "tags": [
           "inteligencia"
         ],
-        "summary": "Cobrar Hoy",
-        "operationId": "inteligencia_cobrar_hoy",
+        "summary": "Cobro Prioritario",
+        "operationId": "inteligencia_cobro_prioritario",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -9115,10 +9115,10 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/ClientaPorCobrar"
+                    "$ref": "#/components/schemas/ClientePorCobrar"
                   },
                   "type": "array",
-                  "title": "Response Inteligencia Cobrar Hoy"
+                  "title": "Response Inteligencia Cobro Prioritario"
                 }
               }
             }
@@ -9131,13 +9131,13 @@
         ]
       }
     },
-    "/api/inteligencia/clientas-por-recuperar": {
+    "/api/inteligencia/clientes-inactivos": {
       "get": {
         "tags": [
           "inteligencia"
         ],
-        "summary": "Clientas Por Recuperar",
-        "operationId": "inteligencia_clientas_por_recuperar",
+        "summary": "Clientes Inactivos",
+        "operationId": "inteligencia_clientes_inactivos",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -9145,10 +9145,10 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/ClientaPorRecuperar"
+                    "$ref": "#/components/schemas/ClientePorRecuperar"
                   },
                   "type": "array",
-                  "title": "Response Inteligencia Clientas Por Recuperar"
+                  "title": "Response Inteligencia Clientes Inactivos"
                 }
               }
             }
@@ -9668,9 +9668,9 @@
             "type": "string",
             "title": "Ventas Por Mes"
           },
-          "clientas_por_mes": {
+          "clientes_por_mes": {
             "type": "string",
-            "title": "Clientas Por Mes"
+            "title": "Clientes Por Mes"
           },
           "dias_con_ventas_por_mes": {
             "type": "string",
@@ -9751,7 +9751,7 @@
           "descuentos_pct",
           "ticket_promedio",
           "ventas_por_mes",
-          "clientas_por_mes",
+          "clientes_por_mes",
           "dias_con_ventas_por_mes",
           "gastos_fijos",
           "gastos_fijos_adicionales",
@@ -10031,6 +10031,73 @@
         ],
         "title": "Canasta"
       },
+      "CapacidadDeRetiro": {
+        "properties": {
+          "retiro_mensual": {
+            "type": "string",
+            "title": "Retiro Mensual"
+          },
+          "para_vivir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Para Vivir"
+          },
+          "meses_que_no_alcanzan": {
+            "type": "integer",
+            "title": "Meses Que No Alcanzan"
+          },
+          "caja_al_cerrar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caja Al Cerrar"
+          },
+          "primer_mes_sin_caja": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primer Mes Sin Caja"
+          },
+          "falta_contar_caja": {
+            "type": "boolean",
+            "title": "Falta Contar Caja"
+          },
+          "meses": {
+            "items": {
+              "$ref": "#/components/schemas/MesDeRetiro"
+            },
+            "type": "array",
+            "title": "Meses"
+          }
+        },
+        "type": "object",
+        "required": [
+          "retiro_mensual",
+          "para_vivir",
+          "meses_que_no_alcanzan",
+          "caja_al_cerrar",
+          "primer_mes_sin_caja",
+          "falta_contar_caja",
+          "meses"
+        ],
+        "title": "CapacidadDeRetiro"
+      },
       "CarteraDelMes": {
         "properties": {
           "mes": {
@@ -10101,9 +10168,9 @@
             "type": "string",
             "title": "Margen Neto Pct"
           },
-          "fiado_pendiente": {
+          "credito_pendiente": {
             "type": "string",
-            "title": "Fiado Pendiente",
+            "title": "Credito Pendiente",
             "description": "Está en la utilidad pero todavía no en la caja"
           }
         },
@@ -10119,7 +10186,7 @@
           "gastos",
           "utilidad",
           "margen_neto_pct",
-          "fiado_pendiente"
+          "credito_pendiente"
         ],
         "title": "Cascada",
         "description": "De la venta al bolsillo: ventas − costo PEPS = bruta − gastos = te quedó."
@@ -10417,322 +10484,6 @@
         ],
         "title": "Cifra"
       },
-      "ClientaDetalle": {
-        "properties": {
-          "cliente_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Cliente Id"
-          },
-          "nombre": {
-            "type": "string",
-            "title": "Nombre"
-          },
-          "municipio": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Municipio"
-          },
-          "ha_comprado": {
-            "type": "string",
-            "title": "Ha Comprado"
-          },
-          "ganancia": {
-            "type": "string",
-            "title": "Ganancia"
-          },
-          "margen_pct": {
-            "type": "string",
-            "title": "Margen Pct"
-          },
-          "compras": {
-            "type": "integer",
-            "title": "Compras"
-          },
-          "paga_en_dias": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Paga En Dias",
-            "description": "Promedio ponderado por valor; nulo sin crédito"
-          },
-          "vuelve_cada_dias": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Vuelve Cada Dias"
-          },
-          "segmento": {
-            "$ref": "#/components/schemas/SegmentoRFM"
-          }
-        },
-        "type": "object",
-        "required": [
-          "cliente_id",
-          "nombre",
-          "municipio",
-          "ha_comprado",
-          "ganancia",
-          "margen_pct",
-          "compras",
-          "paga_en_dias",
-          "vuelve_cada_dias",
-          "segmento"
-        ],
-        "title": "ClientaDetalle"
-      },
-      "ClientaPorCobrar": {
-        "properties": {
-          "cliente_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Cliente Id"
-          },
-          "nombre": {
-            "type": "string",
-            "title": "Nombre"
-          },
-          "saldo": {
-            "type": "string",
-            "title": "Saldo"
-          },
-          "vencido": {
-            "type": "string",
-            "title": "Vencido"
-          },
-          "dias_de_mora": {
-            "type": "integer",
-            "title": "Dias De Mora"
-          },
-          "probabilidad_de_pago": {
-            "type": "string",
-            "title": "Probabilidad De Pago",
-            "description": "De 0 a 1, según cómo ha pagado antes"
-          },
-          "puntaje": {
-            "type": "string",
-            "title": "Puntaje",
-            "description": "Saldo por mora por probabilidad: el orden de cobro"
-          },
-          "url_whatsapp": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Url Whatsapp"
-          }
-        },
-        "type": "object",
-        "required": [
-          "cliente_id",
-          "nombre",
-          "saldo",
-          "vencido",
-          "dias_de_mora",
-          "probabilidad_de_pago",
-          "puntaje",
-          "url_whatsapp"
-        ],
-        "title": "ClientaPorCobrar"
-      },
-      "ClientaPorRecuperar": {
-        "properties": {
-          "cliente_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Cliente Id"
-          },
-          "nombre": {
-            "type": "string",
-            "title": "Nombre"
-          },
-          "segmento": {
-            "type": "string",
-            "title": "Segmento"
-          },
-          "dias_sin_comprar": {
-            "type": "integer",
-            "title": "Dias Sin Comprar"
-          },
-          "suele_volver_cada": {
-            "type": "integer",
-            "title": "Suele Volver Cada"
-          },
-          "ha_comprado": {
-            "type": "string",
-            "title": "Ha Comprado"
-          },
-          "compra_mensual": {
-            "type": "string",
-            "title": "Compra Mensual"
-          },
-          "autoriza_contacto": {
-            "type": "boolean",
-            "title": "Autoriza Contacto"
-          },
-          "url_whatsapp": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Url Whatsapp",
-            "description": "Nulo si no tiene celular"
-          },
-          "mensaje": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mensaje"
-          }
-        },
-        "type": "object",
-        "required": [
-          "cliente_id",
-          "nombre",
-          "segmento",
-          "dias_sin_comprar",
-          "suele_volver_cada",
-          "ha_comprado",
-          "compra_mensual",
-          "autoriza_contacto",
-          "url_whatsapp",
-          "mensaje"
-        ],
-        "title": "ClientaPorRecuperar"
-      },
-      "Clientas": {
-        "properties": {
-          "periodo": {
-            "$ref": "#/components/schemas/PeriodoMirado"
-          },
-          "movimiento": {
-            "$ref": "#/components/schemas/Movimiento"
-          },
-          "grupos": {
-            "items": {
-              "$ref": "#/components/schemas/GrupoRFM"
-            },
-            "type": "array",
-            "title": "Grupos"
-          },
-          "cohortes": {
-            "items": {
-              "$ref": "#/components/schemas/Cohorte"
-            },
-            "type": "array",
-            "title": "Cohortes"
-          },
-          "retencion_6_meses_pct": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Retencion 6 Meses Pct"
-          },
-          "valor_de_vida": {
-            "$ref": "#/components/schemas/ValorDeVida"
-          },
-          "concentracion": {
-            "$ref": "#/components/schemas/Concentracion"
-          }
-        },
-        "type": "object",
-        "required": [
-          "periodo",
-          "movimiento",
-          "grupos",
-          "cohortes",
-          "retencion_6_meses_pct",
-          "valor_de_vida",
-          "concentracion"
-        ],
-        "title": "Clientas"
-      },
-      "ClientasNecesarias": {
-        "properties": {
-          "meta": {
-            "type": "string",
-            "title": "Meta"
-          },
-          "ventas_necesarias": {
-            "type": "integer",
-            "title": "Ventas Necesarias"
-          },
-          "clientas_necesarias": {
-            "type": "integer",
-            "title": "Clientas Necesarias"
-          },
-          "ventas_por_semana": {
-            "type": "string",
-            "title": "Ventas Por Semana"
-          },
-          "ventas_por_dia": {
-            "type": "string",
-            "title": "Ventas Por Dia"
-          },
-          "ticket_promedio": {
-            "type": "string",
-            "title": "Ticket Promedio"
-          },
-          "mejor_mes": {
-            "type": "string",
-            "title": "Mejor Mes"
-          },
-          "veredicto": {
-            "$ref": "#/components/schemas/Veredicto"
-          },
-          "explicacion": {
-            "type": "string",
-            "title": "Explicacion"
-          }
-        },
-        "type": "object",
-        "required": [
-          "meta",
-          "ventas_necesarias",
-          "clientas_necesarias",
-          "ventas_por_semana",
-          "ventas_por_dia",
-          "ticket_promedio",
-          "mejor_mes",
-          "veredicto",
-          "explicacion"
-        ],
-        "title": "ClientasNecesarias"
-      },
       "ClienteActualizar": {
         "properties": {
           "correo": {
@@ -10996,6 +10747,86 @@
         ],
         "title": "ClienteDestacado"
       },
+      "ClienteDetalle": {
+        "properties": {
+          "cliente_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Cliente Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "municipio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio"
+          },
+          "ha_comprado": {
+            "type": "string",
+            "title": "Ha Comprado"
+          },
+          "ganancia": {
+            "type": "string",
+            "title": "Ganancia"
+          },
+          "margen_pct": {
+            "type": "string",
+            "title": "Margen Pct"
+          },
+          "compras": {
+            "type": "integer",
+            "title": "Compras"
+          },
+          "paga_en_dias": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paga En Dias",
+            "description": "Promedio ponderado por valor; nulo sin crédito"
+          },
+          "vuelve_cada_dias": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vuelve Cada Dias"
+          },
+          "segmento": {
+            "$ref": "#/components/schemas/SegmentoRFM"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cliente_id",
+          "nombre",
+          "municipio",
+          "ha_comprado",
+          "ganancia",
+          "margen_pct",
+          "compras",
+          "paga_en_dias",
+          "vuelve_cada_dias",
+          "segmento"
+        ],
+        "title": "ClienteDetalle"
+      },
       "ClienteListado": {
         "properties": {
           "id": {
@@ -11077,6 +10908,138 @@
         ],
         "title": "ClienteListado",
         "description": "Fila del directorio: datos básicos y sus métricas principales."
+      },
+      "ClientePorCobrar": {
+        "properties": {
+          "cliente_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Cliente Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "saldo": {
+            "type": "string",
+            "title": "Saldo"
+          },
+          "vencido": {
+            "type": "string",
+            "title": "Vencido"
+          },
+          "dias_de_mora": {
+            "type": "integer",
+            "title": "Dias De Mora"
+          },
+          "probabilidad_de_pago": {
+            "type": "string",
+            "title": "Probabilidad De Pago",
+            "description": "De 0 a 1, según cómo ha pagado antes"
+          },
+          "puntaje": {
+            "type": "string",
+            "title": "Puntaje",
+            "description": "Saldo por mora por probabilidad: el orden de cobro"
+          },
+          "url_whatsapp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url Whatsapp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cliente_id",
+          "nombre",
+          "saldo",
+          "vencido",
+          "dias_de_mora",
+          "probabilidad_de_pago",
+          "puntaje",
+          "url_whatsapp"
+        ],
+        "title": "ClientePorCobrar"
+      },
+      "ClientePorRecuperar": {
+        "properties": {
+          "cliente_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Cliente Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "segmento": {
+            "type": "string",
+            "title": "Segmento"
+          },
+          "dias_sin_comprar": {
+            "type": "integer",
+            "title": "Dias Sin Comprar"
+          },
+          "suele_volver_cada": {
+            "type": "integer",
+            "title": "Suele Volver Cada"
+          },
+          "ha_comprado": {
+            "type": "string",
+            "title": "Ha Comprado"
+          },
+          "compra_mensual": {
+            "type": "string",
+            "title": "Compra Mensual"
+          },
+          "autoriza_contacto": {
+            "type": "boolean",
+            "title": "Autoriza Contacto"
+          },
+          "url_whatsapp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url Whatsapp",
+            "description": "Nulo si no tiene celular"
+          },
+          "mensaje": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mensaje"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cliente_id",
+          "nombre",
+          "segmento",
+          "dias_sin_comprar",
+          "suele_volver_cada",
+          "ha_comprado",
+          "compra_mensual",
+          "autoriza_contacto",
+          "url_whatsapp",
+          "mensaje"
+        ],
+        "title": "ClientePorRecuperar"
       },
       "ClienteSalida": {
         "properties": {
@@ -11218,6 +11181,110 @@
         ],
         "title": "ClienteSalida"
       },
+      "Clientes": {
+        "properties": {
+          "periodo": {
+            "$ref": "#/components/schemas/PeriodoMirado"
+          },
+          "movimiento": {
+            "$ref": "#/components/schemas/Movimiento"
+          },
+          "grupos": {
+            "items": {
+              "$ref": "#/components/schemas/GrupoRFM"
+            },
+            "type": "array",
+            "title": "Grupos"
+          },
+          "cohortes": {
+            "items": {
+              "$ref": "#/components/schemas/Cohorte"
+            },
+            "type": "array",
+            "title": "Cohortes"
+          },
+          "retencion_6_meses_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retencion 6 Meses Pct"
+          },
+          "valor_de_vida": {
+            "$ref": "#/components/schemas/ValorDeVida"
+          },
+          "concentracion": {
+            "$ref": "#/components/schemas/Concentracion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "periodo",
+          "movimiento",
+          "grupos",
+          "cohortes",
+          "retencion_6_meses_pct",
+          "valor_de_vida",
+          "concentracion"
+        ],
+        "title": "Clientes"
+      },
+      "ClientesNecesarios": {
+        "properties": {
+          "meta": {
+            "type": "string",
+            "title": "Meta"
+          },
+          "ventas_necesarias": {
+            "type": "integer",
+            "title": "Ventas Necesarias"
+          },
+          "clientes_necesarios": {
+            "type": "integer",
+            "title": "Clientes Necesarios"
+          },
+          "ventas_por_semana": {
+            "type": "string",
+            "title": "Ventas Por Semana"
+          },
+          "ventas_por_dia": {
+            "type": "string",
+            "title": "Ventas Por Dia"
+          },
+          "ticket_promedio": {
+            "type": "string",
+            "title": "Ticket Promedio"
+          },
+          "mejor_mes": {
+            "type": "string",
+            "title": "Mejor Mes"
+          },
+          "veredicto": {
+            "$ref": "#/components/schemas/Veredicto"
+          },
+          "explicacion": {
+            "type": "string",
+            "title": "Explicacion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "meta",
+          "ventas_necesarias",
+          "clientes_necesarios",
+          "ventas_por_semana",
+          "ventas_por_dia",
+          "ticket_promedio",
+          "mejor_mes",
+          "veredicto",
+          "explicacion"
+        ],
+        "title": "ClientesNecesarios"
+      },
       "CodigoModulo": {
         "type": "string",
         "enum": [
@@ -11235,9 +11302,9 @@
             "type": "string",
             "title": "Mes"
           },
-          "nuevas": {
+          "nuevos": {
             "type": "integer",
-            "title": "Nuevas"
+            "title": "Nuevos"
           },
           "retencion_pct": {
             "items": {
@@ -11258,7 +11325,7 @@
         "type": "object",
         "required": [
           "mes",
-          "nuevas",
+          "nuevos",
           "retencion_pct"
         ],
         "title": "Cohorte"
@@ -11295,58 +11362,6 @@
           "entrada"
         ],
         "title": "ComoCompran"
-      },
-      "CompararProveedor": {
-        "properties": {
-          "pedido_mensual_al_costo": {
-            "type": "string",
-            "title": "Pedido Mensual Al Costo"
-          },
-          "actual": {
-            "$ref": "#/components/schemas/OpcionProveedor"
-          },
-          "otro": {
-            "$ref": "#/components/schemas/OpcionProveedor"
-          },
-          "ahorro_mensual": {
-            "type": "string",
-            "title": "Ahorro Mensual"
-          },
-          "capital_extra": {
-            "type": "string",
-            "title": "Capital Extra"
-          },
-          "meses_para_recuperar": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Meses Para Recuperar"
-          },
-          "veredicto": {
-            "$ref": "#/components/schemas/Veredicto"
-          },
-          "explicacion": {
-            "type": "string",
-            "title": "Explicacion"
-          }
-        },
-        "type": "object",
-        "required": [
-          "pedido_mensual_al_costo",
-          "actual",
-          "otro",
-          "ahorro_mensual",
-          "capital_extra",
-          "meses_para_recuperar",
-          "veredicto",
-          "explicacion"
-        ],
-        "title": "CompararProveedor"
       },
       "CompraCrear": {
         "properties": {
@@ -11796,7 +11811,7 @@
         ],
         "title": "Concentracion"
       },
-      "CostoDeAgotarse": {
+      "CostoQuiebreInventario": {
         "properties": {
           "dias_agotado": {
             "type": "integer",
@@ -11846,7 +11861,7 @@
           "ganancia_recuperada",
           "productos"
         ],
-        "title": "CostoDeAgotarse"
+        "title": "CostoQuiebreInventario"
       },
       "Cotizacion": {
         "properties": {
@@ -12000,73 +12015,6 @@
           "contrasena"
         ],
         "title": "Credenciales"
-      },
-      "CuantoPuedoSacar": {
-        "properties": {
-          "retiro_mensual": {
-            "type": "string",
-            "title": "Retiro Mensual"
-          },
-          "para_vivir": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Para Vivir"
-          },
-          "meses_que_no_alcanzan": {
-            "type": "integer",
-            "title": "Meses Que No Alcanzan"
-          },
-          "caja_al_cerrar": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Caja Al Cerrar"
-          },
-          "primer_mes_sin_caja": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Primer Mes Sin Caja"
-          },
-          "falta_contar_caja": {
-            "type": "boolean",
-            "title": "Falta Contar Caja"
-          },
-          "meses": {
-            "items": {
-              "$ref": "#/components/schemas/MesDeRetiro"
-            },
-            "type": "array",
-            "title": "Meses"
-          }
-        },
-        "type": "object",
-        "required": [
-          "retiro_mensual",
-          "para_vivir",
-          "meses_que_no_alcanzan",
-          "caja_al_cerrar",
-          "primer_mes_sin_caja",
-          "falta_contar_caja",
-          "meses"
-        ],
-        "title": "CuantoPuedoSacar"
       },
       "CuentaPorPagarDetalle": {
         "properties": {
@@ -12358,9 +12306,9 @@
             "type": "string",
             "title": "Nombre"
           },
-          "clientas": {
+          "clientes": {
             "type": "integer",
-            "title": "Clientas"
+            "title": "Clientes"
           },
           "numero_ventas": {
             "type": "integer",
@@ -12391,7 +12339,7 @@
         "required": [
           "codigo",
           "nombre",
-          "clientas",
+          "clientes",
           "numero_ventas",
           "ventas",
           "participacion_pct",
@@ -12807,11 +12755,11 @@
       "EfectoPrecio": {
         "type": "string",
         "enum": [
-          "PODIAS_SUBIR_MAS",
-          "NEUTRO",
-          "TE_PASASTE",
-          "BAJASTE_Y_FUNCIONO",
-          "BAJASTE_SIN_EFECTO"
+          "MARGEN_SIN_APROVECHAR",
+          "SIN_EFECTO",
+          "CAIDA_DE_VOLUMEN",
+          "REDUCCION_EFECTIVA",
+          "REDUCCION_SIN_EFECTO"
         ],
         "title": "EfectoPrecio"
       },
@@ -13132,6 +13080,67 @@
         ],
         "title": "Escenario"
       },
+      "EscenarioFinanciacion": {
+        "properties": {
+          "monto": {
+            "type": "string",
+            "title": "Monto"
+          },
+          "interes_mensual_pct": {
+            "type": "string",
+            "title": "Interes Mensual Pct"
+          },
+          "meses": {
+            "type": "integer",
+            "title": "Meses"
+          },
+          "cuota": {
+            "type": "string",
+            "title": "Cuota"
+          },
+          "intereses": {
+            "type": "string",
+            "title": "Intereses"
+          },
+          "utilidad_generada": {
+            "type": "string",
+            "title": "Utilidad Generada",
+            "description": "Ganancia de vender esa mercancía"
+          },
+          "resultado_neto": {
+            "type": "string",
+            "title": "Resultado Neto"
+          },
+          "interes_maximo_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interes Maximo Pct",
+            "description": "Interés mensual con el que la ganancia apenas paga los intereses"
+          },
+          "veredicto": {
+            "$ref": "#/components/schemas/Veredicto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "monto",
+          "interes_mensual_pct",
+          "meses",
+          "cuota",
+          "intereses",
+          "utilidad_generada",
+          "resultado_neto",
+          "interes_maximo_pct",
+          "veredicto"
+        ],
+        "title": "EscenarioFinanciacion"
+      },
       "Estacionalidad": {
         "properties": {
           "meses_de_historia": {
@@ -13324,9 +13333,9 @@
             "type": "integer",
             "title": "Numero Ventas"
           },
-          "clientas": {
+          "clientes": {
             "type": "integer",
-            "title": "Clientas"
+            "title": "Clientes"
           },
           "ventas_brutas": {
             "type": "string",
@@ -13390,7 +13399,7 @@
           "mes",
           "en_curso",
           "numero_ventas",
-          "clientas",
+          "clientes",
           "ventas_brutas",
           "descuentos",
           "devoluciones",
@@ -13438,10 +13447,10 @@
       "EstadoRotacion": {
         "type": "string",
         "enum": [
-          "VUELA",
-          "NORMAL",
-          "LENTO",
-          "NO_ROTA"
+          "ALTA",
+          "MEDIA",
+          "BAJA",
+          "SIN_ROTACION"
         ],
         "title": "EstadoRotacion"
       },
@@ -13491,6 +13500,58 @@
           "acumulado_del_anio"
         ],
         "title": "EstadosDeResultados"
+      },
+      "EvaluacionProveedor": {
+        "properties": {
+          "pedido_mensual_al_costo": {
+            "type": "string",
+            "title": "Pedido Mensual Al Costo"
+          },
+          "actual": {
+            "$ref": "#/components/schemas/OpcionProveedor"
+          },
+          "otro": {
+            "$ref": "#/components/schemas/OpcionProveedor"
+          },
+          "ahorro_mensual": {
+            "type": "string",
+            "title": "Ahorro Mensual"
+          },
+          "capital_extra": {
+            "type": "string",
+            "title": "Capital Extra"
+          },
+          "meses_para_recuperar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meses Para Recuperar"
+          },
+          "veredicto": {
+            "$ref": "#/components/schemas/Veredicto"
+          },
+          "explicacion": {
+            "type": "string",
+            "title": "Explicacion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pedido_mensual_al_costo",
+          "actual",
+          "otro",
+          "ahorro_mensual",
+          "capital_extra",
+          "meses_para_recuperar",
+          "veredicto",
+          "explicacion"
+        ],
+        "title": "EvaluacionProveedor"
       },
       "Evolucion": {
         "properties": {
@@ -14174,9 +14235,9 @@
           "segmento": {
             "$ref": "#/components/schemas/SegmentoRFM"
           },
-          "clientas": {
+          "clientes": {
             "type": "integer",
-            "title": "Clientas"
+            "title": "Clientes"
           },
           "valor": {
             "type": "string",
@@ -14206,7 +14267,7 @@
         "type": "object",
         "required": [
           "segmento",
-          "clientas",
+          "clientes",
           "valor",
           "ganancia",
           "vuelven_cada_dias",
@@ -15590,7 +15651,7 @@
           "otros": {
             "type": "string",
             "title": "Otros",
-            "description": "Reembolsos: + de proveedores, − a clientas"
+            "description": "Reembolsos: + de proveedores, − a clientes"
           },
           "flujo_del_mes": {
             "type": "string",
@@ -16016,13 +16077,13 @@
       },
       "Movimiento": {
         "properties": {
-          "nuevas": {
+          "nuevos": {
             "type": "integer",
-            "title": "Nuevas"
+            "title": "Nuevos"
           },
-          "ventas_nuevas": {
+          "ventas_nuevos": {
             "type": "string",
-            "title": "Ventas Nuevas"
+            "title": "Ventas Nuevos"
           },
           "recurrentes": {
             "type": "integer",
@@ -16032,29 +16093,29 @@
             "type": "string",
             "title": "Ventas Recurrentes"
           },
-          "perdidas": {
+          "perdidos": {
             "type": "integer",
-            "title": "Perdidas",
+            "title": "Perdidos",
             "description": "Cumplieron 90 días sin volver dentro del período"
           },
-          "valor_historico_perdidas": {
+          "valor_historico_perdidos": {
             "type": "string",
-            "title": "Valor Historico Perdidas"
+            "title": "Valor Historico Perdidos"
           },
           "balance": {
             "type": "integer",
             "title": "Balance",
-            "description": "Nuevas menos perdidas"
+            "description": "Nuevas menos perdidos"
           }
         },
         "type": "object",
         "required": [
-          "nuevas",
-          "ventas_nuevas",
+          "nuevos",
+          "ventas_nuevos",
           "recurrentes",
           "ventas_recurrentes",
-          "perdidas",
-          "valor_historico_perdidas",
+          "perdidos",
+          "valor_historico_perdidos",
           "balance"
         ],
         "title": "Movimiento"
@@ -16119,9 +16180,9 @@
             "type": "string",
             "title": "Longitud"
           },
-          "clientas": {
+          "clientes": {
             "type": "integer",
-            "title": "Clientas"
+            "title": "Clientes"
           },
           "numero_ventas": {
             "type": "integer",
@@ -16148,7 +16209,7 @@
           "departamento",
           "latitud",
           "longitud",
-          "clientas",
+          "clientes",
           "numero_ventas",
           "ventas",
           "participacion_pct",
@@ -16326,7 +16387,7 @@
         ],
         "title": "OpcionProveedor"
       },
-      "OrdenClientas": {
+      "OrdenClientes": {
         "type": "string",
         "enum": [
           "GANANCIA",
@@ -16334,7 +16395,7 @@
           "MARGEN",
           "DIAS_DE_PAGO"
         ],
-        "title": "OrdenClientas"
+        "title": "OrdenClientes"
       },
       "OrdenCrear": {
         "properties": {
@@ -16586,11 +16647,11 @@
         ],
         "title": "PaginaExistencias"
       },
-      "Pagina_ClientaDetalle_": {
+      "Pagina_ClienteDetalle_": {
         "properties": {
           "elementos": {
             "items": {
-              "$ref": "#/components/schemas/ClientaDetalle"
+              "$ref": "#/components/schemas/ClienteDetalle"
             },
             "type": "array",
             "title": "Elementos"
@@ -16605,7 +16666,7 @@
           "elementos",
           "total"
         ],
-        "title": "Pagina[ClientaDetalle]"
+        "title": "Pagina[ClienteDetalle]"
       },
       "Pagina_ClienteListado_": {
         "properties": {
@@ -17496,66 +17557,14 @@
         ],
         "title": "Partida"
       },
-      "PedirPrestado": {
-        "properties": {
-          "monto": {
-            "type": "string",
-            "title": "Monto"
-          },
-          "interes_mensual_pct": {
-            "type": "string",
-            "title": "Interes Mensual Pct"
-          },
-          "meses": {
-            "type": "integer",
-            "title": "Meses"
-          },
-          "cuota": {
-            "type": "string",
-            "title": "Cuota"
-          },
-          "intereses": {
-            "type": "string",
-            "title": "Intereses"
-          },
-          "genera": {
-            "type": "string",
-            "title": "Genera",
-            "description": "Ganancia de vender esa mercancía"
-          },
-          "te_queda": {
-            "type": "string",
-            "title": "Te Queda"
-          },
-          "interes_maximo_pct": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Interes Maximo Pct",
-            "description": "Interés mensual con el que la ganancia apenas paga los intereses"
-          },
-          "veredicto": {
-            "$ref": "#/components/schemas/Veredicto"
-          }
-        },
-        "type": "object",
-        "required": [
-          "monto",
-          "interes_mensual_pct",
-          "meses",
-          "cuota",
-          "intereses",
-          "genera",
-          "te_queda",
-          "interes_maximo_pct",
-          "veredicto"
+      "PerfilDeRiesgo": {
+        "type": "string",
+        "enum": [
+          "CONSERVADOR",
+          "MODERADO",
+          "FLEXIBLE"
         ],
-        "title": "PedirPrestado"
+        "title": "PerfilDeRiesgo"
       },
       "PeriodoMirado": {
         "properties": {
@@ -17637,66 +17646,6 @@
           "descripcion"
         ],
         "title": "PermisoSalida"
-      },
-      "PlataYRiesgo": {
-        "properties": {
-          "periodo": {
-            "$ref": "#/components/schemas/PeriodoMirado"
-          },
-          "vendido": {
-            "type": "string",
-            "title": "Vendido"
-          },
-          "fiado": {
-            "type": "string",
-            "title": "Fiado"
-          },
-          "fiado_pct": {
-            "type": "string",
-            "title": "Fiado Pct"
-          },
-          "por_medio": {
-            "items": {
-              "$ref": "#/components/schemas/MedioDePago"
-            },
-            "type": "array",
-            "title": "Por Medio"
-          },
-          "dias_promedio_cobro": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dias Promedio Cobro",
-            "description": "De los abonos de los últimos 12 meses"
-          },
-          "clientas_por_velocidad": {
-            "$ref": "#/components/schemas/VelocidadDePago"
-          },
-          "cartera_sobre_ventas": {
-            "items": {
-              "$ref": "#/components/schemas/CarteraDelMes"
-            },
-            "type": "array",
-            "title": "Cartera Sobre Ventas"
-          }
-        },
-        "type": "object",
-        "required": [
-          "periodo",
-          "vendido",
-          "fiado",
-          "fiado_pct",
-          "por_medio",
-          "dias_promedio_cobro",
-          "clientas_por_velocidad",
-          "cartera_sobre_ventas"
-        ],
-        "title": "PlataYRiesgo"
       },
       "Porcentaje": {
         "properties": {
@@ -17963,9 +17912,9 @@
             "type": "string",
             "title": "Producto"
           },
-          "clientas": {
+          "clientes": {
             "type": "integer",
-            "title": "Clientas"
+            "title": "Clientes"
           },
           "volvieron": {
             "type": "integer",
@@ -17979,7 +17928,7 @@
         "type": "object",
         "required": [
           "producto",
-          "clientas",
+          "clientes",
           "volvieron",
           "volvieron_pct"
         ],
@@ -18793,15 +18742,6 @@
         ],
         "title": "Proyeccion"
       },
-      "Prudencia": {
-        "type": "string",
-        "enum": [
-          "PRUDENTE",
-          "NORMAL",
-          "FLEXIBLE"
-        ],
-        "title": "Prudencia"
-      },
       "Pulso": {
         "properties": {
           "periodo": {
@@ -18822,12 +18762,12 @@
           "numero_ventas": {
             "$ref": "#/components/schemas/Cifra"
           },
-          "clientas": {
+          "clientes": {
             "$ref": "#/components/schemas/Cifra"
           },
-          "clientas_registradas": {
+          "clientes_registradas": {
             "type": "integer",
-            "title": "Clientas Registradas"
+            "title": "Clientes Registradas"
           },
           "unidades": {
             "type": "integer",
@@ -18862,8 +18802,8 @@
           "margen_bruto_pct",
           "ticket_promedio",
           "numero_ventas",
-          "clientas",
-          "clientas_registradas",
+          "clientes",
+          "clientes_registradas",
           "unidades",
           "unidades_por_venta",
           "gastos",
@@ -19000,9 +18940,9 @@
             "type": "string",
             "title": "Meta Mensual"
           },
-          "dormidas": {
+          "inactivos": {
             "type": "integer",
-            "title": "Dormidas"
+            "title": "Inactivos"
           },
           "proveedor": {
             "$ref": "#/components/schemas/ProveedorActual"
@@ -19024,7 +18964,7 @@
           "ticket_promedio",
           "caja_hoy",
           "meta_mensual",
-          "dormidas",
+          "inactivos",
           "proveedor",
           "retiro_mensual",
           "suficiente"
@@ -19050,6 +18990,45 @@
         ],
         "title": "PuntoSerie"
       },
+      "ReactivacionInactivos": {
+        "properties": {
+          "inactivos": {
+            "type": "integer",
+            "title": "Inactivos"
+          },
+          "vuelven": {
+            "type": "integer",
+            "title": "Vuelven"
+          },
+          "venden_al_mes": {
+            "type": "string",
+            "title": "Venden Al Mes"
+          },
+          "venden_al_anio": {
+            "type": "string",
+            "title": "Venden Al Anio"
+          },
+          "ganancia_al_anio": {
+            "type": "string",
+            "title": "Ganancia Al Anio"
+          },
+          "inversion_maxima": {
+            "type": "string",
+            "title": "Inversion Maxima",
+            "description": "Lo máximo para recuperarlas quedándote con el 70 % de lo que dejan"
+          }
+        },
+        "type": "object",
+        "required": [
+          "inactivos",
+          "vuelven",
+          "venden_al_mes",
+          "venden_al_anio",
+          "ganancia_al_anio",
+          "inversion_maxima"
+        ],
+        "title": "ReactivacionInactivos"
+      },
       "RecaudoDelDia": {
         "properties": {
           "dia": {
@@ -19068,6 +19047,66 @@
           "total"
         ],
         "title": "RecaudoDelDia"
+      },
+      "RecaudoYRiesgo": {
+        "properties": {
+          "periodo": {
+            "$ref": "#/components/schemas/PeriodoMirado"
+          },
+          "vendido": {
+            "type": "string",
+            "title": "Vendido"
+          },
+          "vendido_a_credito": {
+            "type": "string",
+            "title": "Vendido A Credito"
+          },
+          "credito_pct": {
+            "type": "string",
+            "title": "Credito Pct"
+          },
+          "por_medio": {
+            "items": {
+              "$ref": "#/components/schemas/MedioDePago"
+            },
+            "type": "array",
+            "title": "Por Medio"
+          },
+          "dias_promedio_cobro": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias Promedio Cobro",
+            "description": "De los abonos de los últimos 12 meses"
+          },
+          "clientes_por_velocidad": {
+            "$ref": "#/components/schemas/VelocidadDePago"
+          },
+          "cartera_sobre_ventas": {
+            "items": {
+              "$ref": "#/components/schemas/CarteraDelMes"
+            },
+            "type": "array",
+            "title": "Cartera Sobre Ventas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "periodo",
+          "vendido",
+          "vendido_a_credito",
+          "credito_pct",
+          "por_medio",
+          "dias_promedio_cobro",
+          "clientes_por_velocidad",
+          "cartera_sobre_ventas"
+        ],
+        "title": "RecaudoYRiesgo"
       },
       "RecepcionCrear": {
         "properties": {
@@ -19377,45 +19416,6 @@
           "enlace"
         ],
         "title": "Recomendacion"
-      },
-      "RecuperarDormidas": {
-        "properties": {
-          "dormidas": {
-            "type": "integer",
-            "title": "Dormidas"
-          },
-          "vuelven": {
-            "type": "integer",
-            "title": "Vuelven"
-          },
-          "venden_al_mes": {
-            "type": "string",
-            "title": "Venden Al Mes"
-          },
-          "venden_al_anio": {
-            "type": "string",
-            "title": "Venden Al Anio"
-          },
-          "ganancia_al_anio": {
-            "type": "string",
-            "title": "Ganancia Al Anio"
-          },
-          "puedes_gastar_hasta": {
-            "type": "string",
-            "title": "Puedes Gastar Hasta",
-            "description": "Lo máximo para recuperarlas quedándote con el 70 % de lo que dejan"
-          }
-        },
-        "type": "object",
-        "required": [
-          "dormidas",
-          "vuelven",
-          "venden_al_mes",
-          "venden_al_anio",
-          "ganancia_al_anio",
-          "puedes_gastar_hasta"
-        ],
-        "title": "RecuperarDormidas"
       },
       "RegistroBitacora": {
         "properties": {
@@ -19812,9 +19812,9 @@
             "type": "integer",
             "title": "Numero Ventas"
           },
-          "clientas": {
+          "clientes": {
             "type": "integer",
-            "title": "Clientas"
+            "title": "Clientes"
           },
           "contra_mes_anterior_pct": {
             "anyOf": [
@@ -19856,9 +19856,9 @@
             "title": "Entro A Caja",
             "description": "Lo que de verdad quedó en caja: entró menos salió"
           },
-          "quedo_fiado": {
+          "vendido_a_credito": {
             "type": "string",
-            "title": "Quedo Fiado"
+            "title": "Vendido A Credito"
           }
         },
         "type": "object",
@@ -19867,7 +19867,7 @@
           "etiqueta",
           "vendido",
           "numero_ventas",
-          "clientas",
+          "clientes",
           "contra_mes_anterior_pct",
           "costo_de_mercancia",
           "costo_sobre_ventas_pct",
@@ -19876,7 +19876,7 @@
           "margen_bruto_pct",
           "despues_de_gastos",
           "entro_a_caja",
-          "quedo_fiado"
+          "vendido_a_credito"
         ],
         "title": "ResumenDelMes"
       },
@@ -20198,9 +20198,9 @@
             "title": "Dias De Inventario",
             "description": "Nulo si no se vendió en 90 días"
           },
-          "plata_quieta": {
+          "inventario_inmovilizado": {
             "type": "string",
-            "title": "Plata Quieta",
+            "title": "Inventario Inmovilizado",
             "description": "Valor de los lotes con más de 90 días"
           },
           "estado": {
@@ -20217,7 +20217,7 @@
           "vendidas_90_dias",
           "rotacion_anual",
           "dias_de_inventario",
-          "plata_quieta",
+          "inventario_inmovilizado",
           "estado"
         ],
         "title": "RotacionProducto"
@@ -20331,6 +20331,54 @@
         ],
         "title": "SegmentoRFM"
       },
+      "SensibilidadCostos": {
+        "properties": {
+          "aumento_pct": {
+            "type": "string",
+            "title": "Aumento Pct"
+          },
+          "margen_actual_pct": {
+            "type": "string",
+            "title": "Margen Actual Pct"
+          },
+          "margen_nuevo_pct": {
+            "type": "string",
+            "title": "Margen Nuevo Pct"
+          },
+          "ganancia_mes_actual": {
+            "type": "string",
+            "title": "Ganancia Mes Actual"
+          },
+          "ganancia_mes_nueva": {
+            "type": "string",
+            "title": "Ganancia Mes Nueva"
+          },
+          "perdida_mensual": {
+            "type": "string",
+            "title": "Perdida Mensual"
+          },
+          "subir_para_misma_ganancia_pct": {
+            "type": "string",
+            "title": "Subir Para Misma Ganancia Pct"
+          },
+          "subir_para_mismo_margen_pct": {
+            "type": "string",
+            "title": "Subir Para Mismo Margen Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "aumento_pct",
+          "margen_actual_pct",
+          "margen_nuevo_pct",
+          "ganancia_mes_actual",
+          "ganancia_mes_nueva",
+          "perdida_mensual",
+          "subir_para_misma_ganancia_pct",
+          "subir_para_mismo_margen_pct"
+        ],
+        "title": "SensibilidadCostos"
+      },
       "Sesion": {
         "properties": {
           "token_acceso": {
@@ -20392,54 +20440,6 @@
           "correo"
         ],
         "title": "SolicitudRecuperacion"
-      },
-      "SubenLosCostos": {
-        "properties": {
-          "aumento_pct": {
-            "type": "string",
-            "title": "Aumento Pct"
-          },
-          "margen_actual_pct": {
-            "type": "string",
-            "title": "Margen Actual Pct"
-          },
-          "margen_nuevo_pct": {
-            "type": "string",
-            "title": "Margen Nuevo Pct"
-          },
-          "ganancia_mes_actual": {
-            "type": "string",
-            "title": "Ganancia Mes Actual"
-          },
-          "ganancia_mes_nueva": {
-            "type": "string",
-            "title": "Ganancia Mes Nueva"
-          },
-          "pierdes_al_mes": {
-            "type": "string",
-            "title": "Pierdes Al Mes"
-          },
-          "subir_para_misma_ganancia_pct": {
-            "type": "string",
-            "title": "Subir Para Misma Ganancia Pct"
-          },
-          "subir_para_mismo_margen_pct": {
-            "type": "string",
-            "title": "Subir Para Mismo Margen Pct"
-          }
-        },
-        "type": "object",
-        "required": [
-          "aumento_pct",
-          "margen_actual_pct",
-          "margen_nuevo_pct",
-          "ganancia_mes_actual",
-          "ganancia_mes_nueva",
-          "pierdes_al_mes",
-          "subir_para_misma_ganancia_pct",
-          "subir_para_mismo_margen_pct"
-        ],
-        "title": "SubenLosCostos"
       },
       "Sugerencia": {
         "properties": {
@@ -20800,9 +20800,9 @@
             "type": "integer",
             "title": "Total Municipios"
           },
-          "clientas_sin_municipio": {
+          "clientes_sin_municipio": {
             "type": "integer",
-            "title": "Clientas Sin Municipio"
+            "title": "Clientes Sin Municipio"
           },
           "departamentos": {
             "items": {
@@ -20834,7 +20834,7 @@
           "total_departamentos",
           "municipios_con_ventas",
           "total_municipios",
-          "clientas_sin_municipio",
+          "clientes_sin_municipio",
           "departamentos",
           "municipios",
           "vecinos_sin_tocar"
@@ -20909,7 +20909,7 @@
         "type": "string",
         "enum": [
           "COBRAR",
-          "CLIENTAS_POR_RECUPERAR",
+          "CLIENTES_POR_RECUPERAR",
           "PEDIR_ANTES_DEL_PICO",
           "PRODUCTO_ESTANCADO",
           "CAIDA_DE_MARGEN",
@@ -21257,9 +21257,9 @@
       },
       "ValorDeVida": {
         "properties": {
-          "clientas_con_compras": {
+          "clientes_con_compras": {
             "type": "integer",
-            "title": "Clientas Con Compras"
+            "title": "Clientes Con Compras"
           },
           "valor_promedio": {
             "type": "string",
@@ -21299,7 +21299,7 @@
         },
         "type": "object",
         "required": [
-          "clientas_con_compras",
+          "clientes_con_compras",
           "valor_promedio",
           "ganancia_promedio",
           "compras_promedio",
@@ -21997,8 +21997,8 @@
       "Veredicto": {
         "type": "string",
         "enum": [
-          "CONVIENE",
-          "NO_CONVIENE",
+          "VIABLE",
+          "NO_VIABLE",
           "ALCANZABLE",
           "EXIGENTE",
           "FUERA_DE_ALCANCE"
@@ -22058,7 +22058,7 @@
           "registros": {
             "type": "integer",
             "title": "Registros",
-            "description": "Lo que se crearía: productos, clientas o ventas"
+            "description": "Lo que se crearía: productos, clientes o ventas"
           },
           "resumen": {
             "additionalProperties": {

@@ -143,7 +143,7 @@ def test_balance_con_caja_inventario_y_cartera(
     assert activos == {
         "Caja y bancos": "2000000.00",
         "Inventario al costo": "320000.00",
-        "Cartera: lo que te deben": "300000.00",
+        "Cuentas por cobrar": "300000.00",
     }
     assert (balance["total_pasivos"], balance["patrimonio"]) == ("0.00", "2620000.00")
     assert balance["activos_por_cada_peso_de_deuda"] is None
@@ -155,12 +155,12 @@ def test_flujo_de_caja_real_y_proyectado(
 ) -> None:
     cabecera = encabezados(*DUENA)
     cliente.patch("/api/proyecciones/supuestos", json={"caja_contada": "1000000"}, headers=cabecera)
-    clienta = negocio.tienda.cliente()
-    venta = negocio.vender(clienta, [Linea(negocio.cobija, 300000, 100000)], credito=True)
+    persona = negocio.tienda.cliente()
+    venta = negocio.vender(persona, [Linea(negocio.cobija, 300000, 100000)], credito=True)
     negocio.tienda.sesion.add(
         CuentaPorCobrar(
             venta_id=venta.id,
-            cliente_id=clienta.id,
+            cliente_id=persona.id,
             valor_inicial=Decimal(300000),
             saldo=Decimal(300000),
             fecha_vencimiento=datetime.now(BOGOTA).date(),

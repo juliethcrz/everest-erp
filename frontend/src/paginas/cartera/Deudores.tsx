@@ -97,7 +97,9 @@ function Detalle({ deudor }: { deudor: DeudorCartera }) {
   return (
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <section className="rounded-[14px] border bg-card p-4">
-        <h3 className="text-sm font-medium">Lo que debe, de lo más antiguo a lo más nuevo</h3>
+        <h3 className="text-sm font-medium">
+          Cuentas pendientes, de la más antigua a la más reciente
+        </h3>
         <table className="mt-2 w-full text-[13px]">
           <thead>
             <tr className="text-left text-xs text-muted-foreground">
@@ -149,7 +151,7 @@ function Detalle({ deudor }: { deudor: DeudorCartera }) {
         </table>
         {aNumero(cuenta.data?.saldo_a_favor) > 0 && (
           <p className="mt-2 text-xs text-[#1f7a45] dark:text-exito">
-            Tiene {pesos(cuenta.data?.saldo_a_favor)} de saldo a favor.
+            Saldo a favor: {pesos(cuenta.data?.saldo_a_favor)}.
           </p>
         )}
       </section>
@@ -179,7 +181,7 @@ function Detalle({ deudor }: { deudor: DeudorCartera }) {
                   aria-label={`Abrir el recibo ${r.numero}`}
                   onClick={() => {
                     abrirArchivo(getDocumentosReciboUrl(r.id)).catch(() => {
-                      toast.error("No se pudo abrir el recibo");
+                      toast.error("No fue posible abrir el recibo");
                     });
                   }}
                   className="inline-flex size-8 items-center justify-center rounded-full bg-muted hover:bg-secondary"
@@ -190,7 +192,7 @@ function Detalle({ deudor }: { deudor: DeudorCartera }) {
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-[13px] text-muted-foreground">Todavía no ha abonado.</p>
+          <p className="mt-2 text-[13px] text-muted-foreground">Sin abonos registrados.</p>
         )}
       </section>
     </div>
@@ -209,7 +211,7 @@ export function Deudores(p: Props) {
   const paginas = Math.max(1, Math.ceil(total / porPagina));
 
   return (
-    <Tarjeta titulo="Quién debe" subtitulo="Primero quien lleva más tiempo en mora">
+    <Tarjeta titulo="Deudores" subtitulo="Ordenado por días de mora">
       <div className="mt-4 flex flex-wrap items-center gap-2.5">
         <label className="flex h-10 min-w-[200px] flex-1 items-center gap-2 rounded-full border bg-card px-3.5 text-[13px] focus-within:border-primary">
           <Search className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -273,8 +275,8 @@ export function Deudores(p: Props) {
       ) : !elementos?.length ? (
         <SinDatos>
           {filtros.buscar || filtros.filtro
-            ? "Nadie coincide con los filtros."
-            : "Nadie debe nada. Todo está cobrado."}
+            ? "Ningún cliente coincide con los filtros."
+            : "Sin cuentas por cobrar pendientes."}
         </SinDatos>
       ) : (
         <>

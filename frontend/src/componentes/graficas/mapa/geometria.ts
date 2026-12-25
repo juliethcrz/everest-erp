@@ -35,7 +35,7 @@ export function decodificar(topologia: Topologia): Geometria {
 
 export async function cargarGeometria(): Promise<Geometria> {
   const respuesta = await fetch(URL_MAPA);
-  if (!respuesta.ok) throw new Error("No se pudo cargar el mapa de Colombia");
+  if (!respuesta.ok) throw new Error("No fue posible cargar el mapa de Colombia");
   return decodificar((await respuesta.json()) as Topologia);
 }
 

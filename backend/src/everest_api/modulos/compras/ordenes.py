@@ -182,7 +182,7 @@ def recibir(
     pedidos = {item.variante_id: item for item in orden.items}
     llegados = [item.variante_id for item in datos.items]
     if len(llegados) != len(set(llegados)):
-        raise ErrorDeNegocio("Cada producto va una sola vez; suma las cantidades")
+        raise ErrorDeNegocio("Cada producto debe aparecer una sola vez; sume las cantidades")
     adicionales = frozenset(v for v in llegados if v not in pedidos)
 
     recepcion = recepciones.registrar_compra(
@@ -236,7 +236,7 @@ def cancelar(
 ) -> OrdenCompra:
     orden = _cargar(sesion, orden_id, bloquear=True)
     if orden.estado != EstadoOrden.POR_LLEGAR:
-        raise ErrorDeNegocio("Una orden que ya recibió mercancía no se cancela: ciérrala")
+        raise ErrorDeNegocio("Una orden con mercancía recibida no se puede cancelar; debe cerrarse")
     orden.estado = EstadoOrden.CANCELADA
     _auditar(sesion, orden, "CANCELAR", actor, motivo=motivo)
     sesion.commit()

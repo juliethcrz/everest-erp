@@ -9,14 +9,14 @@ import type { MedioDePago } from "./medioDePago";
 import type { PeriodoMirado } from "./periodoMirado";
 import type { VelocidadDePago } from "./velocidadDePago";
 
-export interface PlataYRiesgo {
+export interface RecaudoYRiesgo {
   periodo: PeriodoMirado;
   vendido: string;
-  fiado: string;
-  fiado_pct: string;
+  vendido_a_credito: string;
+  credito_pct: string;
   por_medio: MedioDePago[];
   /** De los abonos de los últimos 12 meses */
   dias_promedio_cobro: number | null;
-  clientas_por_velocidad: VelocidadDePago;
+  clientes_por_velocidad: VelocidadDePago;
   cartera_sobre_ventas: CarteraDelMes[];
 }

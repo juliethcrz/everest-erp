@@ -29,8 +29,8 @@ export function Evolucion({ d }: { d: Datos }) {
             `<b>${mesCorto(m.mes)} ${m.mes.slice(0, 4)}${m.en_curso ? " (en curso)" : ""}</b>` +
             `<br/>Ventas: ${pesos(m.ventas)}<br/>Meta: ${pesos(m.meta)} · ${porcentaje(m.cumplimiento_pct, 0)}` +
             `<br/>Margen: ${porcentaje(m.margen_bruto_pct, 1)}` +
-            contra(m.contra_mes_anterior_pct, "Contra el mes anterior") +
-            contra(m.contra_promedio_3_pct, "Contra los 3 anteriores")
+            contra(m.contra_mes_anterior_pct, "Frente al mes anterior") +
+            contra(m.contra_promedio_3_pct, "Frente al promedio de 3 meses")
           );
         },
       },
@@ -85,15 +85,12 @@ export function Evolucion({ d }: { d: Datos }) {
 
   return (
     <div className="grid grid-cols-1 gap-3 md:gap-3.5 xl:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] xl:gap-4">
-      <Tarjeta
-        titulo="Mes a mes"
-        subtitulo="Ventas de los últimos meses contra la meta de cada uno"
-      >
+      <Tarjeta titulo="Evolución mensual" subtitulo="Ventas mensuales frente a la meta">
         <div className="mt-3">
           <Leyenda
             items={[
               { color: p.azul, texto: "Ventas" },
-              { color: p.verde, texto: "Cumplió la meta" },
+              { color: p.verde, texto: "Meta cumplida" },
               { color: p.marino, texto: "Meta", forma: "raya" },
             ]}
           />
@@ -127,31 +124,31 @@ export function Evolucion({ d }: { d: Datos }) {
         <FondoMontana oscura />
         <p className="flex items-center gap-2 text-[13px] font-medium">
           <CalendarRange className="size-4 text-white/80" aria-hidden="true" />
-          Cómo cerraría {c.anio}
+          Proyección de cierre {c.anio}
         </p>
-        <p className="mt-4 text-xs text-white/70">Llevas vendido</p>
+        <p className="mt-4 text-xs text-white/70">Ventas acumuladas</p>
         <p className="mt-1 text-[30px] leading-none">{pesos(c.acumulado)}</p>
         <p className="mt-1.5 text-[11px] text-white/65">en {c.dias_corridos} días del año</p>
         <dl className="mt-auto grid gap-2 pt-5 text-[13px]">
           <div className="rounded-[14px] bg-white/10 px-3.5 py-3 backdrop-blur-sm">
-            <dt className="text-[11px] text-white/70">Si sigue al mismo ritmo diario</dt>
+            <dt className="text-[11px] text-white/70">Escenario: ritmo diario actual</dt>
             <dd className="mt-0.5 text-lg">{pesos(c.a_este_ritmo)}</dd>
           </div>
           <div className="rounded-[14px] bg-white/10 px-3.5 py-3 backdrop-blur-sm">
             <dt className="text-[11px] text-white/70">
-              Si el resto del año pesa como el año pasado
+              Escenario: estacionalidad del año anterior
             </dt>
             <dd className="mt-0.5 text-lg">
               {c.con_temporada === null
-                ? "Falta un año completo de historia"
+                ? "Requiere un año completo de historia"
                 : pesos(c.con_temporada)}
             </dd>
           </div>
         </dl>
         {c.peso_diciembre_pct !== null && (
           <p className="mt-3 text-[11px] leading-snug text-white/70">
-            El año pasado diciembre fue el {porcentaje(c.peso_diciembre_pct, 0)} de las ventas del
-            año.
+            Participación de diciembre en las ventas del año anterior:{" "}
+            {porcentaje(c.peso_diciembre_pct, 0)}.
           </p>
         )}
       </section>

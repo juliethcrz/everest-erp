@@ -15,13 +15,13 @@ from everest_api.modulos.clientes import metricas, rfm
 from everest_api.modulos.clientes.esquemas import SegmentoRFM
 from everest_api.modulos.estadisticas.comun import VALIDA, describir, redondo
 from everest_api.modulos.estadisticas.esquemas import (
-    ClientaDetalle,
-    Clientas,
+    ClienteDetalle,
+    Clientes,
     Cohorte,
     Concentracion,
     GrupoRFM,
     Movimiento,
-    OrdenClientas,
+    OrdenClientes,
     ValorDeVida,
 )
 from everest_api.modulos.estadisticas.periodo import Rango, sumar_meses
@@ -34,17 +34,17 @@ from everest_api.modulos.ventas.modelos import DevolucionVenta, Venta
 DIAS_PARA_PERDERSE = 90
 MESES_COHORTE = 12
 ACCIONES = {
-    SegmentoRFM.CAMPEONES: "Avisarles primero de lo nuevo y cuidarlas",
-    SegmentoRFM.LEALES: "Mantener el contacto sin saturarlas",
-    SegmentoRFM.POTENCIALES: "Buscar la segunda compra",
-    SegmentoRFM.EN_RIESGO: "Escribirles esta semana: todavía te tienen presente",
-    SegmentoRFM.PERDIDOS: "Campaña de reactivación con una razón concreta para volver",
+    SegmentoRFM.CAMPEONES: "Acceso anticipado a novedades y programa de fidelización",
+    SegmentoRFM.LEALES: "Contacto periódico sin saturar el canal",
+    SegmentoRFM.POTENCIALES: "Incentivar la segunda compra",
+    SegmentoRFM.EN_RIESGO: "Contacto prioritario esta semana",
+    SegmentoRFM.PERDIDOS: "Campaña de reactivación con una oferta específica",
 }
 
 
 @dataclass
 class _Historia:
-    """Las compras de una clienta en orden: fecha local y valor neto."""
+    """Las compras de un cliente en orden: fecha local y valor neto."""
 
     compras: list[tuple[date, Decimal]] = field(default_factory=list)
 
@@ -82,7 +82,7 @@ def historias(sesion: Session, hasta: datetime | None = None) -> dict[uuid.UUID,
 def dias_de_pago(
     sesion: Session, desde: datetime | None = None, hasta: datetime | None = None
 ) -> dict[uuid.UUID, Decimal]:
-    """Cuántos días tarda cada clienta en pagar lo fiado, ponderado por el valor abonado.
+    """Cuántos días tarda cada cliente en pagar lo fiado, ponderado por el valor abonado.
 
     Un abono de $500.000 a los 40 días pesa más que uno de $20.000 a los 5.
     """
@@ -107,15 +107,15 @@ def dias_de_pago(
 
 def _movimiento(todas: dict[uuid.UUID, _Historia], rango: Rango) -> Movimiento:
     desde, hasta = rango.periodo.desde, min(rango.periodo.hasta, hoy())
-    nuevas = recurrentes = 0
-    ventas_nuevas = ventas_recurrentes = valor_perdidas = CERO
-    perdidas: set[uuid.UUID] = set()
+    nuevos = recurrentes = 0
+    ventas_nuevos = ventas_recurrentes = valor_perdidos = CERO
+    perdidos: set[uuid.UUID] = set()
     for cliente_id, historia in todas.items():
         en_periodo = [v for d, v in historia.compras if desde <= d <= hasta]
         if en_periodo:
             if historia.compras[0][0] >= desde:
-                nuevas += 1
-                ventas_nuevas += sum(en_periodo, CERO)
+                nuevos += 1
+                ventas_nuevos += sum(en_periodo, CERO)
             else:
                 recurrentes += 1
                 ventas_recurrentes += sum(en_periodo, CERO)
@@ -125,17 +125,17 @@ def _movimiento(todas: dict[uuid.UUID, _Historia], rango: Rango) -> Movimiento:
             siguiente = fechas[i + 1] if i + 1 < len(fechas) else None
             perdida = compra + timedelta(days=DIAS_PARA_PERDERSE)
             sin_volver = siguiente is None or siguiente > perdida
-            if sin_volver and desde <= perdida <= hasta and cliente_id not in perdidas:
-                perdidas.add(cliente_id)
-                valor_perdidas += sum((v for d, v in historia.compras if d <= compra), CERO)
+            if sin_volver and desde <= perdida <= hasta and cliente_id not in perdidos:
+                perdidos.add(cliente_id)
+                valor_perdidos += sum((v for d, v in historia.compras if d <= compra), CERO)
     return Movimiento(
-        nuevas=nuevas,
-        ventas_nuevas=ventas_nuevas,
+        nuevos=nuevos,
+        ventas_nuevos=ventas_nuevos,
         recurrentes=recurrentes,
         ventas_recurrentes=ventas_recurrentes,
-        perdidas=len(perdidas),
-        valor_historico_perdidas=valor_perdidas,
-        balance=nuevas - len(perdidas),
+        perdidos=len(perdidos),
+        valor_historico_perdidos=valor_perdidos,
+        balance=nuevos - len(perdidos),
     )
 
 
@@ -163,7 +163,7 @@ def _grupos(
         salida.append(
             GrupoRFM(
                 segmento=segmento,
-                clientas=len(miembros),
+                clientes=len(miembros),
                 valor=sum((agregados[c].total for c in miembros), CERO),
                 ganancia=sum((agregados[c].ganancia for c in miembros), CERO),
                 vuelven_cada_dias=round(statistics.fmean(ritmos)) if ritmos else None,
@@ -207,7 +207,7 @@ def _cohortes(
                 base_6 += len(grupo)
         anio, m = divmod(mes - 1, 12)
         cohortes.append(
-            Cohorte(mes=f"{anio}-{m + 1:02d}", nuevas=len(grupo), retencion_pct=retencion)
+            Cohorte(mes=f"{anio}-{m + 1:02d}", nuevos=len(grupo), retencion_pct=retencion)
         )
     seis = porcentaje(Decimal(retenidas_6), Decimal(base_6)) if base_6 else None
     return cohortes, seis
@@ -224,7 +224,7 @@ def _valor_de_vida(
         else None
     )
     return ValorDeVida(
-        clientas_con_compras=n,
+        clientes_con_compras=n,
         valor_promedio=redondo(sum((a.total for a in agregados.values()), CERO) / n) if n else CERO,
         ganancia_promedio=redondo(sum((a.ganancia for a in agregados.values()), CERO) / n)
         if n
@@ -243,22 +243,22 @@ def _concentracion(
     sesion: Session, todas: dict[uuid.UUID, _Historia], rango: Rango
 ) -> Concentracion:
     desde, hasta = rango.periodo.desde, rango.periodo.hasta
-    por_clienta = {
+    por_cliente = {
         cid: total
         for cid, h in todas.items()
         if (total := sum((v for d, v in h.compras if desde <= d <= hasta), CERO)) > 0
     }
-    total = sum(por_clienta.values(), CERO)
-    orden = sorted(por_clienta.values(), reverse=True)
+    total = sum(por_cliente.values(), CERO)
+    orden = sorted(por_cliente.values(), reverse=True)
     municipios = dict(
         sesion.execute(
             select(Tercero.id, Municipio.nombre)
             .join(Municipio, Municipio.codigo == Tercero.municipio_codigo)
-            .where(Tercero.id.in_(list(por_clienta)))
+            .where(Tercero.id.in_(list(por_cliente)))
         ).all()
     )
     por_municipio: dict[str, Decimal] = defaultdict(lambda: CERO)
-    for cid, valor in por_clienta.items():
+    for cid, valor in por_cliente.items():
         if cid in municipios:
             por_municipio[municipios[cid]] += valor
     principal = max(por_municipio, key=lambda m: por_municipio[m]) if por_municipio else None
@@ -270,11 +270,11 @@ def _concentracion(
     )
 
 
-def clientas(sesion: Session, rango: Rango) -> Clientas:
+def clientes(sesion: Session, rango: Rango) -> Clientes:
     todas = historias(sesion)
     agregados, segmentos = _segmentos(sesion)
     cohortes, seis = _cohortes(todas, rango.periodo.hasta.replace(day=1))
-    return Clientas(
+    return Clientes(
         periodo=describir(rango),
         movimiento=_movimiento(todas, rango),
         grupos=_grupos(agregados, segmentos, todas),
@@ -286,7 +286,7 @@ def clientas(sesion: Session, rango: Rango) -> Clientas:
 
 
 def _vendido_sin_iva(sesion: Session) -> dict[uuid.UUID, Decimal]:
-    """Lo que compró cada clienta sin IVA y neto de devoluciones: la base de su margen."""
+    """Lo que compró cada cliente sin IVA y neto de devoluciones: la base de su margen."""
     devuelto = (
         select(
             DevolucionVenta.venta_id,
@@ -308,8 +308,8 @@ def _vendido_sin_iva(sesion: Session) -> dict[uuid.UUID, Decimal]:
 
 
 def detalle(
-    sesion: Session, orden: OrdenClientas, limite: int, desplazamiento: int
-) -> tuple[list[ClientaDetalle], int]:
+    sesion: Session, orden: OrdenClientes, limite: int, desplazamiento: int
+) -> tuple[list[ClienteDetalle], int]:
     """Quién deja más plata y quién paga mejor: no es lo mismo que quién compra más."""
     todas = historias(sesion)
     agregados, segmentos = _segmentos(sesion)
@@ -322,7 +322,7 @@ def detalle(
     for cid, agregado in agregados.items():
         persona = personas[cid]
         filas.append(
-            ClientaDetalle(
+            ClienteDetalle(
                 cliente_id=cid,
                 nombre=persona.nombre,
                 municipio=persona.municipio.nombre if persona.municipio else None,
@@ -335,14 +335,14 @@ def detalle(
                 segmento=segmentos[cid],
             )
         )
-    if orden == OrdenClientas.DIAS_DE_PAGO:
+    if orden == OrdenClientes.DIAS_DE_PAGO:
         # Primero las que más tardan; las que nunca han fiado van al final
         filas.sort(key=lambda f: (f.paga_en_dias is None, -(f.paga_en_dias or 0)))
     else:
         clave = {
-            OrdenClientas.GANANCIA: lambda f: f.ganancia,
-            OrdenClientas.COMPRAS: lambda f: f.ha_comprado,
-            OrdenClientas.MARGEN: lambda f: f.margen_pct,
+            OrdenClientes.GANANCIA: lambda f: f.ganancia,
+            OrdenClientes.COMPRAS: lambda f: f.ha_comprado,
+            OrdenClientes.MARGEN: lambda f: f.margen_pct,
         }[orden]
         filas.sort(key=clave, reverse=True)
     return filas[desplazamiento : desplazamiento + limite], len(filas)

@@ -7,8 +7,8 @@ import {
 
 // Los límites salen del contrato de la API (ADR 011); los mensajes, en español
 export const esquemaIngreso = z.object({
-  correo: z.email("Escribe un correo válido").max(authIngresarBodyCorreoMax),
-  contrasena: z.string().min(1, "Escribe tu contraseña").max(authIngresarBodyContrasenaMax),
+  correo: z.email("Ingrese un correo válido").max(authIngresarBodyCorreoMax),
+  contrasena: z.string().min(1, "Ingrese la contraseña").max(authIngresarBodyContrasenaMax),
   recordarme: z.boolean(),
 });
 
@@ -29,7 +29,7 @@ export const esquemaNuevaContrasena = z
 
 export const esquemaCambioContrasena = z
   .object({
-    actual: z.string().min(1, "Escribe tu contraseña actual"),
+    actual: z.string().min(1, "Ingrese la contraseña actual"),
     nueva: nuevaContrasena,
     confirmacion: z.string(),
   })
@@ -39,5 +39,5 @@ export const esquemaCambioContrasena = z
   });
 
 export const esquemaRecuperacion = z.object({
-  correo: z.email("Escribe un correo válido").max(authIngresarBodyCorreoMax),
+  correo: z.email("Ingrese un correo válido").max(authIngresarBodyCorreoMax),
 });

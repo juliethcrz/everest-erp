@@ -60,8 +60,8 @@ def calcular(datos: Datos) -> tuple[EstadoSugerencia | None, int, str]:
         return (
             EstadoSugerencia.ESTANCADO,
             0,
-            f"Lleva {datos.dias_sin_vender} días sin venderse. Está bajo el mínimo, "
-            "pero no conviene pedirlo",
+            f"{datos.dias_sin_vender} días sin ventas. Está bajo el mínimo, "
+            "pero no se recomienda reponerlo",
         )
     if estancado:
         return None, 0, ""
@@ -77,10 +77,16 @@ def calcular(datos: Datos) -> tuple[EstadoSugerencia | None, int, str]:
         if diario and datos.dias_sin_vender:
             perdidas = int((diario * datos.dias_sin_vender).to_integral_value(ROUND_HALF_UP))
             if perdidas:
-                razon += f" hace {datos.dias_sin_vender} días: se habrían vendido unas {perdidas}"
+                razon += (
+                    f" hace {datos.dias_sin_vender} días: ventas no realizadas estimadas en "
+                    f"{perdidas} unidades"
+                )
     elif alcanza is not None and alcanza < SEMANAS_DE_COBERTURA * 7:
         estado = EstadoSugerencia.POR_AGOTARSE
-        razon = f"Quedan {datos.stock} y se venden {semanal:.1f} por semana: alcanza {alcanza} días"
+        razon = (
+            f"Quedan {datos.stock} y se venden {semanal:.1f} por semana: cobertura de "
+            f"{alcanza} días"
+        )
     elif datos.stock <= datos.stock_minimo:
         estado = EstadoSugerencia.BAJO_MINIMO
         razon = f"Quedan {datos.stock}, el mínimo es {datos.stock_minimo}"
@@ -88,7 +94,7 @@ def calcular(datos: Datos) -> tuple[EstadoSugerencia | None, int, str]:
         return None, 0, ""
 
     if datos.en_camino:
-        razon += f". Ya vienen {datos.en_camino} en órdenes abiertas"
+        razon += f". {datos.en_camino} en tránsito en órdenes abiertas"
     return estado, sugerido, razon
 
 

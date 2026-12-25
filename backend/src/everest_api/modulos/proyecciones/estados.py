@@ -25,9 +25,9 @@ from everest_api.modulos.compras.modelos import (
     FormaPagoCompra,
     MovimientoSaldoProveedor,
 )
-from everest_api.modulos.estadisticas.clientas import dias_de_pago
+from everest_api.modulos.estadisticas.clientes import dias_de_pago
 from everest_api.modulos.estadisticas.periodo import sumar_meses
-from everest_api.modulos.estadisticas.plata import cartera_al
+from everest_api.modulos.estadisticas.recaudo import cartera_al
 from everest_api.modulos.finanzas import resultado
 from everest_api.modulos.finanzas.resultado import BOGOTA, CERO, Periodo, porcentaje
 from everest_api.modulos.gastos.modelos import CategoriaGasto, EstadoGasto, Gasto
@@ -152,7 +152,7 @@ def estado_de_resultados(
         mes=etiqueta,
         en_curso=en_curso,
         numero_ventas=datos.numero_ventas,
-        clientas=datos.clientes,
+        clientes=datos.clientes,
         ventas_brutas=netas + descuentos + devoluciones,
         descuentos=descuentos,
         devoluciones=devoluciones,
@@ -261,7 +261,7 @@ def balance(sesion: Session) -> Balance:
     a_favor_proveedores = (
         sesion.scalar(select(func.coalesce(func.sum(MovimientoSaldoProveedor.valor), 0))) or CERO
     )
-    a_favor_clientas = (
+    a_favor_clientes = (
         sesion.scalar(select(func.coalesce(func.sum(MovimientoSaldoCliente.valor), 0))) or CERO
     )
     caja = datos.caja_hoy
@@ -269,14 +269,14 @@ def balance(sesion: Session) -> Balance:
     activos_brutos = [
         ("Caja y bancos", caja or CERO),
         ("Inventario al costo", Decimal(inventario)),
-        ("Cartera: lo que te deben", Decimal(cartera)),
+        ("Cuentas por cobrar", Decimal(cartera)),
         ("Saldo a favor con proveedores", Decimal(a_favor_proveedores)),
     ]
     total_activos = sum((v for _, v in activos_brutos), CERO)
     deudas = pagar.resumen(sesion).por_proveedor
     pasivos_brutos = [(f"Proveedor {d.proveedor}", d.saldo) for d in deudas]
-    if a_favor_clientas:
-        pasivos_brutos.append(("Saldo a favor de clientas", Decimal(a_favor_clientas)))
+    if a_favor_clientes:
+        pasivos_brutos.append(("Saldo a favor de clientes", Decimal(a_favor_clientes)))
     total_pasivos = sum((v for _, v in pasivos_brutos), CERO)
     return Balance(
         fecha=hoy(),
@@ -327,9 +327,9 @@ def _mes_real(sesion: Session, periodo: Periodo, caja_hoy: Decimal | None) -> Me
 
 
 def _cartera_esperada(sesion: Session, limites: list[date]) -> tuple[list[Decimal], Decimal]:
-    """Reparte la cartera de hoy en los meses proyectados según lo que tarda cada clienta.
+    """Reparte la cartera de hoy en los meses proyectados según lo que tarda cada cliente.
 
-    Una deuda se espera el día de la venta más los días que esa clienta suele tardar en
+    Una deuda se espera el día de la venta más los días que ese cliente suele tardar en
     pagar; lo ya atrasado se espera en el primer mes proyectado.
     """
     pagos = dias_de_pago(sesion, datetime.now(BOGOTA) - timedelta(days=365))
@@ -404,7 +404,7 @@ def flujo_de_caja(sesion: Session, meses: int) -> FlujoDeCajaMensual:
 
     En lo proyectado:
     - Entra de contado la parte de lo vendido que no se suele fiar, más la cartera de hoy
-      según lo que tarda cada clienta. Lo que se fíe en esos meses se cobra después.
+      según lo que tarda cada cliente. Lo que se fíe en esos meses se cobra después.
     - Sale lo que vence con los proveedores, la reposición de lo vendido (de contado ya, a
       crédito al mes siguiente), los gastos fijos y el retiro con la reinversión.
     """

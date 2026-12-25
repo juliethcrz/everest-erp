@@ -15,7 +15,7 @@ _OBLIGATORIOS = {"nombre", "meta_ventas_mensual", "margen_objetivo_pct", "descue
 def obtener_empresa(sesion: Session) -> Empresa:
     empresa = sesion.scalars(select(Empresa).limit(1)).one_or_none()
     if empresa is None:
-        raise NoEncontrado("La empresa no está configurada: ejecuta la carga inicial")
+        raise NoEncontrado("La empresa no está configurada. Ejecute la carga inicial")
     return empresa
 
 

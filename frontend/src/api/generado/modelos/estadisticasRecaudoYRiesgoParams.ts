@@ -6,7 +6,7 @@
  */
 import type { Vista } from "./vista";
 
-export type EstadisticasPlataYRiesgoParams = {
+export type EstadisticasRecaudoYRiesgoParams = {
   vista?: Vista;
   /** AAAA-MM; sin él, el mes en curso */
   mes?: string | null;

@@ -1,4 +1,4 @@
-import { useEstadisticasResumenClientas } from "@/api/generado/estadisticas/estadisticas";
+import { useEstadisticasResumenClientes } from "@/api/generado/estadisticas/estadisticas";
 import type { Vista } from "@/api/generado/modelos";
 import { Cargando, ErrorDeCarga, SinDatos, Tarjeta } from "@/componentes/tarjetas/Tarjeta";
 import { aNumero, mesCorto, pesos, pesosCortos, porcentaje } from "@/lib/formato";
@@ -38,7 +38,7 @@ function Dato({
 
 /** Bloques 9, 10 y 11: quién llega, quién vuelve, quién se va y cuánto vale cada cliente. */
 export function Clientes({ vista, mes }: { vista: Vista; mes: string }) {
-  const consulta = useEstadisticasResumenClientas(
+  const consulta = useEstadisticasResumenClientes(
     { vista, mes },
     { query: { placeholderData: (p) => p } },
   );
@@ -64,25 +64,25 @@ export function Clientes({ vista, mes }: { vista: Vista; mes: string }) {
     <>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-3.5 xl:gap-4">
         <Tarjeta
-          titulo="Llegan, vuelven y se van"
-          subtitulo="Lo que pasó con los clientes en el período"
+          titulo="Adquisición, recompra y abandono"
+          subtitulo="Movimiento de la base de clientes en el período"
         >
           <div className="mt-4 grid grid-cols-2 gap-2.5">
             <Dato
               titulo="Nuevos"
-              valor={String(m.nuevas)}
-              nota={`compraron ${pesosCortos(m.ventas_nuevas)}`}
+              valor={String(m.nuevos)}
+              nota={`ventas ${pesosCortos(m.ventas_nuevos)}`}
             />
             <Dato
-              titulo="Volvieron"
+              titulo="Recurrentes"
               valor={String(m.recurrentes)}
-              nota={`compraron ${pesosCortos(m.ventas_recurrentes)}`}
+              nota={`ventas ${pesosCortos(m.ventas_recurrentes)}`}
             />
             <Dato
-              titulo="Se fueron (90 días)"
-              valor={String(m.perdidas)}
-              nota={`habían comprado ${pesosCortos(m.valor_historico_perdidas)}`}
-              malo={m.perdidas > 0}
+              titulo="Perdidos (90 días)"
+              valor={String(m.perdidos)}
+              nota={`valor histórico ${pesosCortos(m.valor_historico_perdidos)}`}
+              malo={m.perdidos > 0}
             />
             <Dato
               titulo="Balance"
@@ -93,35 +93,35 @@ export function Clientes({ vista, mes }: { vista: Vista; mes: string }) {
           </div>
           {d.retencion_6_meses_pct !== null && (
             <p className="mt-3 text-[13px]">
-              De los que llegan, el{" "}
-              <span className="font-medium">{porcentaje(d.retencion_6_meses_pct, 0)}</span> sigue
-              comprando a los seis meses.
+              Retención a seis meses:{" "}
+              <span className="font-medium">{porcentaje(d.retencion_6_meses_pct, 0)}</span> de los
+              clientes nuevos.
             </p>
           )}
         </Tarjeta>
-        <Tarjeta titulo="Cuánto vale un cliente" subtitulo="Desde su primera compra hasta hoy">
+        <Tarjeta titulo="Valor del cliente" subtitulo="Promedios desde la primera compra">
           <div className="mt-4 grid grid-cols-2 gap-2.5">
             <Dato
-              titulo="Compra en total"
+              titulo="Compra acumulada"
               valor={pesosCortos(v.valor_promedio)}
               nota={`en ${new Intl.NumberFormat("es-CO", { maximumFractionDigits: 1 }).format(aNumero(v.compras_promedio))} compras`}
             />
             <Dato
-              titulo="Deja de ganancia"
+              titulo="Utilidad generada"
               valor={pesosCortos(v.ganancia_promedio)}
-              nota={`${String(v.clientas_con_compras)} clientes con compras`}
+              nota={`${String(v.clientes_con_compras)} clientes con compras`}
             />
-            <Dato titulo="Vuelve" valor={cadaDias(v.dias_entre_compras)} />
+            <Dato titulo="Frecuencia de compra" valor={cadaDias(v.dias_entre_compras)} />
             <Dato
-              titulo="Escríbele después de"
+              titulo="Umbral de inactividad"
               valor={v.dias_limite_regreso === null ? "—" : `${String(v.dias_limite_regreso)} días`}
-              nota="el 80 % vuelve antes"
+              nota="el 80 % recompra antes de este plazo"
             />
           </div>
           <p className="mt-3 text-[13px] text-muted-foreground">
-            Los 5 mejores clientes compran el{" "}
+            Concentración: los 5 principales clientes generan el{" "}
             <span className="font-medium text-foreground">{porcentaje(c.top_5_pct, 0)}</span> y el
-            20 % mejor, el{" "}
+            20 % principal, el{" "}
             <span className="font-medium text-foreground">{porcentaje(c.top_20_pct, 0)}</span>
             {c.municipio_principal && c.municipio_principal_pct !== null && (
               <>
@@ -138,10 +138,10 @@ export function Clientes({ vista, mes }: { vista: Vista; mes: string }) {
 
       <Tarjeta
         titulo="Grupos de clientes"
-        subtitulo="Por qué tan reciente, seguido y cuánto compran, y qué hacer con cada grupo"
+        subtitulo="Segmentación RFM y acción recomendada por segmento"
       >
         {d.grupos.length === 0 ? (
-          <SinDatos>Todavía no hay clientes.</SinDatos>
+          <SinDatos>Sin clientes registrados.</SinDatos>
         ) : (
           <ul className="mt-3 grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
             {d.grupos.map((g) => (
@@ -156,12 +156,12 @@ export function Clientes({ vista, mes }: { vista: Vista; mes: string }) {
                     {nombreDelSegmento(g.segmento)}
                   </span>
                   <span className="text-sm font-medium">
-                    {g.clientas} {g.clientas === 1 ? "cliente" : "clientes"}
+                    {g.clientes} {g.clientes === 1 ? "cliente" : "clientes"}
                   </span>
                 </p>
                 <p className="mt-2.5 text-xs text-muted-foreground">
-                  Han comprado {pesos(g.valor)} · dejan {pesos(g.ganancia)}
-                  {g.vuelven_cada_dias !== null && ` · vuelven ${cadaDias(g.vuelven_cada_dias)}`}
+                  Ventas {pesos(g.valor)} · utilidad {pesos(g.ganancia)}
+                  {g.vuelven_cada_dias !== null && ` · recompra ${cadaDias(g.vuelven_cada_dias)}`}
                 </p>
                 <p className="mt-2 text-[13px] leading-snug">{g.accion}</p>
               </li>
@@ -171,11 +171,11 @@ export function Clientes({ vista, mes }: { vista: Vista; mes: string }) {
       </Tarjeta>
 
       <Tarjeta
-        titulo="Cuántos siguen comprando"
-        subtitulo="Cada fila es el mes en que llegaron; cada columna, los meses que han pasado"
+        titulo="Retención por cohorte"
+        subtitulo="Filas: mes de adquisición · columnas: meses transcurridos"
       >
         {d.cohortes.length === 0 ? (
-          <SinDatos>Todavía no hay clientes nuevos para seguir.</SinDatos>
+          <SinDatos>Sin cohortes de clientes nuevos.</SinDatos>
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[560px] border-separate border-spacing-1 text-center text-[11px]">
@@ -203,7 +203,7 @@ export function Clientes({ vista, mes }: { vista: Vista; mes: string }) {
                     >
                       {mesCorto(fila.mes)} {fila.mes.slice(2, 4)}
                     </th>
-                    <td className="text-[13px]">{fila.nuevas}</td>
+                    <td className="text-[13px]">{fila.nuevos}</td>
                     {Array.from({ length: columnas }, (_, i) => {
                       const valor = fila.retencion_pct[i];
                       const n = valor === null || valor === undefined ? null : aNumero(valor);

@@ -231,7 +231,7 @@ def _cargar(sesion: Session, correo_admin: str, contrasena_admin: str) -> None:
 def main() -> None:
     correo = input("Correo del administrador: ").strip().lower()
     contrasena = getpass("Contraseña (no se muestra al escribir): ")
-    if getpass("Repite la contraseña: ") != contrasena:
+    if getpass("Confirme la contraseña: ") != contrasena:
         sys.exit("Las contraseñas no coinciden.")
     try:
         contrasenas.validar(contrasena, correo=correo, nombre="Administradora")

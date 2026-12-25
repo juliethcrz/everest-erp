@@ -41,7 +41,9 @@ class Hoja:
 
 def leer(contenido: bytes, nombre_archivo: str) -> list[Hoja]:
     if len(contenido) > TAMANO_MAXIMO:
-        raise ErrorDeNegocio("El archivo pesa más de 5 MB: divídelo en partes")
+        raise ErrorDeNegocio(
+            "El archivo supera el tamaño máximo de 5 MB. Divida la información en varios archivos"
+        )
     if not contenido:
         raise ErrorDeNegocio("El archivo está vacío")
     extension = nombre_archivo.rsplit(".", 1)[-1].lower() if "." in nombre_archivo else ""
@@ -56,7 +58,7 @@ def leer(contenido: bytes, nombre_archivo: str) -> list[Hoja]:
         raise
     except Exception:
         raise ErrorDeNegocio(
-            "No se pudo leer el archivo. Ábrelo en Excel, guárdalo de nuevo y vuelve a intentar"
+            "No se pudo leer el archivo. Ábralo en Excel, guárdelo de nuevo e intente otra vez"
         ) from None
     raise ErrorDeNegocio("El archivo debe ser .xlsx, .xls o .csv")
 
@@ -194,7 +196,7 @@ def fecha(valor: Celda) -> date:
             return datetime.strptime(plano, formato).date()
         except ValueError:
             continue
-    raise ValorInvalido(f"«{texto(valor)}» no es una fecha (usa día/mes/año)")
+    raise ValorInvalido(f"«{texto(valor)}» no es una fecha (formato día/mes/año)")
 
 
 def si_o_no(valor: Celda) -> bool:

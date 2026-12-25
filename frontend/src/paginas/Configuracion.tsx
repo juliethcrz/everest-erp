@@ -26,14 +26,14 @@ const VERSIONES: {
     fondo: "claro",
     entidad: "EMPRESA",
     titulo: "Para fondos claros",
-    ayuda: "Se ve en el ingreso, en Configuración y en las facturas y recibos en PDF.",
+    ayuda: "Se muestra en el ingreso, en Configuración y en los comprobantes y recibos en PDF.",
   },
   {
     fondo: "oscuro",
     entidad: "LOGO_OSCURO",
     titulo: "Para fondos oscuros",
     ayuda:
-      "Se ve en el menú lateral y en el modo oscuro. Si tu logo tiene letras negras, súbelo aquí con letras blancas o sin texto.",
+      "Se muestra en el menú lateral y en el modo oscuro. Si el logo tiene letras negras, cargue aquí una versión con letras blancas o sin texto.",
   },
 ];
 
@@ -48,7 +48,7 @@ function SubirLogo({ fondo, entidad, titulo, ayuda }: (typeof VERSIONES)[number]
         toast.success("Logo actualizado.");
       },
       onError: (error) => {
-        toast.error(error instanceof ErrorApi ? error.message : "No se pudo subir el logo.");
+        toast.error(error instanceof ErrorApi ? error.message : "No fue posible cargar el logo.");
       },
     },
   });
@@ -102,7 +102,7 @@ function SubirLogo({ fondo, entidad, titulo, ayuda }: (typeof VERSIONES)[number]
           className="justify-self-start"
         >
           {subir.isPending ? <Loader2 className="animate-spin" /> : <ImageUp />}
-          {actual ? "Cambiar logo" : "Subir logo"}
+          {actual ? "Cambiar logo" : "Cargar logo"}
         </Button>
       </CardContent>
     </Card>

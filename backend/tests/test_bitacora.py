@@ -41,16 +41,16 @@ def _revertir(cliente: TestClient, cabecera: dict[str, str], registro_id: int, *
     )
 
 
-def _abonar(cliente: TestClient, cabecera: dict[str, str], clienta: Any, valor: str) -> Any:
+def _abonar(cliente: TestClient, cabecera: dict[str, str], persona: Any, valor: str) -> Any:
     return cliente.post(
         "/api/cartera/abonos",
-        json={"cliente_id": str(clienta.id), "valor": valor, "medio_pago": "NEQUI"},
+        json={"cliente_id": str(persona.id), "valor": valor, "medio_pago": "NEQUI"},
         headers=cabecera | {"Idempotency-Key": str(uuid.uuid4())},
     ).json()
 
 
-def _deuda(cliente: TestClient, cabecera: dict[str, str], clienta: Any) -> str:
-    estado = cliente.get(f"/api/cartera/clientes/{clienta.id}", headers=cabecera).json()
+def _deuda(cliente: TestClient, cabecera: dict[str, str], persona: Any) -> str:
+    estado = cliente.get(f"/api/cartera/clientes/{persona.id}", headers=cabecera).json()
     return str(estado["deuda"])
 
 
@@ -122,7 +122,9 @@ def test_sin_el_permiso_de_la_anulacion_no_se_revierte(
     respuesta = _revertir(cliente, solo_mirar, registro["id"])
 
     assert registro["reversion"]["disponible"] is False
-    assert registro["reversion"]["motivo_no_disponible"] == "No tienes permiso para esta reversión"
+    assert (
+        registro["reversion"]["motivo_no_disponible"] == "No cuenta con permiso para esta reversión"
+    )
     assert respuesta.status_code == 422
 
 

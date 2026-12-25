@@ -29,14 +29,18 @@ export function enlaceWhatsApp(
 
 /** Cómo se llama y qué significa cada segmento de recencia, frecuencia y valor. */
 export const SEGMENTOS: { clave: SegmentoRFM; nombre: string; detalle: string }[] = [
-  { clave: SegmentoRFM.CAMPEONES, nombre: "Campeones", detalle: "compran seguido y hace poco" },
-  { clave: SegmentoRFM.LEALES, nombre: "Leales", detalle: "vuelven con frecuencia" },
-  { clave: SegmentoRFM.POTENCIALES, nombre: "Potenciales", detalle: "compraron hace poco" },
-  { clave: SegmentoRFM.EN_RIESGO, nombre: "En riesgo", detalle: "hace rato no compran" },
-  { clave: SegmentoRFM.PERDIDOS, nombre: "Perdidos", detalle: "llevan mucho sin volver" },
+  { clave: SegmentoRFM.CAMPEONES, nombre: "Campeones", detalle: "compra frecuente y reciente" },
+  { clave: SegmentoRFM.LEALES, nombre: "Leales", detalle: "compra recurrente" },
+  {
+    clave: SegmentoRFM.POTENCIALES,
+    nombre: "Potenciales",
+    detalle: "compra reciente, baja frecuencia",
+  },
+  { clave: SegmentoRFM.EN_RIESGO, nombre: "En riesgo", detalle: "sin compras recientes" },
+  { clave: SegmentoRFM.PERDIDOS, nombre: "Perdidos", detalle: "inactivos por período prolongado" },
   {
     clave: SegmentoRFM.SIN_COMPRAS,
     nombre: "Sin compras",
-    detalle: "registrados, aún sin comprar",
+    detalle: "registrados sin compras",
   },
 ];

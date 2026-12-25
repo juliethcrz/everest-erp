@@ -79,8 +79,8 @@ export function IndicadoresInventario({ panorama: p }: { panorama: PanoramaInven
         }
         nota={
           p.valor_sin_ventas !== null
-            ? `${String(p.unidades_sin_ventas)} unidades quietas`
-            : "unidades quietas"
+            ? `${String(p.unidades_sin_ventas)} unidades sin rotación`
+            : "unidades sin rotación"
         }
         pie={{
           izquierda: `${String(conteos.SIN_VENTAS)} ${conteos.SIN_VENTAS === 1 ? "producto" : "productos"}`,

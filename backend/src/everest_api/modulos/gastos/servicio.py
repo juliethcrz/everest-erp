@@ -424,7 +424,7 @@ def resumen(sesion: Session, mes: str) -> ResumenGastos:
             gastos=total,
             utilidad=utilidad,
             margen_neto_pct=porcentaje(utilidad, ventas.ventas - ventas.iva),
-            fiado_pendiente=ventas.fiado_pendiente,
+            credito_pendiente=ventas.credito_pendiente,
         ),
         por_categoria=categorias,
     )

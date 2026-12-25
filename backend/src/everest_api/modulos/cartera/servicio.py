@@ -184,7 +184,7 @@ def registrar_abono(
         aplicaciones = repartir_pago([Deuda(c.id, c.saldo) for c in cuentas], datos.valor)
     except PagoExcedeDeuda as error:
         raise ErrorDeNegocio(
-            f"El abono de {error.valor} supera lo que debe {cliente.nombre} ({error.deuda})"
+            f"El abono de {error.valor} supera el saldo de {cliente.nombre} ({error.deuda})"
         ) from None
 
     ahora = datetime.now(UTC)
@@ -410,7 +410,7 @@ def restaurar_recibo(sesion: Session, recibo_id: uuid.UUID, actor: UsuarioActual
         if cuenta.estado != EstadoCuenta.PENDIENTE or cuenta.saldo < abono.valor:
             raise ErrorDeNegocio(
                 "No se puede restaurar: esa deuda ya se pagó con otro abono. "
-                "Registra un abono nuevo si el cliente pagó de más"
+                "Si el cliente pagó de más, registre un abono nuevo"
             )
     for abono in recibo.abonos:
         cuenta = cuentas[abono.cuenta_id]

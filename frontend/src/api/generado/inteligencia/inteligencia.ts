@@ -19,27 +19,27 @@ import type {
 
 import type {
   CambioDePrecio,
-  ClientaPorCobrar,
-  ClientaPorRecuperar,
-  ClientasNecesarias,
-  CompararProveedor,
-  CostoDeAgotarse,
-  CuantoPuedoSacar,
+  CapacidadDeRetiro,
+  ClientePorCobrar,
+  ClientePorRecuperar,
+  ClientesNecesarios,
+  CostoQuiebreInventario,
   CupoSugerido,
+  EscenarioFinanciacion,
+  EvaluacionProveedor,
   HTTPValidationError,
-  InteligenciaAgotadosParams,
-  InteligenciaClientasNecesariasParams,
-  InteligenciaCostosParams,
-  InteligenciaCuposParams,
-  InteligenciaDormidasParams,
-  InteligenciaPrestamoParams,
-  InteligenciaProveedorParams,
-  InteligenciaRetiroParams,
-  PedirPrestado,
+  InteligenciaCapacidadRetiroParams,
+  InteligenciaClientesNecesariosParams,
+  InteligenciaCuposCreditoParams,
+  InteligenciaFinanciacionParams,
+  InteligenciaProveedorAlternativoParams,
+  InteligenciaQuiebreInventarioParams,
+  InteligenciaReactivacionParams,
+  InteligenciaSensibilidadCostosParams,
   PuntoDePartida,
+  ReactivacionInactivos,
   Recomendacion,
-  RecuperarDormidas,
-  SubenLosCostos,
+  SensibilidadCostos,
 } from "../modelos";
 
 import { pedir } from "../../cliente";
@@ -202,8 +202,8 @@ export function useInteligenciaPuntoDePartida<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getInteligenciaClientasNecesariasUrl = (
-  params: InteligenciaClientasNecesariasParams,
+export const getInteligenciaClientesNecesariosUrl = (
+  params: InteligenciaClientesNecesariosParams,
 ) => {
   const normalizedParams = new URLSearchParams();
 
@@ -216,86 +216,86 @@ export const getInteligenciaClientasNecesariasUrl = (
   const stringifiedParams = normalizedParams.toString();
 
   return stringifiedParams.length > 0
-    ? `/api/inteligencia/simuladores/clientas-necesarias?${stringifiedParams}`
-    : `/api/inteligencia/simuladores/clientas-necesarias`;
+    ? `/api/inteligencia/simuladores/clientes-necesarios?${stringifiedParams}`
+    : `/api/inteligencia/simuladores/clientes-necesarios`;
 };
 
 /**
- * @summary Clientas Necesarias
+ * @summary Clientes Necesarios
  */
-export const inteligenciaClientasNecesarias = async (
-  params: InteligenciaClientasNecesariasParams,
+export const inteligenciaClientesNecesarios = async (
+  params: InteligenciaClientesNecesariosParams,
   options?: Parameters<typeof pedir>[1],
-): Promise<ClientasNecesarias> => {
-  return pedir<ClientasNecesarias>(getInteligenciaClientasNecesariasUrl(params), {
+): Promise<ClientesNecesarios> => {
+  return pedir<ClientesNecesarios>(getInteligenciaClientesNecesariosUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getInteligenciaClientasNecesariasQueryKey = (
-  params?: InteligenciaClientasNecesariasParams,
+export const getInteligenciaClientesNecesariosQueryKey = (
+  params?: InteligenciaClientesNecesariosParams,
 ) => {
   const queryKey = [
-    `/api/inteligencia/simuladores/clientas-necesarias`,
+    `/api/inteligencia/simuladores/clientes-necesarios`,
     ...(params ? [params] : []),
   ] as const;
   return queryKey as DataTag<
     typeof queryKey,
-    Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>,
+    Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>,
     HTTPValidationError
   >;
 };
 
-export const getInteligenciaClientasNecesariasQueryOptions = <
-  TData = Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>,
+export const getInteligenciaClientesNecesariosQueryOptions = <
+  TData = Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>,
   TError = HTTPValidationError,
 >(
-  params: InteligenciaClientasNecesariasParams,
+  params: InteligenciaClientesNecesariosParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getInteligenciaClientasNecesariasQueryKey(params);
+  const queryKey = queryOptions?.queryKey ?? getInteligenciaClientesNecesariosQueryKey(params);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>> = ({
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>> = ({
     signal,
-  }) => inteligenciaClientasNecesarias(params, { signal, ...requestOptions });
+  }) => inteligenciaClientesNecesarios(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>,
+    Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>,
     TError,
     TData
   > & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>, TError>;
   };
 };
 
-export type InteligenciaClientasNecesariasQueryResult = NonNullable<
-  Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>
+export type InteligenciaClientesNecesariosQueryResult = NonNullable<
+  Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>
 >;
-export type InteligenciaClientasNecesariasQueryError = HTTPValidationError;
+export type InteligenciaClientesNecesariosQueryError = HTTPValidationError;
 
-/** @summary Clientas Necesarias */
-export function useInteligenciaClientasNecesarias<
-  TData = Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>,
+/** @summary Clientes Necesarios */
+export function useInteligenciaClientesNecesarios<
+  TData = Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>,
   TError = HTTPValidationError,
 >(
-  params: InteligenciaClientasNecesariasParams,
+  params: InteligenciaClientesNecesariosParams,
   options: {
     query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>, TError, TData>
     > &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>,
+          Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>,
           TError,
-          Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>
+          Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>
         >,
         "initialData"
       >;
@@ -303,23 +303,23 @@ export function useInteligenciaClientasNecesarias<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>, TError>;
 };
-/** @summary Clientas Necesarias */
-export function useInteligenciaClientasNecesarias<
-  TData = Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>,
+/** @summary Clientes Necesarios */
+export function useInteligenciaClientesNecesarios<
+  TData = Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>,
   TError = HTTPValidationError,
 >(
-  params: InteligenciaClientasNecesariasParams,
+  params: InteligenciaClientesNecesariosParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>, TError, TData>
     > &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>,
+          Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>,
           TError,
-          Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>
+          Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>
         >,
         "initialData"
       >;
@@ -327,50 +327,50 @@ export function useInteligenciaClientasNecesarias<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>, TError>;
 };
-/** @summary Clientas Necesarias */
-export function useInteligenciaClientasNecesarias<
-  TData = Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>,
+/** @summary Clientes Necesarios */
+export function useInteligenciaClientesNecesarios<
+  TData = Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>,
   TError = HTTPValidationError,
 >(
-  params: InteligenciaClientasNecesariasParams,
+  params: InteligenciaClientesNecesariosParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>, TError>;
 };
-/** @summary Clientas Necesarias */
-export function useInteligenciaClientasNecesarias<
-  TData = Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>,
+/** @summary Clientes Necesarios */
+export function useInteligenciaClientesNecesarios<
+  TData = Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>,
   TError = HTTPValidationError,
 >(
-  params: InteligenciaClientasNecesariasParams,
+  params: InteligenciaClientesNecesariosParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>, TError>;
 } {
-  const queryOptions = getInteligenciaClientasNecesariasQueryOptions(params, options);
+  const queryOptions = getInteligenciaClientesNecesariosQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientasNecesarias>>, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientesNecesarios>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getInteligenciaDormidasUrl = (params?: InteligenciaDormidasParams) => {
+export const getInteligenciaReactivacionUrl = (params?: InteligenciaReactivacionParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -382,239 +382,82 @@ export const getInteligenciaDormidasUrl = (params?: InteligenciaDormidasParams) 
   const stringifiedParams = normalizedParams.toString();
 
   return stringifiedParams.length > 0
-    ? `/api/inteligencia/simuladores/dormidas?${stringifiedParams}`
-    : `/api/inteligencia/simuladores/dormidas`;
+    ? `/api/inteligencia/simuladores/reactivacion?${stringifiedParams}`
+    : `/api/inteligencia/simuladores/reactivacion`;
 };
 
 /**
- * @summary Dormidas
+ * @summary Reactivacion
  */
-export const inteligenciaDormidas = async (
-  params?: InteligenciaDormidasParams,
+export const inteligenciaReactivacion = async (
+  params?: InteligenciaReactivacionParams,
   options?: Parameters<typeof pedir>[1],
-): Promise<RecuperarDormidas> => {
-  return pedir<RecuperarDormidas>(getInteligenciaDormidasUrl(params), {
+): Promise<ReactivacionInactivos> => {
+  return pedir<ReactivacionInactivos>(getInteligenciaReactivacionUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getInteligenciaDormidasQueryKey = (params?: InteligenciaDormidasParams) => {
-  const queryKey = [`/api/inteligencia/simuladores/dormidas`, ...(params ? [params] : [])] as const;
-  return queryKey as DataTag<
-    typeof queryKey,
-    Awaited<ReturnType<typeof inteligenciaDormidas>>,
-    HTTPValidationError
-  >;
-};
-
-export const getInteligenciaDormidasQueryOptions = <
-  TData = Awaited<ReturnType<typeof inteligenciaDormidas>>,
-  TError = HTTPValidationError,
->(
-  params?: InteligenciaDormidasParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaDormidas>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof pedir>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey = queryOptions?.queryKey ?? getInteligenciaDormidasQueryKey(params);
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaDormidas>>> = ({ signal }) =>
-    inteligenciaDormidas(params, { signal, ...requestOptions });
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof inteligenciaDormidas>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaDormidas>>, TError> };
-};
-
-export type InteligenciaDormidasQueryResult = NonNullable<
-  Awaited<ReturnType<typeof inteligenciaDormidas>>
->;
-export type InteligenciaDormidasQueryError = HTTPValidationError;
-
-/** @summary Dormidas */
-export function useInteligenciaDormidas<
-  TData = Awaited<ReturnType<typeof inteligenciaDormidas>>,
-  TError = HTTPValidationError,
->(
-  params: undefined | InteligenciaDormidasParams,
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaDormidas>>, TError, TData>
-    > &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaDormidas>>,
-          TError,
-          Awaited<ReturnType<typeof inteligenciaDormidas>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof pedir>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaDormidas>>, TError>;
-};
-/** @summary Dormidas */
-export function useInteligenciaDormidas<
-  TData = Awaited<ReturnType<typeof inteligenciaDormidas>>,
-  TError = HTTPValidationError,
->(
-  params?: InteligenciaDormidasParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaDormidas>>, TError, TData>
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaDormidas>>,
-          TError,
-          Awaited<ReturnType<typeof inteligenciaDormidas>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof pedir>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaDormidas>>, TError>;
-};
-/** @summary Dormidas */
-export function useInteligenciaDormidas<
-  TData = Awaited<ReturnType<typeof inteligenciaDormidas>>,
-  TError = HTTPValidationError,
->(
-  params?: InteligenciaDormidasParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaDormidas>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof pedir>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaDormidas>>, TError>;
-};
-/** @summary Dormidas */
-export function useInteligenciaDormidas<
-  TData = Awaited<ReturnType<typeof inteligenciaDormidas>>,
-  TError = HTTPValidationError,
->(
-  params?: InteligenciaDormidasParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaDormidas>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof pedir>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaDormidas>>, TError>;
-} {
-  const queryOptions = getInteligenciaDormidasQueryOptions(params, options);
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaDormidas>>, TError>;
-  };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export const getInteligenciaProveedorUrl = (params: InteligenciaProveedorParams) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0
-    ? `/api/inteligencia/simuladores/proveedor?${stringifiedParams}`
-    : `/api/inteligencia/simuladores/proveedor`;
-};
-
-/**
- * @summary Proveedor
- */
-export const inteligenciaProveedor = async (
-  params: InteligenciaProveedorParams,
-  options?: Parameters<typeof pedir>[1],
-): Promise<CompararProveedor> => {
-  return pedir<CompararProveedor>(getInteligenciaProveedorUrl(params), {
-    ...options,
-    method: "GET",
-  });
-};
-
-export const getInteligenciaProveedorQueryKey = (params?: InteligenciaProveedorParams) => {
+export const getInteligenciaReactivacionQueryKey = (params?: InteligenciaReactivacionParams) => {
   const queryKey = [
-    `/api/inteligencia/simuladores/proveedor`,
+    `/api/inteligencia/simuladores/reactivacion`,
     ...(params ? [params] : []),
   ] as const;
   return queryKey as DataTag<
     typeof queryKey,
-    Awaited<ReturnType<typeof inteligenciaProveedor>>,
+    Awaited<ReturnType<typeof inteligenciaReactivacion>>,
     HTTPValidationError
   >;
 };
 
-export const getInteligenciaProveedorQueryOptions = <
-  TData = Awaited<ReturnType<typeof inteligenciaProveedor>>,
+export const getInteligenciaReactivacionQueryOptions = <
+  TData = Awaited<ReturnType<typeof inteligenciaReactivacion>>,
   TError = HTTPValidationError,
 >(
-  params: InteligenciaProveedorParams,
+  params?: InteligenciaReactivacionParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaProveedor>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaReactivacion>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getInteligenciaProveedorQueryKey(params);
+  const queryKey = queryOptions?.queryKey ?? getInteligenciaReactivacionQueryKey(params);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaProveedor>>> = ({ signal }) =>
-    inteligenciaProveedor(params, { signal, ...requestOptions });
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaReactivacion>>> = ({
+    signal,
+  }) => inteligenciaReactivacion(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof inteligenciaProveedor>>,
+    Awaited<ReturnType<typeof inteligenciaReactivacion>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaProveedor>>, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaReactivacion>>, TError> };
 };
 
-export type InteligenciaProveedorQueryResult = NonNullable<
-  Awaited<ReturnType<typeof inteligenciaProveedor>>
+export type InteligenciaReactivacionQueryResult = NonNullable<
+  Awaited<ReturnType<typeof inteligenciaReactivacion>>
 >;
-export type InteligenciaProveedorQueryError = HTTPValidationError;
+export type InteligenciaReactivacionQueryError = HTTPValidationError;
 
-/** @summary Proveedor */
-export function useInteligenciaProveedor<
-  TData = Awaited<ReturnType<typeof inteligenciaProveedor>>,
+/** @summary Reactivacion */
+export function useInteligenciaReactivacion<
+  TData = Awaited<ReturnType<typeof inteligenciaReactivacion>>,
   TError = HTTPValidationError,
 >(
-  params: InteligenciaProveedorParams,
+  params: undefined | InteligenciaReactivacionParams,
   options: {
     query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaProveedor>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaReactivacion>>, TError, TData>
     > &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaProveedor>>,
+          Awaited<ReturnType<typeof inteligenciaReactivacion>>,
           TError,
-          Awaited<ReturnType<typeof inteligenciaProveedor>>
+          Awaited<ReturnType<typeof inteligenciaReactivacion>>
         >,
         "initialData"
       >;
@@ -622,23 +465,23 @@ export function useInteligenciaProveedor<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaProveedor>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaReactivacion>>, TError>;
 };
-/** @summary Proveedor */
-export function useInteligenciaProveedor<
-  TData = Awaited<ReturnType<typeof inteligenciaProveedor>>,
+/** @summary Reactivacion */
+export function useInteligenciaReactivacion<
+  TData = Awaited<ReturnType<typeof inteligenciaReactivacion>>,
   TError = HTTPValidationError,
 >(
-  params: InteligenciaProveedorParams,
+  params?: InteligenciaReactivacionParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaProveedor>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaReactivacion>>, TError, TData>
     > &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaProveedor>>,
+          Awaited<ReturnType<typeof inteligenciaReactivacion>>,
           TError,
-          Awaited<ReturnType<typeof inteligenciaProveedor>>
+          Awaited<ReturnType<typeof inteligenciaReactivacion>>
         >,
         "initialData"
       >;
@@ -646,50 +489,52 @@ export function useInteligenciaProveedor<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaProveedor>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaReactivacion>>, TError>;
 };
-/** @summary Proveedor */
-export function useInteligenciaProveedor<
-  TData = Awaited<ReturnType<typeof inteligenciaProveedor>>,
+/** @summary Reactivacion */
+export function useInteligenciaReactivacion<
+  TData = Awaited<ReturnType<typeof inteligenciaReactivacion>>,
   TError = HTTPValidationError,
 >(
-  params: InteligenciaProveedorParams,
+  params?: InteligenciaReactivacionParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaProveedor>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaReactivacion>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaProveedor>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaReactivacion>>, TError>;
 };
-/** @summary Proveedor */
-export function useInteligenciaProveedor<
-  TData = Awaited<ReturnType<typeof inteligenciaProveedor>>,
+/** @summary Reactivacion */
+export function useInteligenciaReactivacion<
+  TData = Awaited<ReturnType<typeof inteligenciaReactivacion>>,
   TError = HTTPValidationError,
 >(
-  params: InteligenciaProveedorParams,
+  params?: InteligenciaReactivacionParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaProveedor>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaReactivacion>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaProveedor>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaReactivacion>>, TError>;
 } {
-  const queryOptions = getInteligenciaProveedorQueryOptions(params, options);
+  const queryOptions = getInteligenciaReactivacionQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaProveedor>>, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaReactivacion>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getInteligenciaAgotadosUrl = (params?: InteligenciaAgotadosParams) => {
+export const getInteligenciaProveedorAlternativoUrl = (
+  params: InteligenciaProveedorAlternativoParams,
+) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -701,78 +546,90 @@ export const getInteligenciaAgotadosUrl = (params?: InteligenciaAgotadosParams) 
   const stringifiedParams = normalizedParams.toString();
 
   return stringifiedParams.length > 0
-    ? `/api/inteligencia/simuladores/agotados?${stringifiedParams}`
-    : `/api/inteligencia/simuladores/agotados`;
+    ? `/api/inteligencia/simuladores/proveedor-alternativo?${stringifiedParams}`
+    : `/api/inteligencia/simuladores/proveedor-alternativo`;
 };
 
 /**
- * @summary Agotados
+ * @summary Proveedor Alternativo
  */
-export const inteligenciaAgotados = async (
-  params?: InteligenciaAgotadosParams,
+export const inteligenciaProveedorAlternativo = async (
+  params: InteligenciaProveedorAlternativoParams,
   options?: Parameters<typeof pedir>[1],
-): Promise<CostoDeAgotarse> => {
-  return pedir<CostoDeAgotarse>(getInteligenciaAgotadosUrl(params), {
+): Promise<EvaluacionProveedor> => {
+  return pedir<EvaluacionProveedor>(getInteligenciaProveedorAlternativoUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getInteligenciaAgotadosQueryKey = (params?: InteligenciaAgotadosParams) => {
-  const queryKey = [`/api/inteligencia/simuladores/agotados`, ...(params ? [params] : [])] as const;
+export const getInteligenciaProveedorAlternativoQueryKey = (
+  params?: InteligenciaProveedorAlternativoParams,
+) => {
+  const queryKey = [
+    `/api/inteligencia/simuladores/proveedor-alternativo`,
+    ...(params ? [params] : []),
+  ] as const;
   return queryKey as DataTag<
     typeof queryKey,
-    Awaited<ReturnType<typeof inteligenciaAgotados>>,
+    Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>,
     HTTPValidationError
   >;
 };
 
-export const getInteligenciaAgotadosQueryOptions = <
-  TData = Awaited<ReturnType<typeof inteligenciaAgotados>>,
+export const getInteligenciaProveedorAlternativoQueryOptions = <
+  TData = Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>,
   TError = HTTPValidationError,
 >(
-  params?: InteligenciaAgotadosParams,
+  params: InteligenciaProveedorAlternativoParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaAgotados>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getInteligenciaAgotadosQueryKey(params);
+  const queryKey = queryOptions?.queryKey ?? getInteligenciaProveedorAlternativoQueryKey(params);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaAgotados>>> = ({ signal }) =>
-    inteligenciaAgotados(params, { signal, ...requestOptions });
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>> = ({
+    signal,
+  }) => inteligenciaProveedorAlternativo(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof inteligenciaAgotados>>,
+    Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaAgotados>>, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>,
+      TError
+    >;
+  };
 };
 
-export type InteligenciaAgotadosQueryResult = NonNullable<
-  Awaited<ReturnType<typeof inteligenciaAgotados>>
+export type InteligenciaProveedorAlternativoQueryResult = NonNullable<
+  Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>
 >;
-export type InteligenciaAgotadosQueryError = HTTPValidationError;
+export type InteligenciaProveedorAlternativoQueryError = HTTPValidationError;
 
-/** @summary Agotados */
-export function useInteligenciaAgotados<
-  TData = Awaited<ReturnType<typeof inteligenciaAgotados>>,
+/** @summary Proveedor Alternativo */
+export function useInteligenciaProveedorAlternativo<
+  TData = Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>,
   TError = HTTPValidationError,
 >(
-  params: undefined | InteligenciaAgotadosParams,
+  params: InteligenciaProveedorAlternativoParams,
   options: {
     query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaAgotados>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>, TError, TData>
     > &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaAgotados>>,
+          Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>,
           TError,
-          Awaited<ReturnType<typeof inteligenciaAgotados>>
+          Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>
         >,
         "initialData"
       >;
@@ -780,23 +637,23 @@ export function useInteligenciaAgotados<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaAgotados>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>, TError>;
 };
-/** @summary Agotados */
-export function useInteligenciaAgotados<
-  TData = Awaited<ReturnType<typeof inteligenciaAgotados>>,
+/** @summary Proveedor Alternativo */
+export function useInteligenciaProveedorAlternativo<
+  TData = Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>,
   TError = HTTPValidationError,
 >(
-  params?: InteligenciaAgotadosParams,
+  params: InteligenciaProveedorAlternativoParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaAgotados>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>, TError, TData>
     > &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaAgotados>>,
+          Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>,
           TError,
-          Awaited<ReturnType<typeof inteligenciaAgotados>>
+          Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>
         >,
         "initialData"
       >;
@@ -804,50 +661,56 @@ export function useInteligenciaAgotados<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaAgotados>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>, TError>;
 };
-/** @summary Agotados */
-export function useInteligenciaAgotados<
-  TData = Awaited<ReturnType<typeof inteligenciaAgotados>>,
+/** @summary Proveedor Alternativo */
+export function useInteligenciaProveedorAlternativo<
+  TData = Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>,
   TError = HTTPValidationError,
 >(
-  params?: InteligenciaAgotadosParams,
+  params: InteligenciaProveedorAlternativoParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaAgotados>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaAgotados>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>, TError>;
 };
-/** @summary Agotados */
-export function useInteligenciaAgotados<
-  TData = Awaited<ReturnType<typeof inteligenciaAgotados>>,
+/** @summary Proveedor Alternativo */
+export function useInteligenciaProveedorAlternativo<
+  TData = Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>,
   TError = HTTPValidationError,
 >(
-  params?: InteligenciaAgotadosParams,
+  params: InteligenciaProveedorAlternativoParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaAgotados>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaAgotados>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>, TError>;
 } {
-  const queryOptions = getInteligenciaAgotadosQueryOptions(params, options);
+  const queryOptions = getInteligenciaProveedorAlternativoQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaAgotados>>, TError>;
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof inteligenciaProveedorAlternativo>>,
+      TError
+    >;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getInteligenciaCuposUrl = (params?: InteligenciaCuposParams) => {
+export const getInteligenciaQuiebreInventarioUrl = (
+  params?: InteligenciaQuiebreInventarioParams,
+) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -859,526 +722,248 @@ export const getInteligenciaCuposUrl = (params?: InteligenciaCuposParams) => {
   const stringifiedParams = normalizedParams.toString();
 
   return stringifiedParams.length > 0
-    ? `/api/inteligencia/simuladores/cupos?${stringifiedParams}`
-    : `/api/inteligencia/simuladores/cupos`;
+    ? `/api/inteligencia/simuladores/quiebre-inventario?${stringifiedParams}`
+    : `/api/inteligencia/simuladores/quiebre-inventario`;
 };
 
 /**
- * @summary Cupos
+ * @summary Quiebre Inventario
  */
-export const inteligenciaCupos = async (
-  params?: InteligenciaCuposParams,
+export const inteligenciaQuiebreInventario = async (
+  params?: InteligenciaQuiebreInventarioParams,
+  options?: Parameters<typeof pedir>[1],
+): Promise<CostoQuiebreInventario> => {
+  return pedir<CostoQuiebreInventario>(getInteligenciaQuiebreInventarioUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getInteligenciaQuiebreInventarioQueryKey = (
+  params?: InteligenciaQuiebreInventarioParams,
+) => {
+  const queryKey = [
+    `/api/inteligencia/simuladores/quiebre-inventario`,
+    ...(params ? [params] : []),
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>,
+    HTTPValidationError
+  >;
+};
+
+export const getInteligenciaQuiebreInventarioQueryOptions = <
+  TData = Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>,
+  TError = HTTPValidationError,
+>(
+  params?: InteligenciaQuiebreInventarioParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getInteligenciaQuiebreInventarioQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>> = ({
+    signal,
+  }) => inteligenciaQuiebreInventario(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>,
+    TError,
+    TData
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>, TError>;
+  };
+};
+
+export type InteligenciaQuiebreInventarioQueryResult = NonNullable<
+  Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>
+>;
+export type InteligenciaQuiebreInventarioQueryError = HTTPValidationError;
+
+/** @summary Quiebre Inventario */
+export function useInteligenciaQuiebreInventario<
+  TData = Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>,
+  TError = HTTPValidationError,
+>(
+  params: undefined | InteligenciaQuiebreInventarioParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>,
+          TError,
+          Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>, TError>;
+};
+/** @summary Quiebre Inventario */
+export function useInteligenciaQuiebreInventario<
+  TData = Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>,
+  TError = HTTPValidationError,
+>(
+  params?: InteligenciaQuiebreInventarioParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>,
+          TError,
+          Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>, TError>;
+};
+/** @summary Quiebre Inventario */
+export function useInteligenciaQuiebreInventario<
+  TData = Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>,
+  TError = HTTPValidationError,
+>(
+  params?: InteligenciaQuiebreInventarioParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>, TError>;
+};
+/** @summary Quiebre Inventario */
+export function useInteligenciaQuiebreInventario<
+  TData = Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>,
+  TError = HTTPValidationError,
+>(
+  params?: InteligenciaQuiebreInventarioParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>, TError>;
+} {
+  const queryOptions = getInteligenciaQuiebreInventarioQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaQuiebreInventario>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getInteligenciaCuposCreditoUrl = (params?: InteligenciaCuposCreditoParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/inteligencia/simuladores/cupos-credito?${stringifiedParams}`
+    : `/api/inteligencia/simuladores/cupos-credito`;
+};
+
+/**
+ * @summary Cupos Credito
+ */
+export const inteligenciaCuposCredito = async (
+  params?: InteligenciaCuposCreditoParams,
   options?: Parameters<typeof pedir>[1],
 ): Promise<CupoSugerido[]> => {
-  return pedir<CupoSugerido[]>(getInteligenciaCuposUrl(params), {
+  return pedir<CupoSugerido[]>(getInteligenciaCuposCreditoUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getInteligenciaCuposQueryKey = (params?: InteligenciaCuposParams) => {
-  const queryKey = [`/api/inteligencia/simuladores/cupos`, ...(params ? [params] : [])] as const;
+export const getInteligenciaCuposCreditoQueryKey = (params?: InteligenciaCuposCreditoParams) => {
+  const queryKey = [
+    `/api/inteligencia/simuladores/cupos-credito`,
+    ...(params ? [params] : []),
+  ] as const;
   return queryKey as DataTag<
     typeof queryKey,
-    Awaited<ReturnType<typeof inteligenciaCupos>>,
+    Awaited<ReturnType<typeof inteligenciaCuposCredito>>,
     HTTPValidationError
   >;
 };
 
-export const getInteligenciaCuposQueryOptions = <
-  TData = Awaited<ReturnType<typeof inteligenciaCupos>>,
+export const getInteligenciaCuposCreditoQueryOptions = <
+  TData = Awaited<ReturnType<typeof inteligenciaCuposCredito>>,
   TError = HTTPValidationError,
 >(
-  params?: InteligenciaCuposParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCupos>>, TError, TData>>;
-    request?: SecondParameter<typeof pedir>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey = queryOptions?.queryKey ?? getInteligenciaCuposQueryKey(params);
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaCupos>>> = ({ signal }) =>
-    inteligenciaCupos(params, { signal, ...requestOptions });
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof inteligenciaCupos>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCupos>>, TError> };
-};
-
-export type InteligenciaCuposQueryResult = NonNullable<
-  Awaited<ReturnType<typeof inteligenciaCupos>>
->;
-export type InteligenciaCuposQueryError = HTTPValidationError;
-
-/** @summary Cupos */
-export function useInteligenciaCupos<
-  TData = Awaited<ReturnType<typeof inteligenciaCupos>>,
-  TError = HTTPValidationError,
->(
-  params: undefined | InteligenciaCuposParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCupos>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaCupos>>,
-          TError,
-          Awaited<ReturnType<typeof inteligenciaCupos>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof pedir>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCupos>>, TError>;
-};
-/** @summary Cupos */
-export function useInteligenciaCupos<
-  TData = Awaited<ReturnType<typeof inteligenciaCupos>>,
-  TError = HTTPValidationError,
->(
-  params?: InteligenciaCuposParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCupos>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaCupos>>,
-          TError,
-          Awaited<ReturnType<typeof inteligenciaCupos>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof pedir>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCupos>>, TError>;
-};
-/** @summary Cupos */
-export function useInteligenciaCupos<
-  TData = Awaited<ReturnType<typeof inteligenciaCupos>>,
-  TError = HTTPValidationError,
->(
-  params?: InteligenciaCuposParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCupos>>, TError, TData>>;
-    request?: SecondParameter<typeof pedir>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCupos>>, TError>;
-};
-/** @summary Cupos */
-export function useInteligenciaCupos<
-  TData = Awaited<ReturnType<typeof inteligenciaCupos>>,
-  TError = HTTPValidationError,
->(
-  params?: InteligenciaCuposParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCupos>>, TError, TData>>;
-    request?: SecondParameter<typeof pedir>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCupos>>, TError>;
-} {
-  const queryOptions = getInteligenciaCuposQueryOptions(params, options);
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCupos>>, TError>;
-  };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export const getInteligenciaRetiroUrl = (params: InteligenciaRetiroParams) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0
-    ? `/api/inteligencia/simuladores/retiro?${stringifiedParams}`
-    : `/api/inteligencia/simuladores/retiro`;
-};
-
-/**
- * @summary Retiro
- */
-export const inteligenciaRetiro = async (
-  params: InteligenciaRetiroParams,
-  options?: Parameters<typeof pedir>[1],
-): Promise<CuantoPuedoSacar> => {
-  return pedir<CuantoPuedoSacar>(getInteligenciaRetiroUrl(params), {
-    ...options,
-    method: "GET",
-  });
-};
-
-export const getInteligenciaRetiroQueryKey = (params?: InteligenciaRetiroParams) => {
-  const queryKey = [`/api/inteligencia/simuladores/retiro`, ...(params ? [params] : [])] as const;
-  return queryKey as DataTag<
-    typeof queryKey,
-    Awaited<ReturnType<typeof inteligenciaRetiro>>,
-    HTTPValidationError
-  >;
-};
-
-export const getInteligenciaRetiroQueryOptions = <
-  TData = Awaited<ReturnType<typeof inteligenciaRetiro>>,
-  TError = HTTPValidationError,
->(
-  params: InteligenciaRetiroParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof inteligenciaRetiro>>, TError, TData>>;
-    request?: SecondParameter<typeof pedir>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey = queryOptions?.queryKey ?? getInteligenciaRetiroQueryKey(params);
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaRetiro>>> = ({ signal }) =>
-    inteligenciaRetiro(params, { signal, ...requestOptions });
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof inteligenciaRetiro>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaRetiro>>, TError> };
-};
-
-export type InteligenciaRetiroQueryResult = NonNullable<
-  Awaited<ReturnType<typeof inteligenciaRetiro>>
->;
-export type InteligenciaRetiroQueryError = HTTPValidationError;
-
-/** @summary Retiro */
-export function useInteligenciaRetiro<
-  TData = Awaited<ReturnType<typeof inteligenciaRetiro>>,
-  TError = HTTPValidationError,
->(
-  params: InteligenciaRetiroParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof inteligenciaRetiro>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaRetiro>>,
-          TError,
-          Awaited<ReturnType<typeof inteligenciaRetiro>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof pedir>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaRetiro>>, TError>;
-};
-/** @summary Retiro */
-export function useInteligenciaRetiro<
-  TData = Awaited<ReturnType<typeof inteligenciaRetiro>>,
-  TError = HTTPValidationError,
->(
-  params: InteligenciaRetiroParams,
+  params?: InteligenciaCuposCreditoParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaRetiro>>, TError, TData>
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaRetiro>>,
-          TError,
-          Awaited<ReturnType<typeof inteligenciaRetiro>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof pedir>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaRetiro>>, TError>;
-};
-/** @summary Retiro */
-export function useInteligenciaRetiro<
-  TData = Awaited<ReturnType<typeof inteligenciaRetiro>>,
-  TError = HTTPValidationError,
->(
-  params: InteligenciaRetiroParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof inteligenciaRetiro>>, TError, TData>>;
-    request?: SecondParameter<typeof pedir>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaRetiro>>, TError>;
-};
-/** @summary Retiro */
-export function useInteligenciaRetiro<
-  TData = Awaited<ReturnType<typeof inteligenciaRetiro>>,
-  TError = HTTPValidationError,
->(
-  params: InteligenciaRetiroParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof inteligenciaRetiro>>, TError, TData>>;
-    request?: SecondParameter<typeof pedir>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaRetiro>>, TError>;
-} {
-  const queryOptions = getInteligenciaRetiroQueryOptions(params, options);
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaRetiro>>, TError>;
-  };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export const getInteligenciaCostosUrl = (params: InteligenciaCostosParams) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0
-    ? `/api/inteligencia/simuladores/costos?${stringifiedParams}`
-    : `/api/inteligencia/simuladores/costos`;
-};
-
-/**
- * @summary Costos
- */
-export const inteligenciaCostos = async (
-  params: InteligenciaCostosParams,
-  options?: Parameters<typeof pedir>[1],
-): Promise<SubenLosCostos> => {
-  return pedir<SubenLosCostos>(getInteligenciaCostosUrl(params), {
-    ...options,
-    method: "GET",
-  });
-};
-
-export const getInteligenciaCostosQueryKey = (params?: InteligenciaCostosParams) => {
-  const queryKey = [`/api/inteligencia/simuladores/costos`, ...(params ? [params] : [])] as const;
-  return queryKey as DataTag<
-    typeof queryKey,
-    Awaited<ReturnType<typeof inteligenciaCostos>>,
-    HTTPValidationError
-  >;
-};
-
-export const getInteligenciaCostosQueryOptions = <
-  TData = Awaited<ReturnType<typeof inteligenciaCostos>>,
-  TError = HTTPValidationError,
->(
-  params: InteligenciaCostosParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCostos>>, TError, TData>>;
-    request?: SecondParameter<typeof pedir>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey = queryOptions?.queryKey ?? getInteligenciaCostosQueryKey(params);
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaCostos>>> = ({ signal }) =>
-    inteligenciaCostos(params, { signal, ...requestOptions });
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof inteligenciaCostos>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCostos>>, TError> };
-};
-
-export type InteligenciaCostosQueryResult = NonNullable<
-  Awaited<ReturnType<typeof inteligenciaCostos>>
->;
-export type InteligenciaCostosQueryError = HTTPValidationError;
-
-/** @summary Costos */
-export function useInteligenciaCostos<
-  TData = Awaited<ReturnType<typeof inteligenciaCostos>>,
-  TError = HTTPValidationError,
->(
-  params: InteligenciaCostosParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCostos>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaCostos>>,
-          TError,
-          Awaited<ReturnType<typeof inteligenciaCostos>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof pedir>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCostos>>, TError>;
-};
-/** @summary Costos */
-export function useInteligenciaCostos<
-  TData = Awaited<ReturnType<typeof inteligenciaCostos>>,
-  TError = HTTPValidationError,
->(
-  params: InteligenciaCostosParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCostos>>, TError, TData>
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaCostos>>,
-          TError,
-          Awaited<ReturnType<typeof inteligenciaCostos>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof pedir>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCostos>>, TError>;
-};
-/** @summary Costos */
-export function useInteligenciaCostos<
-  TData = Awaited<ReturnType<typeof inteligenciaCostos>>,
-  TError = HTTPValidationError,
->(
-  params: InteligenciaCostosParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCostos>>, TError, TData>>;
-    request?: SecondParameter<typeof pedir>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCostos>>, TError>;
-};
-/** @summary Costos */
-export function useInteligenciaCostos<
-  TData = Awaited<ReturnType<typeof inteligenciaCostos>>,
-  TError = HTTPValidationError,
->(
-  params: InteligenciaCostosParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCostos>>, TError, TData>>;
-    request?: SecondParameter<typeof pedir>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCostos>>, TError>;
-} {
-  const queryOptions = getInteligenciaCostosQueryOptions(params, options);
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCostos>>, TError>;
-  };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export const getInteligenciaPrestamoUrl = (params: InteligenciaPrestamoParams) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0
-    ? `/api/inteligencia/simuladores/prestamo?${stringifiedParams}`
-    : `/api/inteligencia/simuladores/prestamo`;
-};
-
-/**
- * @summary Prestamo
- */
-export const inteligenciaPrestamo = async (
-  params: InteligenciaPrestamoParams,
-  options?: Parameters<typeof pedir>[1],
-): Promise<PedirPrestado> => {
-  return pedir<PedirPrestado>(getInteligenciaPrestamoUrl(params), {
-    ...options,
-    method: "GET",
-  });
-};
-
-export const getInteligenciaPrestamoQueryKey = (params?: InteligenciaPrestamoParams) => {
-  const queryKey = [`/api/inteligencia/simuladores/prestamo`, ...(params ? [params] : [])] as const;
-  return queryKey as DataTag<
-    typeof queryKey,
-    Awaited<ReturnType<typeof inteligenciaPrestamo>>,
-    HTTPValidationError
-  >;
-};
-
-export const getInteligenciaPrestamoQueryOptions = <
-  TData = Awaited<ReturnType<typeof inteligenciaPrestamo>>,
-  TError = HTTPValidationError,
->(
-  params: InteligenciaPrestamoParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaPrestamo>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCuposCredito>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getInteligenciaPrestamoQueryKey(params);
+  const queryKey = queryOptions?.queryKey ?? getInteligenciaCuposCreditoQueryKey(params);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaPrestamo>>> = ({ signal }) =>
-    inteligenciaPrestamo(params, { signal, ...requestOptions });
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaCuposCredito>>> = ({
+    signal,
+  }) => inteligenciaCuposCredito(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof inteligenciaPrestamo>>,
+    Awaited<ReturnType<typeof inteligenciaCuposCredito>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaPrestamo>>, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCuposCredito>>, TError> };
 };
 
-export type InteligenciaPrestamoQueryResult = NonNullable<
-  Awaited<ReturnType<typeof inteligenciaPrestamo>>
+export type InteligenciaCuposCreditoQueryResult = NonNullable<
+  Awaited<ReturnType<typeof inteligenciaCuposCredito>>
 >;
-export type InteligenciaPrestamoQueryError = HTTPValidationError;
+export type InteligenciaCuposCreditoQueryError = HTTPValidationError;
 
-/** @summary Prestamo */
-export function useInteligenciaPrestamo<
-  TData = Awaited<ReturnType<typeof inteligenciaPrestamo>>,
+/** @summary Cupos Credito */
+export function useInteligenciaCuposCredito<
+  TData = Awaited<ReturnType<typeof inteligenciaCuposCredito>>,
   TError = HTTPValidationError,
 >(
-  params: InteligenciaPrestamoParams,
+  params: undefined | InteligenciaCuposCreditoParams,
   options: {
     query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaPrestamo>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCuposCredito>>, TError, TData>
     > &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaPrestamo>>,
+          Awaited<ReturnType<typeof inteligenciaCuposCredito>>,
           TError,
-          Awaited<ReturnType<typeof inteligenciaPrestamo>>
+          Awaited<ReturnType<typeof inteligenciaCuposCredito>>
         >,
         "initialData"
       >;
@@ -1386,23 +971,23 @@ export function useInteligenciaPrestamo<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaPrestamo>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCuposCredito>>, TError>;
 };
-/** @summary Prestamo */
-export function useInteligenciaPrestamo<
-  TData = Awaited<ReturnType<typeof inteligenciaPrestamo>>,
+/** @summary Cupos Credito */
+export function useInteligenciaCuposCredito<
+  TData = Awaited<ReturnType<typeof inteligenciaCuposCredito>>,
   TError = HTTPValidationError,
 >(
-  params: InteligenciaPrestamoParams,
+  params?: InteligenciaCuposCreditoParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaPrestamo>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCuposCredito>>, TError, TData>
     > &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaPrestamo>>,
+          Awaited<ReturnType<typeof inteligenciaCuposCredito>>,
           TError,
-          Awaited<ReturnType<typeof inteligenciaPrestamo>>
+          Awaited<ReturnType<typeof inteligenciaCuposCredito>>
         >,
         "initialData"
       >;
@@ -1410,44 +995,540 @@ export function useInteligenciaPrestamo<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaPrestamo>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCuposCredito>>, TError>;
 };
-/** @summary Prestamo */
-export function useInteligenciaPrestamo<
-  TData = Awaited<ReturnType<typeof inteligenciaPrestamo>>,
+/** @summary Cupos Credito */
+export function useInteligenciaCuposCredito<
+  TData = Awaited<ReturnType<typeof inteligenciaCuposCredito>>,
   TError = HTTPValidationError,
 >(
-  params: InteligenciaPrestamoParams,
+  params?: InteligenciaCuposCreditoParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaPrestamo>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCuposCredito>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaPrestamo>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCuposCredito>>, TError>;
 };
-/** @summary Prestamo */
-export function useInteligenciaPrestamo<
-  TData = Awaited<ReturnType<typeof inteligenciaPrestamo>>,
+/** @summary Cupos Credito */
+export function useInteligenciaCuposCredito<
+  TData = Awaited<ReturnType<typeof inteligenciaCuposCredito>>,
   TError = HTTPValidationError,
 >(
-  params: InteligenciaPrestamoParams,
+  params?: InteligenciaCuposCreditoParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaPrestamo>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCuposCredito>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaPrestamo>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCuposCredito>>, TError>;
 } {
-  const queryOptions = getInteligenciaPrestamoQueryOptions(params, options);
+  const queryOptions = getInteligenciaCuposCreditoQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaPrestamo>>, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCuposCredito>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getInteligenciaCapacidadRetiroUrl = (params: InteligenciaCapacidadRetiroParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/inteligencia/simuladores/capacidad-retiro?${stringifiedParams}`
+    : `/api/inteligencia/simuladores/capacidad-retiro`;
+};
+
+/**
+ * @summary Capacidad Retiro
+ */
+export const inteligenciaCapacidadRetiro = async (
+  params: InteligenciaCapacidadRetiroParams,
+  options?: Parameters<typeof pedir>[1],
+): Promise<CapacidadDeRetiro> => {
+  return pedir<CapacidadDeRetiro>(getInteligenciaCapacidadRetiroUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getInteligenciaCapacidadRetiroQueryKey = (
+  params?: InteligenciaCapacidadRetiroParams,
+) => {
+  const queryKey = [
+    `/api/inteligencia/simuladores/capacidad-retiro`,
+    ...(params ? [params] : []),
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>,
+    HTTPValidationError
+  >;
+};
+
+export const getInteligenciaCapacidadRetiroQueryOptions = <
+  TData = Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>,
+  TError = HTTPValidationError,
+>(
+  params: InteligenciaCapacidadRetiroParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getInteligenciaCapacidadRetiroQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>> = ({
+    signal,
+  }) => inteligenciaCapacidadRetiro(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>,
+    TError,
+    TData
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>, TError>;
+  };
+};
+
+export type InteligenciaCapacidadRetiroQueryResult = NonNullable<
+  Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>
+>;
+export type InteligenciaCapacidadRetiroQueryError = HTTPValidationError;
+
+/** @summary Capacidad Retiro */
+export function useInteligenciaCapacidadRetiro<
+  TData = Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>,
+  TError = HTTPValidationError,
+>(
+  params: InteligenciaCapacidadRetiroParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>,
+          TError,
+          Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>, TError>;
+};
+/** @summary Capacidad Retiro */
+export function useInteligenciaCapacidadRetiro<
+  TData = Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>,
+  TError = HTTPValidationError,
+>(
+  params: InteligenciaCapacidadRetiroParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>,
+          TError,
+          Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>, TError>;
+};
+/** @summary Capacidad Retiro */
+export function useInteligenciaCapacidadRetiro<
+  TData = Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>,
+  TError = HTTPValidationError,
+>(
+  params: InteligenciaCapacidadRetiroParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>, TError>;
+};
+/** @summary Capacidad Retiro */
+export function useInteligenciaCapacidadRetiro<
+  TData = Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>,
+  TError = HTTPValidationError,
+>(
+  params: InteligenciaCapacidadRetiroParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>, TError>;
+} {
+  const queryOptions = getInteligenciaCapacidadRetiroQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCapacidadRetiro>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getInteligenciaSensibilidadCostosUrl = (
+  params: InteligenciaSensibilidadCostosParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/inteligencia/simuladores/sensibilidad-costos?${stringifiedParams}`
+    : `/api/inteligencia/simuladores/sensibilidad-costos`;
+};
+
+/**
+ * @summary Sensibilidad Costos
+ */
+export const inteligenciaSensibilidadCostos = async (
+  params: InteligenciaSensibilidadCostosParams,
+  options?: Parameters<typeof pedir>[1],
+): Promise<SensibilidadCostos> => {
+  return pedir<SensibilidadCostos>(getInteligenciaSensibilidadCostosUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getInteligenciaSensibilidadCostosQueryKey = (
+  params?: InteligenciaSensibilidadCostosParams,
+) => {
+  const queryKey = [
+    `/api/inteligencia/simuladores/sensibilidad-costos`,
+    ...(params ? [params] : []),
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>,
+    HTTPValidationError
+  >;
+};
+
+export const getInteligenciaSensibilidadCostosQueryOptions = <
+  TData = Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>,
+  TError = HTTPValidationError,
+>(
+  params: InteligenciaSensibilidadCostosParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getInteligenciaSensibilidadCostosQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>> = ({
+    signal,
+  }) => inteligenciaSensibilidadCostos(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>,
+    TError,
+    TData
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>, TError>;
+  };
+};
+
+export type InteligenciaSensibilidadCostosQueryResult = NonNullable<
+  Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>
+>;
+export type InteligenciaSensibilidadCostosQueryError = HTTPValidationError;
+
+/** @summary Sensibilidad Costos */
+export function useInteligenciaSensibilidadCostos<
+  TData = Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>,
+  TError = HTTPValidationError,
+>(
+  params: InteligenciaSensibilidadCostosParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>,
+          TError,
+          Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>, TError>;
+};
+/** @summary Sensibilidad Costos */
+export function useInteligenciaSensibilidadCostos<
+  TData = Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>,
+  TError = HTTPValidationError,
+>(
+  params: InteligenciaSensibilidadCostosParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>,
+          TError,
+          Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>, TError>;
+};
+/** @summary Sensibilidad Costos */
+export function useInteligenciaSensibilidadCostos<
+  TData = Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>,
+  TError = HTTPValidationError,
+>(
+  params: InteligenciaSensibilidadCostosParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>, TError>;
+};
+/** @summary Sensibilidad Costos */
+export function useInteligenciaSensibilidadCostos<
+  TData = Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>,
+  TError = HTTPValidationError,
+>(
+  params: InteligenciaSensibilidadCostosParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>, TError>;
+} {
+  const queryOptions = getInteligenciaSensibilidadCostosQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaSensibilidadCostos>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getInteligenciaFinanciacionUrl = (params: InteligenciaFinanciacionParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/inteligencia/simuladores/financiacion?${stringifiedParams}`
+    : `/api/inteligencia/simuladores/financiacion`;
+};
+
+/**
+ * @summary Financiacion
+ */
+export const inteligenciaFinanciacion = async (
+  params: InteligenciaFinanciacionParams,
+  options?: Parameters<typeof pedir>[1],
+): Promise<EscenarioFinanciacion> => {
+  return pedir<EscenarioFinanciacion>(getInteligenciaFinanciacionUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getInteligenciaFinanciacionQueryKey = (params?: InteligenciaFinanciacionParams) => {
+  const queryKey = [
+    `/api/inteligencia/simuladores/financiacion`,
+    ...(params ? [params] : []),
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof inteligenciaFinanciacion>>,
+    HTTPValidationError
+  >;
+};
+
+export const getInteligenciaFinanciacionQueryOptions = <
+  TData = Awaited<ReturnType<typeof inteligenciaFinanciacion>>,
+  TError = HTTPValidationError,
+>(
+  params: InteligenciaFinanciacionParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaFinanciacion>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getInteligenciaFinanciacionQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaFinanciacion>>> = ({
+    signal,
+  }) => inteligenciaFinanciacion(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof inteligenciaFinanciacion>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaFinanciacion>>, TError> };
+};
+
+export type InteligenciaFinanciacionQueryResult = NonNullable<
+  Awaited<ReturnType<typeof inteligenciaFinanciacion>>
+>;
+export type InteligenciaFinanciacionQueryError = HTTPValidationError;
+
+/** @summary Financiacion */
+export function useInteligenciaFinanciacion<
+  TData = Awaited<ReturnType<typeof inteligenciaFinanciacion>>,
+  TError = HTTPValidationError,
+>(
+  params: InteligenciaFinanciacionParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaFinanciacion>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof inteligenciaFinanciacion>>,
+          TError,
+          Awaited<ReturnType<typeof inteligenciaFinanciacion>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaFinanciacion>>, TError>;
+};
+/** @summary Financiacion */
+export function useInteligenciaFinanciacion<
+  TData = Awaited<ReturnType<typeof inteligenciaFinanciacion>>,
+  TError = HTTPValidationError,
+>(
+  params: InteligenciaFinanciacionParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaFinanciacion>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof inteligenciaFinanciacion>>,
+          TError,
+          Awaited<ReturnType<typeof inteligenciaFinanciacion>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaFinanciacion>>, TError>;
+};
+/** @summary Financiacion */
+export function useInteligenciaFinanciacion<
+  TData = Awaited<ReturnType<typeof inteligenciaFinanciacion>>,
+  TError = HTTPValidationError,
+>(
+  params: InteligenciaFinanciacionParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaFinanciacion>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaFinanciacion>>, TError>;
+};
+/** @summary Financiacion */
+export function useInteligenciaFinanciacion<
+  TData = Awaited<ReturnType<typeof inteligenciaFinanciacion>>,
+  TError = HTTPValidationError,
+>(
+  params: InteligenciaFinanciacionParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaFinanciacion>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaFinanciacion>>, TError>;
+} {
+  const queryOptions = getInteligenciaFinanciacionQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaFinanciacion>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -1594,73 +1675,76 @@ export function useInteligenciaRecomendaciones<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getInteligenciaCobrarHoyUrl = () => {
-  return `/api/inteligencia/cobrar-hoy`;
+export const getInteligenciaCobroPrioritarioUrl = () => {
+  return `/api/inteligencia/cobro-prioritario`;
 };
 
 /**
- * @summary Cobrar Hoy
+ * @summary Cobro Prioritario
  */
-export const inteligenciaCobrarHoy = async (
+export const inteligenciaCobroPrioritario = async (
   options?: Parameters<typeof pedir>[1],
-): Promise<ClientaPorCobrar[]> => {
-  return pedir<ClientaPorCobrar[]>(getInteligenciaCobrarHoyUrl(), {
+): Promise<ClientePorCobrar[]> => {
+  return pedir<ClientePorCobrar[]>(getInteligenciaCobroPrioritarioUrl(), {
     ...options,
     method: "GET",
   });
 };
 
-export const getInteligenciaCobrarHoyQueryKey = () => {
-  const queryKey = [`/api/inteligencia/cobrar-hoy`] as const;
+export const getInteligenciaCobroPrioritarioQueryKey = () => {
+  const queryKey = [`/api/inteligencia/cobro-prioritario`] as const;
   return queryKey as DataTag<
     typeof queryKey,
-    Awaited<ReturnType<typeof inteligenciaCobrarHoy>>,
+    Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>,
     unknown
   >;
 };
 
-export const getInteligenciaCobrarHoyQueryOptions = <
-  TData = Awaited<ReturnType<typeof inteligenciaCobrarHoy>>,
+export const getInteligenciaCobroPrioritarioQueryOptions = <
+  TData = Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>,
   TError = unknown,
 >(options?: {
   query?: Partial<
-    UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCobrarHoy>>, TError, TData>
+    UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>, TError, TData>
   >;
   request?: SecondParameter<typeof pedir>;
 }) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getInteligenciaCobrarHoyQueryKey();
+  const queryKey = queryOptions?.queryKey ?? getInteligenciaCobroPrioritarioQueryKey();
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaCobrarHoy>>> = ({ signal }) =>
-    inteligenciaCobrarHoy({ signal, ...requestOptions });
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>> = ({
+    signal,
+  }) => inteligenciaCobroPrioritario({ signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof inteligenciaCobrarHoy>>,
+    Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCobrarHoy>>, TError> };
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>, TError>;
+  };
 };
 
-export type InteligenciaCobrarHoyQueryResult = NonNullable<
-  Awaited<ReturnType<typeof inteligenciaCobrarHoy>>
+export type InteligenciaCobroPrioritarioQueryResult = NonNullable<
+  Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>
 >;
-export type InteligenciaCobrarHoyQueryError = unknown;
+export type InteligenciaCobroPrioritarioQueryError = unknown;
 
-/** @summary Cobrar Hoy */
-export function useInteligenciaCobrarHoy<
-  TData = Awaited<ReturnType<typeof inteligenciaCobrarHoy>>,
+/** @summary Cobro Prioritario */
+export function useInteligenciaCobroPrioritario<
+  TData = Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>,
   TError = unknown,
 >(
   options: {
     query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCobrarHoy>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>, TError, TData>
     > &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaCobrarHoy>>,
+          Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>,
           TError,
-          Awaited<ReturnType<typeof inteligenciaCobrarHoy>>
+          Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>
         >,
         "initialData"
       >;
@@ -1668,22 +1752,22 @@ export function useInteligenciaCobrarHoy<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCobrarHoy>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>, TError>;
 };
-/** @summary Cobrar Hoy */
-export function useInteligenciaCobrarHoy<
-  TData = Awaited<ReturnType<typeof inteligenciaCobrarHoy>>,
+/** @summary Cobro Prioritario */
+export function useInteligenciaCobroPrioritario<
+  TData = Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>,
   TError = unknown,
 >(
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCobrarHoy>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>, TError, TData>
     > &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaCobrarHoy>>,
+          Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>,
           TError,
-          Awaited<ReturnType<typeof inteligenciaCobrarHoy>>
+          Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>
         >,
         "initialData"
       >;
@@ -1691,121 +1775,117 @@ export function useInteligenciaCobrarHoy<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCobrarHoy>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>, TError>;
 };
-/** @summary Cobrar Hoy */
-export function useInteligenciaCobrarHoy<
-  TData = Awaited<ReturnType<typeof inteligenciaCobrarHoy>>,
+/** @summary Cobro Prioritario */
+export function useInteligenciaCobroPrioritario<
+  TData = Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>,
   TError = unknown,
 >(
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCobrarHoy>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCobrarHoy>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>, TError>;
 };
-/** @summary Cobrar Hoy */
-export function useInteligenciaCobrarHoy<
-  TData = Awaited<ReturnType<typeof inteligenciaCobrarHoy>>,
+/** @summary Cobro Prioritario */
+export function useInteligenciaCobroPrioritario<
+  TData = Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>,
   TError = unknown,
 >(
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCobrarHoy>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCobrarHoy>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>, TError>;
 } {
-  const queryOptions = getInteligenciaCobrarHoyQueryOptions(options);
+  const queryOptions = getInteligenciaCobroPrioritarioQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCobrarHoy>>, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaCobroPrioritario>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getInteligenciaClientasPorRecuperarUrl = () => {
-  return `/api/inteligencia/clientas-por-recuperar`;
+export const getInteligenciaClientesInactivosUrl = () => {
+  return `/api/inteligencia/clientes-inactivos`;
 };
 
 /**
- * @summary Clientas Por Recuperar
+ * @summary Clientes Inactivos
  */
-export const inteligenciaClientasPorRecuperar = async (
+export const inteligenciaClientesInactivos = async (
   options?: Parameters<typeof pedir>[1],
-): Promise<ClientaPorRecuperar[]> => {
-  return pedir<ClientaPorRecuperar[]>(getInteligenciaClientasPorRecuperarUrl(), {
+): Promise<ClientePorRecuperar[]> => {
+  return pedir<ClientePorRecuperar[]>(getInteligenciaClientesInactivosUrl(), {
     ...options,
     method: "GET",
   });
 };
 
-export const getInteligenciaClientasPorRecuperarQueryKey = () => {
-  const queryKey = [`/api/inteligencia/clientas-por-recuperar`] as const;
+export const getInteligenciaClientesInactivosQueryKey = () => {
+  const queryKey = [`/api/inteligencia/clientes-inactivos`] as const;
   return queryKey as DataTag<
     typeof queryKey,
-    Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>,
+    Awaited<ReturnType<typeof inteligenciaClientesInactivos>>,
     unknown
   >;
 };
 
-export const getInteligenciaClientasPorRecuperarQueryOptions = <
-  TData = Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>,
+export const getInteligenciaClientesInactivosQueryOptions = <
+  TData = Awaited<ReturnType<typeof inteligenciaClientesInactivos>>,
   TError = unknown,
 >(options?: {
   query?: Partial<
-    UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>, TError, TData>
+    UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientesInactivos>>, TError, TData>
   >;
   request?: SecondParameter<typeof pedir>;
 }) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getInteligenciaClientasPorRecuperarQueryKey();
+  const queryKey = queryOptions?.queryKey ?? getInteligenciaClientesInactivosQueryKey();
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>> = ({
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof inteligenciaClientesInactivos>>> = ({
     signal,
-  }) => inteligenciaClientasPorRecuperar({ signal, ...requestOptions });
+  }) => inteligenciaClientesInactivos({ signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>,
+    Awaited<ReturnType<typeof inteligenciaClientesInactivos>>,
     TError,
     TData
   > & {
-    queryKey: DataTag<
-      QueryKey,
-      Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>,
-      TError
-    >;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientesInactivos>>, TError>;
   };
 };
 
-export type InteligenciaClientasPorRecuperarQueryResult = NonNullable<
-  Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>
+export type InteligenciaClientesInactivosQueryResult = NonNullable<
+  Awaited<ReturnType<typeof inteligenciaClientesInactivos>>
 >;
-export type InteligenciaClientasPorRecuperarQueryError = unknown;
+export type InteligenciaClientesInactivosQueryError = unknown;
 
-/** @summary Clientas Por Recuperar */
-export function useInteligenciaClientasPorRecuperar<
-  TData = Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>,
+/** @summary Clientes Inactivos */
+export function useInteligenciaClientesInactivos<
+  TData = Awaited<ReturnType<typeof inteligenciaClientesInactivos>>,
   TError = unknown,
 >(
   options: {
     query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientesInactivos>>, TError, TData>
     > &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>,
+          Awaited<ReturnType<typeof inteligenciaClientesInactivos>>,
           TError,
-          Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>
+          Awaited<ReturnType<typeof inteligenciaClientesInactivos>>
         >,
         "initialData"
       >;
@@ -1813,22 +1893,22 @@ export function useInteligenciaClientasPorRecuperar<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientesInactivos>>, TError>;
 };
-/** @summary Clientas Por Recuperar */
-export function useInteligenciaClientasPorRecuperar<
-  TData = Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>,
+/** @summary Clientes Inactivos */
+export function useInteligenciaClientesInactivos<
+  TData = Awaited<ReturnType<typeof inteligenciaClientesInactivos>>,
   TError = unknown,
 >(
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientesInactivos>>, TError, TData>
     > &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>,
+          Awaited<ReturnType<typeof inteligenciaClientesInactivos>>,
           TError,
-          Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>
+          Awaited<ReturnType<typeof inteligenciaClientesInactivos>>
         >,
         "initialData"
       >;
@@ -1836,46 +1916,42 @@ export function useInteligenciaClientasPorRecuperar<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientesInactivos>>, TError>;
 };
-/** @summary Clientas Por Recuperar */
-export function useInteligenciaClientasPorRecuperar<
-  TData = Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>,
+/** @summary Clientes Inactivos */
+export function useInteligenciaClientesInactivos<
+  TData = Awaited<ReturnType<typeof inteligenciaClientesInactivos>>,
   TError = unknown,
 >(
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientesInactivos>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientesInactivos>>, TError>;
 };
-/** @summary Clientas Por Recuperar */
-export function useInteligenciaClientasPorRecuperar<
-  TData = Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>,
+/** @summary Clientes Inactivos */
+export function useInteligenciaClientesInactivos<
+  TData = Awaited<ReturnType<typeof inteligenciaClientesInactivos>>,
   TError = unknown,
 >(
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof inteligenciaClientesInactivos>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientesInactivos>>, TError>;
 } {
-  const queryOptions = getInteligenciaClientasPorRecuperarQueryOptions(options);
+  const queryOptions = getInteligenciaClientesInactivosQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<
-      QueryKey,
-      Awaited<ReturnType<typeof inteligenciaClientasPorRecuperar>>,
-      TError
-    >;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof inteligenciaClientesInactivos>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

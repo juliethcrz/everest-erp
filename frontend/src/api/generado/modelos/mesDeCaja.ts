@@ -12,7 +12,7 @@ export interface MesDeCaja {
   abonos_de_cartera: string;
   pagos_a_proveedores: string;
   gastos: string;
-  /** Reembolsos: + de proveedores, − a clientas */
+  /** Reembolsos: + de proveedores, − a clientes */
   otros: string;
   flujo_del_mes: string;
   caja_al_cerrar: string | null;

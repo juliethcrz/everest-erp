@@ -20,8 +20,8 @@ from everest_api.modulos.compras.modelos import (
     CuentaPorPagar,
     EstadoCuentaPorPagar,
 )
-from everest_api.modulos.estadisticas import clientas
-from everest_api.modulos.estadisticas.esquemas import OrdenClientas
+from everest_api.modulos.estadisticas import clientes
+from everest_api.modulos.estadisticas.esquemas import OrdenClientes
 from everest_api.modulos.finanzas import resultado
 from everest_api.modulos.finanzas.resultado import Periodo
 from everest_api.modulos.gastos.modelos import CategoriaGasto, Gasto
@@ -128,11 +128,12 @@ def flujo_de_caja(sesion: Session, c: Contexto) -> Informe:
             ("(−) Compras de contado", f.compras_de_contado, P),
             ("(−) Pagos a proveedores", f.pagos_a_proveedores, P),
             ("(−) Gastos", f.gastos, P),
-            ("(−) Reembolsos a clientas", f.reembolsos_a_clientes, P),
+            ("(−) Reembolsos a clientes", f.reembolsos_a_clientes, P),
             ("Salió", f.salio, P),
             ("Flujo del mes", f.neto, P),
         ],
-        nota="Solo plata que de verdad entró y salió: lo vendido a crédito entra cuando se abona.",
+        nota="Solo movimientos efectivos de caja: las ventas a crédito se registran al recibir "
+        "el abono.",
     )
 
 
@@ -215,7 +216,7 @@ def cartera_por_edades(sesion: Session, c: Contexto) -> Informe:
             Hoja(
                 "Detalle",
                 [
-                    Columna("Clienta", ancho=4),
+                    Columna("Cliente", ancho=4),
                     Columna("Celular", ancho=2),
                     Columna("Venta", ancho=2),
                     Columna("Fecha", F, 2),
@@ -342,7 +343,7 @@ def libro_de_ventas(sesion: Session, c: Contexto) -> Informe:
                 [
                     Columna("Número", ancho=2),
                     Columna("Fecha", FH, 2),
-                    Columna("Clienta", ancho=4),
+                    Columna("Cliente", ancho=4),
                     Columna("Documento", ancho=2),
                     Columna("Pago", ancho=2),
                     Columna("Subtotal", P, 2, sumar=True),
@@ -426,7 +427,7 @@ def compras_y_proveedores(sesion: Session, c: Contexto) -> Informe:
                 ],
             ),
             Hoja(
-                "Lo que se debe",
+                "Cuentas por pagar",
                 [
                     Columna("Proveedor", ancho=3),
                     Columna("Compra", ancho=2),
@@ -483,17 +484,17 @@ def gastos_del_mes(sesion: Session, c: Contexto) -> Informe:
     )
 
 
-def clientas_por_grupo(sesion: Session, c: Contexto) -> Informe:
-    filas, _ = clientas.detalle(sesion, OrdenClientas.GANANCIA, 100_000, 0)
+def clientes_por_grupo(sesion: Session, c: Contexto) -> Informe:
+    filas, _ = clientes.detalle(sesion, OrdenClientes.GANANCIA, 100_000, 0)
     return Informe(
         codigo=_codigo("CG", c),
-        titulo="Clientas por grupo",
+        titulo="Clientes por grupo",
         periodo=c.etiqueta,
         hojas=[
             Hoja(
-                "Clientas",
+                "Clientes",
                 [
-                    Columna("Clienta", ancho=4),
+                    Columna("Cliente", ancho=4),
                     Columna("Municipio", ancho=2),
                     Columna("Grupo", ancho=2),
                     Columna("Compras", E),
@@ -538,7 +539,7 @@ def auditoria(sesion: Session, c: Contexto) -> Informe:
         periodo=c.etiqueta,
         hojas=[
             Hoja(
-                "Quién hizo qué",
+                "Registro de auditoría",
                 [
                     Columna("Fecha", FH, 2),
                     Columna("Usuario", ancho=3),
@@ -568,7 +569,7 @@ INFORMES: dict[str, Definicion] = {
             "estado-de-resultados",
             "ER",
             "Estado de resultados",
-            "Ventas, costos, gastos y lo que quedó",
+            "Ventas, costos, gastos y utilidad",
             Formato.PDF,
             True,
             estado_de_resultados,
@@ -577,7 +578,7 @@ INFORMES: dict[str, Definicion] = {
             "flujo-de-caja",
             "FC",
             "Flujo de caja",
-            "Lo que entró y salió de verdad",
+            "Ingresos y egresos efectivos",
             Formato.PDF,
             False,
             flujo_de_caja,
@@ -586,7 +587,7 @@ INFORMES: dict[str, Definicion] = {
             "cartera-por-edades",
             "CE",
             "Cartera por edades",
-            "Quién debe y desde cuándo",
+            "Saldos por cliente y antigüedad",
             Formato.EXCEL,
             True,
             cartera_por_edades,
@@ -595,7 +596,7 @@ INFORMES: dict[str, Definicion] = {
             "inventario-valorizado",
             "IV",
             "Inventario valorizado",
-            "Qué hay y cuánto vale al costo",
+            "Existencias valorizadas al costo",
             Formato.EXCEL,
             True,
             inventario_valorizado,
@@ -622,7 +623,7 @@ INFORMES: dict[str, Definicion] = {
             "compras-y-proveedores",
             "CP",
             "Compras y proveedores",
-            "Recepciones, fletes y lo que debes",
+            "Recepciones, fletes y cuentas por pagar",
             Formato.EXCEL,
             True,
             compras_y_proveedores,
@@ -637,25 +638,31 @@ INFORMES: dict[str, Definicion] = {
             gastos_del_mes,
         ),
         Definicion(
-            "clientas-por-grupo",
+            "clientes-por-grupo",
             "CG",
-            "Clientas por grupo",
-            "Campeonas, fieles, en riesgo, perdidas",
+            "Clientes por grupo",
+            "Segmentación RFM: campeones, leales, en riesgo y perdidos",
             Formato.EXCEL,
             False,
-            clientas_por_grupo,
+            clientes_por_grupo,
         ),
         Definicion(
             "balance",
             "BG",
             "Balance",
-            "Qué tienes, qué debes, qué es tuyo",
+            "Activos, pasivos y patrimonio",
             Formato.PDF,
             False,
             balance,
         ),
         Definicion(
-            "auditoria", "AU", "Auditoría", "Quién hizo qué y cuándo", Formato.PDF, False, auditoria
+            "auditoria",
+            "AU",
+            "Auditoría",
+            "Acciones de los usuarios con fecha y hora",
+            Formato.PDF,
+            False,
+            auditoria,
         ),
     ]
 }

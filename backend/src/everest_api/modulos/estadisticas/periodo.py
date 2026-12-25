@@ -74,7 +74,7 @@ def mes_ancla(mes: str | None) -> date:
         raise ErrorDeNegocio("El mes debe tener la forma AAAA-MM, por ejemplo 2026-11")
     ancla = date(int(mes[:4]), int(mes[5:]), 1)
     if ancla > dia:
-        raise ErrorDeNegocio("No hay estadísticas de un mes que todavía no empieza")
+        raise ErrorDeNegocio("El mes seleccionado aún no ha comenzado")
     return ancla
 
 

@@ -39,7 +39,7 @@ def subir(
     # Se lee solo un byte más del límite: un archivo enorme no llega a la memoria completo
     datos = archivo.file.read(MAX_BYTES + 1)
     if len(datos) > MAX_BYTES:
-        raise ErrorDeNegocio("El archivo pesa más de 5 MB")
+        raise ErrorDeNegocio("El archivo supera el tamaño máximo de 5 MB")
     adjunto = servicio.subir(sesion, entidad, entidad_id, archivo.filename, datos, usuario)
     return AdjuntoSalida.model_validate(adjunto)
 

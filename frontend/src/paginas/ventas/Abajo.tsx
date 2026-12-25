@@ -82,17 +82,17 @@ export function VentasPorDia({ panorama, className }: P) {
   return (
     <Tarjeta
       titulo="Ventas por día"
-      subtitulo="Las barras oscuras alcanzan la meta diaria"
+      subtitulo="Las barras oscuras indican días con meta diaria cumplida"
       className={className}
     >
       {conVentas.length === 0 || !mejor ? (
-        <SinDatos>No hay ventas en este mes.</SinDatos>
+        <SinDatos>Sin ventas en el mes seleccionado.</SinDatos>
       ) : (
         <Cuerpo>
           <Leyenda
             items={[
-              { color: p.azul, texto: "Alcanza la meta" },
-              { color: p.azulSuave, texto: "Bajo la meta" },
+              { color: p.azul, texto: "Meta cumplida" },
+              { color: p.azulSuave, texto: "Por debajo de la meta" },
             ]}
           />
           <Grafica
@@ -133,9 +133,13 @@ export function MediosDePago({ panorama, className }: P) {
       m.medio === "CREDITO" ? p.ambar : (colores.filter((c) => c !== p.ambar)[i % 5] ?? p.gris),
   }));
   return (
-    <Tarjeta titulo="Medios de pago" subtitulo="Cómo te pagaron este mes" className={className}>
+    <Tarjeta
+      titulo="Medios de pago"
+      subtitulo="Recaudo del mes por medio de pago"
+      className={className}
+    >
       {partes.length === 0 ? (
-        <SinDatos>No hay ventas en este mes.</SinDatos>
+        <SinDatos>Sin ventas en el mes seleccionado.</SinDatos>
       ) : (
         <div className="mt-4 flex flex-1 flex-wrap items-center justify-center gap-6">
           <Dona
@@ -171,7 +175,7 @@ export function MejoresClientes({ panorama, className }: P) {
       className={className}
     >
       {panorama.mejores_clientes.length === 0 ? (
-        <SinDatos>Aún no hay compras este mes.</SinDatos>
+        <SinDatos>Sin compras en el mes.</SinDatos>
       ) : (
         <ul className="mt-3 flex flex-1 flex-col justify-between">
           {panorama.mejores_clientes.map((c, i) => (
@@ -213,11 +217,11 @@ export function RequiereAtencion({ panorama, className }: P) {
   return (
     <Tarjeta
       titulo="Requiere atención"
-      subtitulo="Lo que conviene resolver hoy"
+      subtitulo="Asuntos pendientes de gestión"
       className={className}
     >
       {panorama.avisos.length === 0 ? (
-        <SinDatos>Todo en orden con las ventas.</SinDatos>
+        <SinDatos>Sin asuntos pendientes en ventas.</SinDatos>
       ) : (
         <ul className="mt-2.5 flex flex-1 flex-col justify-between">
           {panorama.avisos.map((a) => {

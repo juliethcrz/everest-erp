@@ -41,11 +41,11 @@ export function CambiarContrasena() {
 
   return (
     <PantallaDeAcceso
-      titulo={temporal ? "Crea tu contraseña" : "Cambia tu contraseña"}
+      titulo={temporal ? "Crear contraseña" : "Cambiar contraseña"}
       descripcion={
         temporal
-          ? `Elige una propia de mínimo ${MINIMO_CONTRASENA} caracteres`
-          : "Al guardarla se cierran tus sesiones abiertas"
+          ? `Mínimo ${MINIMO_CONTRASENA} caracteres`
+          : "Al guardarla se cierran las sesiones abiertas"
       }
     >
       <form noValidate onSubmit={(e) => void enviar(e)} className="grid grid-cols-1 gap-[15px]">
@@ -68,7 +68,7 @@ export function CambiarContrasena() {
           {...formulario.register("nueva")}
         />
         <Campo
-          etiqueta="Repite la contraseña"
+          etiqueta="Confirmar contraseña"
           icono={LockKeyhole}
           type="password"
           autoComplete="new-password"

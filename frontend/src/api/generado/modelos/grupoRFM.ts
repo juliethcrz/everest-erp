@@ -8,7 +8,7 @@ import type { SegmentoRFM } from "./segmentoRFM";
 
 export interface GrupoRFM {
   segmento: SegmentoRFM;
-  clientas: number;
+  clientes: number;
   /** Lo que han comprado en toda la historia */
   valor: string;
   ganancia: string;

@@ -46,13 +46,15 @@ const MEDIOS: MedioPago[] = ["EFECTIVO", "NEQUI", "DAVIPLATA", "TRANSFERENCIA"];
 const TITULO: Record<Modo, string> = {
   orden: "Nueva orden de compra",
   directa: "Registrar compra",
-  recepcion: "Registrar llegada",
+  recepcion: "Registrar recepción",
 };
 const AYUDA: Record<Modo, string> = {
-  orden: "Lo que se le pide al proveedor y a qué costo. El inventario sube cuando llegue.",
+  orden:
+    "Productos solicitados al proveedor y su costo acordado. El inventario aumenta al recibirlos.",
   directa:
-    "Mercancía que ya llegó sin orden previa. Crea los lotes con su costo real, flete incluido.",
-  recepcion: "Lo que llegó de verdad. Si faltó algo, la orden queda abierta por lo pendiente.",
+    "Mercancía recibida sin orden previa. Genera los lotes con su costo real, flete incluido.",
+  recepcion:
+    "Cantidades efectivamente recibidas. Si hay faltantes, la orden queda abierta por lo pendiente.",
 };
 
 const numero = (v: string) => Number(v.replace(/\D/g, "").slice(0, 10));
@@ -110,13 +112,13 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
   };
 
   const falta = !proveedorId
-    ? "Elige el proveedor"
+    ? "Seleccione el proveedor"
     : !lineas.length
-      ? "Agrega al menos un producto"
+      ? "Agregue al menos un producto"
       : lineas.some((l) => l.cantidad < 1)
-        ? "Revisa las cantidades"
+        ? "Revise las cantidades"
         : modo === "directa" && forma === "CREDITO" && pagoInicial >= total && total > 0
-          ? "Si paga todo hoy, la compra es de contado"
+          ? "Si el pago es total hoy, registre la compra de contado"
           : null;
 
   const listo = (mensaje: string) => {
@@ -125,7 +127,7 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
     alCerrar();
   };
   const fallo = (error: unknown) => {
-    toast.error(error instanceof ErrorApi ? error.message : "No se pudo guardar");
+    toast.error(error instanceof ErrorApi ? error.message : "No fue posible guardar");
   };
 
   const guardar = () => {
@@ -168,7 +170,7 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
         },
         {
           onSuccess: (c) => {
-            listo(`Llegada registrada en la compra ${c.numero}`);
+            listo(`Recepción registrada en la compra ${c.numero}`);
           },
           onError: fallo,
         },
@@ -190,7 +192,7 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
         },
         {
           onSuccess: (c) => {
-            listo(`Compra ${c.numero} registrada: el inventario ya subió`);
+            listo(`Compra ${c.numero} registrada; inventario actualizado`);
           },
           onError: fallo,
         },
@@ -238,7 +240,7 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
                     }}
                     className={CAMPO}
                   >
-                    <option value="">Elige el proveedor…</option>
+                    <option value="">Seleccione el proveedor…</option>
                     {proveedores.data?.elementos.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.nombre}
@@ -250,7 +252,7 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
               {modo === "orden" ? (
                 <label className="grid gap-1.5 text-sm font-medium">
                   <span>
-                    Llegada esperada{" "}
+                    Fecha estimada de recepción{" "}
                     <span className="font-normal text-muted-foreground">(opcional)</span>
                   </span>
                   <input
@@ -293,7 +295,7 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
                     }}
                     placeholder={
                       recepcion
-                        ? "¿Llegó algo que no estaba en la orden? Búscalo…"
+                        ? "Agregar producto no incluido en la orden…"
                         : "Agregar producto por nombre o código…"
                     }
                     className="min-w-0 flex-1 bg-transparent outline-none"
@@ -339,7 +341,7 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
 
               {lineas.length === 0 ? (
                 <p className="mt-3 rounded-2xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-                  Agrega los productos con el buscador.
+                  Agregue los productos con el buscador.
                 </p>
               ) : (
                 <div className="mt-3 overflow-x-auto">
@@ -348,7 +350,7 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
                       <tr className="text-left text-xs text-muted-foreground [&>th]:pb-2 [&>th]:font-medium">
                         <th scope="col">Producto</th>
                         <th scope="col" className="w-24 text-right">
-                          {recepcion ? "Llegaron" : "Cantidad"}
+                          {recepcion ? "Recibido" : "Cantidad"}
                         </th>
                         <th scope="col" className="w-32 text-right">
                           {modo === "orden" ? "Costo acordado" : "Costo c/u"}
@@ -373,8 +375,8 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
                             <span className="block font-medium">{l.nombre}</span>
                             <span className="block text-xs text-muted-foreground">
                               {l.sku}
-                              {l.pedida !== undefined && ` · faltaban ${String(l.pedida)}`}
-                              {recepcion && l.pedida === undefined && " · no estaba en la orden"}
+                              {l.pedida !== undefined && ` · pendiente ${String(l.pedida)}`}
+                              {recepcion && l.pedida === undefined && " · no incluido en la orden"}
                             </span>
                           </td>
                           <td className="py-2.5 text-right">
@@ -445,7 +447,7 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
                     />
                     <div
                       role="group"
-                      aria-label="Cómo se reparte el flete"
+                      aria-label="Distribución del flete"
                       className="flex gap-0.5 rounded-full bg-muted p-1"
                     >
                       {(["POR_VALOR", "POR_UNIDADES"] as const).map((r) => (
@@ -463,7 +465,7 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
                               : "text-muted-foreground",
                           )}
                         >
-                          {r === "POR_VALOR" ? "Repartir por valor" : "Por unidades"}
+                          {r === "POR_VALOR" ? "Por valor" : "Por unidades"}
                         </button>
                       ))}
                     </div>
@@ -568,13 +570,13 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
                 </div>
                 {modo === "directa" && forma === "CREDITO" && (
                   <div className="mt-2 flex justify-between border-t border-dashed pt-2 text-[13px] text-[#a25e0b] dark:text-alerta">
-                    <dt>Queda por pagar</dt>
+                    <dt>Saldo por pagar</dt>
                     <dd>{pesos(Math.max(0, total - pagoInicial))}</dd>
                   </div>
                 )}
                 {conFlete && transporte > 0 && (
                   <p className="mt-3 text-xs text-muted-foreground">
-                    El flete se suma al costo de cada producto: es su costo real para el margen.
+                    El flete se suma al costo de cada producto para calcular el margen real.
                   </p>
                 )}
               </dl>
@@ -595,7 +597,7 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
                   : modo === "orden"
                     ? "Crear orden"
                     : modo === "recepcion"
-                      ? "Registrar llegada"
+                      ? "Registrar recepción"
                       : "Registrar compra"}
               </button>
             </div>

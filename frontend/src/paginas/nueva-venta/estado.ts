@@ -161,18 +161,19 @@ export function pendientes(
   cotizacionValida: boolean,
 ): string[] {
   const falta: string[] = [];
-  if (!b.clienteId || !cliente) falta.push("Elige el cliente");
-  if (!b.lineas.length) falta.push("Agrega al menos un producto");
-  else if (!cotizacionValida) falta.push("Revisa los productos marcados");
+  if (!b.clienteId || !cliente) falta.push("Seleccione el cliente");
+  if (!b.lineas.length) falta.push("Agregue al menos un producto");
+  else if (!cotizacionValida) falta.push("Revise los productos marcados");
   if (b.forma === "CONTADO" && b.pagos.length === 2 && c.porCobrar > 0) {
     const suma = b.pagos.reduce((s, p) => s + p.valor, 0);
     if (b.pagos.some((p) => p.valor <= 0) || suma !== c.porCobrar) {
-      falta.push("Los dos pagos deben sumar lo que se cobra");
+      falta.push("Los dos pagos deben sumar el total a recaudar");
     }
-    if (b.pagos[0]?.medio === b.pagos[1]?.medio) falta.push("Usa dos medios distintos");
+    if (b.pagos[0]?.medio === b.pagos[1]?.medio) falta.push("Use dos medios de pago distintos");
   }
   if (b.forma === "CREDITO" && cliente) {
-    if (c.porCobrar > 0 && c.fiado === 0) falta.push("Paga todo hoy: regístrala de contado");
+    if (c.porCobrar > 0 && c.fiado === 0)
+      falta.push("El pago cubre el total: regístrela de contado");
     else if (!cliente.puedeExcederCupo) {
       if (!cliente.cupo) falta.push("El cliente no tiene cupo de crédito");
       else if (cliente.deuda + c.fiado > cliente.cupo) falta.push("La venta supera el cupo");

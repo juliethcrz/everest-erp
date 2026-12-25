@@ -15,7 +15,7 @@ export function Productos({ periodo, className }: { periodo: TipoPeriodo; classN
   const maximo = Math.max(1, ...(data ?? []).map((x) => aNumero(x.ventas)));
   return (
     <Tarjeta
-      titulo="Productos que más mueven"
+      titulo="Productos con mayor venta"
       subtitulo="Por valor vendido"
       accion={<EnlacePildora to="/inventario">Inventario</EnlacePildora>}
       className={className}
@@ -25,7 +25,7 @@ export function Productos({ periodo, className }: { periodo: TipoPeriodo; classN
       ) : error ? (
         <ErrorDeCarga error={error} />
       ) : data.length === 0 ? (
-        <SinDatos>No hay ventas en este periodo.</SinDatos>
+        <SinDatos>Sin ventas en el período seleccionado.</SinDatos>
       ) : (
         <ul className="mt-4 flex flex-1 flex-col justify-between gap-3.5 text-xs">
           {data.map((x) => (

@@ -197,12 +197,12 @@ def _tramo(entrada: datetime, ahora: datetime) -> TramoAntiguedad:
 
 def _estado(dias: int | None) -> EstadoRotacion:
     if dias is None or dias > LENTO_HASTA:
-        return EstadoRotacion.NO_ROTA
+        return EstadoRotacion.SIN_ROTACION
     if dias <= VUELA_HASTA:
-        return EstadoRotacion.VUELA
+        return EstadoRotacion.ALTA
     if dias <= NORMAL_HASTA:
-        return EstadoRotacion.NORMAL
-    return EstadoRotacion.LENTO
+        return EstadoRotacion.MEDIA
+    return EstadoRotacion.BAJA
 
 
 def inventario(sesion: Session) -> Inventario:
@@ -275,14 +275,14 @@ def inventario(sesion: Session) -> Inventario:
                 if fila.valor
                 else None,
                 dias_de_inventario=dias,
-                plata_quieta=fila.quieta,
+                inventario_inmovilizado=fila.quieta,
                 estado=_estado(dias),
             )
         )
     # Primero lo que más plata tiene quieta: es lo que pide una decisión
-    productos_salida.sort(key=lambda p: (p.plata_quieta, p.valor), reverse=True)
+    productos_salida.sort(key=lambda p: (p.inventario_inmovilizado, p.valor), reverse=True)
     total = sum(por_tramo.values(), CERO)
-    no_rotan = [p for p in productos_salida if p.estado == EstadoRotacion.NO_ROTA]
+    no_rotan = [p for p in productos_salida if p.estado == EstadoRotacion.SIN_ROTACION]
     return Inventario(
         valor_total=total,
         por_antiguedad=[
@@ -296,7 +296,7 @@ def inventario(sesion: Session) -> Inventario:
 
 
 def como_compran(sesion: Session, rango: Rango, limite: int = 8) -> ComoCompran:
-    """Qué se lleva junto con qué, y con qué producto llegan las clientas que vuelven."""
+    """Qué se lleva junto con qué, y con qué producto llegan los clientes que vuelven."""
     lineas = sesion.execute(
         select(Venta.id, Producto.nombre)
         .join(ItemVenta, ItemVenta.venta_id == Venta.id)
@@ -339,9 +339,9 @@ def como_compran(sesion: Session, rango: Rango, limite: int = 8) -> ComoCompran:
 
 
 def _productos_de_entrada(sesion: Session, rango: Rango) -> list[ProductoDeEntrada]:
-    """El producto principal de la primera compra de cada clienta, y si volvió a comprar.
+    """El producto principal de la primera compra de cada cliente, y si volvió a comprar.
 
-    Se mira toda la historia hasta el final del período: con las clientas de un solo mes no
+    Se mira toda la historia hasta el final del período: con los clientes de un solo mes no
     alcanza para saber cuál producto retiene.
     """
     ventas = sesion.execute(
@@ -378,7 +378,7 @@ def _productos_de_entrada(sesion: Session, rango: Rango) -> list[ProductoDeEntra
     return [
         ProductoDeEntrada(
             producto=p,
-            clientas=n,
+            clientes=n,
             volvieron=volvieron[p],
             volvieron_pct=porcentaje(Decimal(volvieron[p]), Decimal(n)),
         )

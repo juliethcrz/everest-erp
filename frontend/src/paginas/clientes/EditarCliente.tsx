@@ -46,7 +46,7 @@ export function EditarCliente({
         <Dialog.Content className="fixed top-1/2 left-1/2 z-50 max-h-[92dvh] w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[20px] bg-card p-6 shadow-3">
           <Dialog.Title className="text-lg font-medium">Editar a {cliente.nombre}</Dialog.Title>
           <Dialog.Description className="mt-1 text-sm text-muted-foreground">
-            Cada cambio queda en la bitácora con tu nombre.
+            Cada cambio queda registrado en la bitácora con el usuario.
           </Dialog.Description>
           <form
             className="mt-5 grid gap-3.5"
@@ -72,7 +72,7 @@ export function EditarCliente({
                     alCerrar();
                   },
                   onError: (er) => {
-                    toast.error(er instanceof ErrorApi ? er.message : "No se pudo guardar");
+                    toast.error(er instanceof ErrorApi ? er.message : "No fue posible guardar");
                   },
                 },
               );
@@ -131,7 +131,7 @@ export function EditarCliente({
                   inputMode="numeric"
                   disabled={!puedeCupo}
                   value={cupo ? cupo.toLocaleString("es-CO") : ""}
-                  placeholder="Sin cupo: solo contado"
+                  placeholder="Sin cupo: solo ventas de contado"
                   onChange={(e) => {
                     setCupo(Number(e.target.value.replace(/\D/g, "").slice(0, 10)));
                   }}
@@ -139,7 +139,7 @@ export function EditarCliente({
                 />
               </label>
               <label className="grid gap-1.5 text-sm font-medium">
-                Días para pagar
+                Plazo de pago (días)
                 <input
                   inputMode="numeric"
                   disabled={!puedeCupo}

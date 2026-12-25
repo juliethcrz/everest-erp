@@ -11,11 +11,11 @@ from tests.conftest import CrearUsuario
     ("contrasena", "razon"),
     [
         ("corta123", "al menos 10"),
-        ("1234567890", "más usadas"),
-        ("Contraseña123", "más usadas"),
+        ("1234567890", "uso frecuente"),
+        ("Contraseña123", "uso frecuente"),
         ("zxzxzxzxzxzx", "repetir"),
         ("everestchiscas", "Everest"),
-        ("martagomez2026", "tu nombre"),
+        ("martagomez2026", "el nombre"),
     ],
 )
 def test_rechaza_contrasenas_debiles(contrasena: str, razon: str) -> None:
@@ -53,7 +53,7 @@ def test_en_el_primer_ingreso_solo_puede_cambiar_la_contrasena(
 
     assert yo["debe_cambiar_contrasena"] is True
     assert catalogo.status_code == 403
-    assert "cambiar tu contraseña" in catalogo.json()["detail"]
+    assert "cambiar la contraseña" in catalogo.json()["detail"]
 
 
 def test_cambiar_la_contrasena_cierra_las_sesiones_y_libera_el_acceso(

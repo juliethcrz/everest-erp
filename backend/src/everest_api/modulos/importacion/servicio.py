@@ -85,8 +85,8 @@ def confirmar(
     con_error = analisis.lectura.filas_con_error
     if con_error and not solo_validas:
         raise ErrorDeNegocio(
-            f"Hay {len(con_error)} filas con error. Corrígelas o confirma importando solo "
-            "las válidas"
+            f"Hay {len(con_error)} filas con error. Corríjalas o confirme la importación solo "
+            "de las válidas"
         )
     if not analisis.registros:
         raise ErrorDeNegocio("No hay nada que importar")

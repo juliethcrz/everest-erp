@@ -22,20 +22,20 @@ type Vista = "pedir" | "ordenes" | "compras" | "pagar";
 const VISTAS: { vista: Vista; nombre: string; ayuda: string }[] = [
   {
     vista: "pedir",
-    nombre: "Qué pedir",
-    ayuda: "Lo que se está acabando y cuánto conviene pedir, según lo que se vende",
+    nombre: "Reposición",
+    ayuda: "Referencias por reponer y cantidad sugerida según la rotación",
   },
   {
     vista: "ordenes",
     nombre: "Órdenes",
-    ayuda: "Lo que se le pidió a cada proveedor y cuánto ha llegado",
+    ayuda: "Órdenes de compra por proveedor y avance de recepción",
   },
   {
     vista: "compras",
     nombre: "Compras",
-    ayuda: "Lo que ya llegó, con el costo real de cada producto",
+    ayuda: "Compras recibidas con el costo real de cada producto",
   },
-  { vista: "pagar", nombre: "Por pagar", ayuda: "Lo que se le debe a cada proveedor" },
+  { vista: "pagar", nombre: "Por pagar", ayuda: "Cuentas por pagar por proveedor" },
 ];
 
 interface Formulario {
@@ -66,7 +66,7 @@ export function Compras() {
           <p className="mt-2 text-sm text-muted-foreground md:text-[15px]">
             {resumen.data
               ? `${pesos(resumen.data.comprado_mes)} comprados este mes · ${String(resumen.data.ordenes_abiertas)} ${resumen.data.ordenes_abiertas === 1 ? "orden por llegar" : "órdenes por llegar"}`
-              : "Lo que se pide, lo que llega y lo que se debe."}
+              : "Órdenes de compra, recepciones y cuentas por pagar."}
           </p>
         </div>
         {puedeComprar && sedeId && (

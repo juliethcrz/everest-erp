@@ -47,13 +47,13 @@ export function FormularioFijo({
     },
     onSuccess: (f) => {
       toast.success(
-        fijo ? `${f.descripcion} actualizado` : `${f.descripcion} quedó como gasto fijo`,
+        fijo ? `${f.descripcion} actualizado` : `${f.descripcion} registrado como gasto fijo`,
       );
       void consultas.invalidateQueries();
       alCerrar();
     },
     onError: (e) => {
-      toast.error(e instanceof ErrorApi ? e.message : "No se pudo guardar el gasto fijo");
+      toast.error(e instanceof ErrorApi ? e.message : "No fue posible guardar el gasto fijo");
     },
   });
   const valido =
@@ -75,7 +75,7 @@ export function FormularioFijo({
           <Dialog.Description className="mt-1 text-sm text-muted-foreground">
             {fijo
               ? `${fijo.categoria}. Los cambios aplican desde este mes.`
-              : "Lo que se paga todos los meses. El sistema avisa si llega el día y no se ha registrado."}
+              : "Pago mensual recurrente. El sistema genera una alerta si vence sin registrarse."}
           </Dialog.Description>
           <form
             className="mt-5 grid gap-4"
@@ -87,7 +87,7 @@ export function FormularioFijo({
             {!fijo && (
               <>
                 <label className="grid gap-1.5 text-sm font-medium">
-                  Qué se paga
+                  Concepto
                   <input
                     value={descripcion}
                     maxLength={150}
@@ -108,7 +108,7 @@ export function FormularioFijo({
                     className={CAMPO}
                   >
                     <option value="" disabled>
-                      Elige una
+                      Seleccione una
                     </option>
                     {(categorias.data ?? []).map((c) => (
                       <option key={c.id} value={c.id}>
@@ -145,12 +145,11 @@ export function FormularioFijo({
               </label>
             </div>
             <p className="-mt-2 text-xs text-muted-foreground">
-              Hasta el día 28, para que exista en todos los meses.
+              Hasta el día 28, para que aplique en todos los meses.
             </p>
             <label className="grid gap-1.5 text-sm font-medium">
               <span>
-                A quién se le paga{" "}
-                <span className="font-normal text-muted-foreground">(opcional)</span>
+                Beneficiario <span className="font-normal text-muted-foreground">(opcional)</span>
               </span>
               <input
                 value={beneficiario}
@@ -175,7 +174,7 @@ export function FormularioFijo({
                 <span>
                   Pausarlo
                   <span className="block text-xs text-muted-foreground">
-                    Deja de avisar y de contar en el punto de equilibrio.
+                    Suspende la alerta y lo excluye del punto de equilibrio.
                   </span>
                 </span>
               </label>

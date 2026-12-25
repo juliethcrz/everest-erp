@@ -54,14 +54,14 @@ export function FlujoDeCaja({
       },
       series: [
         {
-          name: "Entró",
+          name: "Ingresos",
           type: "bar",
           ...barra,
           data: data.map((m) => aNumero(m.entro)),
           itemStyle: { color: p.verde, borderRadius: [6, 6, 0, 0] },
         },
         {
-          name: "Salió",
+          name: "Egresos",
           type: "bar",
           ...barra,
           itemStyle: { color: p.rojo, borderRadius: [6, 6, 0, 0] },
@@ -70,7 +70,7 @@ export function FlujoDeCaja({
             label: {
               show: aNumero(m.neto) < 0,
               position: "top",
-              formatter: "en rojo",
+              formatter: "déficit",
               color: "#c23030",
               backgroundColor: "#fdecec",
               borderRadius: 10,
@@ -86,17 +86,13 @@ export function FlujoDeCaja({
 
   const neto = aNumero(caja?.neto);
   return (
-    <Tarjeta
-      titulo="Flujo de caja"
-      subtitulo="Lo que entra contra lo que sale"
-      className={className}
-    >
+    <Tarjeta titulo="Flujo de caja" subtitulo="Ingresos frente a egresos" className={className}>
       {isPending ? (
         <Cargando />
       ) : error ? (
         <ErrorDeCarga error={error} />
       ) : !opciones ? (
-        <SinDatos>Aún no hay movimientos de caja.</SinDatos>
+        <SinDatos>Sin movimientos de caja registrados.</SinDatos>
       ) : (
         <Cuerpo>
           <Leyenda
@@ -114,13 +110,13 @@ export function FlujoDeCaja({
             <Mosaicos
               items={[
                 {
-                  titulo: "Entró",
+                  titulo: "Ingresos",
                   valor: pesos(caja.entro),
                   valorCorto: pesosCortos(caja.entro),
                   tono: "bueno",
                 },
                 {
-                  titulo: "Salió",
+                  titulo: "Egresos",
                   valor: pesos(caja.salio),
                   valorCorto: pesosCortos(caja.salio),
                   tono: "malo",

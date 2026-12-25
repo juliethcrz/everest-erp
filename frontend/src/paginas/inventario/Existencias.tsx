@@ -91,7 +91,10 @@ export function Existencias(p: Props) {
   const columnas = veCostos ? 9 : 7;
 
   return (
-    <Tarjeta titulo="Existencias" subtitulo="Lo que hay en la sede, con su estado frente al mínimo">
+    <Tarjeta
+      titulo="Existencias"
+      subtitulo="Existencias de la sede y su estado frente al stock mínimo"
+    >
       <div className="mt-4 flex flex-wrap items-center gap-2.5">
         <label className={cn(CAMPO, "flex min-w-[200px] flex-1 items-center gap-2")}>
           <Search className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -183,7 +186,7 @@ export function Existencias(p: Props) {
         <SinDatos>
           {hayFiltros
             ? "Ningún producto coincide con los filtros."
-            : "Todavía no hay productos en el catálogo."}
+            : "Sin productos en el catálogo."}
         </SinDatos>
       ) : (
         <>

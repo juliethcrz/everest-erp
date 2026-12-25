@@ -46,10 +46,12 @@ export function Indicadores({ resumen, historial, flujo }: Props) {
         tono="rojo"
         valor={<Cifra valor={caja.neto} />}
         valorMalo={neto < 0}
-        chip={neto < 0 ? { texto: "En rojo", tipo: "malo" } : { texto: "A favor", tipo: "bueno" }}
+        chip={neto < 0 ? { texto: "Déficit", tipo: "malo" } : { texto: "Superávit", tipo: "bueno" }}
         nota="neto"
         serie={flujo?.map((m) => aNumero(m.neto))}
-        pie={{ izquierda: `Entró ${pesosCortos(caja.entro)} · salió ${pesosCortos(caja.salio)}` }}
+        pie={{
+          izquierda: `+${pesosCortos(caja.entro)} ingresos · −${pesosCortos(caja.salio)} egresos`,
+        }}
         avance={aNumero(caja.salio) > 0 ? (aNumero(caja.entro) / aNumero(caja.salio)) * 100 : 100}
       />
       {margen ? (
@@ -105,7 +107,7 @@ export function Indicadores({ resumen, historial, flujo }: Props) {
         }
         pie={{
           izquierda: `${String(cartera.cuentas_vencidas)} vencidas`,
-          derecha: `${pesosCortos(enMora)} mora`,
+          derecha: `${pesosCortos(enMora)} en mora`,
           derechaMala: enMora > 0,
         }}
         avance={pendiente > 0 ? (enMora / pendiente) * 100 : 0}
@@ -117,15 +119,15 @@ export function Indicadores({ resumen, historial, flujo }: Props) {
 
 function ParaNoPerder({ resumen, serie }: { resumen: Resumen; serie: number[] }) {
   const pnp = resumen.para_no_perder;
-  const comun = { titulo: "Para no perder", Icono: Target, tono: "turquesa" as const };
+  const comun = { titulo: "Punto de equilibrio", Icono: Target, tono: "turquesa" as const };
   if (!pnp || pnp.punto_de_equilibrio === null) {
     return (
       <div className="col-span-2 grid md:col-span-1">
         <Indicador
           {...comun}
           valor="—"
-          nota={pnp ? "Registra los gastos fijos" : "Requiere ver costos"}
-          pie={{ izquierda: "Punto de equilibrio" }}
+          nota={pnp ? "Requiere gastos fijos registrados" : "Requiere permiso de costos"}
+          pie={{ izquierda: "Ventas requeridas para cubrir los gastos fijos" }}
           avance={0}
         />
       </div>

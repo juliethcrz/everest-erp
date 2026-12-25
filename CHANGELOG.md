@@ -92,6 +92,18 @@ catálogo de requisitos del proyecto.
   nombre o por otras palabras, como «deudores» para Cartera.
 
 ### Cambiado
+- Lenguaje profesional en toda la aplicación según la nueva guía (`docs/guia-de-lenguaje.md`):
+  trato impersonal, terminología contable y comercial estándar y «clientes» en lugar de
+  «clientas». Aplica a pantallas, mensajes de error del API, recomendaciones, alertas,
+  simuladores, plantillas de importación, informes, comprobantes y correos.
+- API de Estadísticas e Inteligencia con nombres técnicos: `/clientes` (antes `/clientas`),
+  `/recaudo` (antes `/plata`), simuladores `reactivacion`, `proveedor-alternativo`,
+  `quiebre-inventario`, `cupos-credito`, `capacidad-retiro`, `sensibilidad-costos` y
+  `financiacion`, y `cobro-prioritario` y `clientes-inactivos`; campos y enumeraciones
+  equivalentes (`inventario_inmovilizado`, `vendido_a_credito`, `credito_pendiente`,
+  `VIABLE`, `PerfilDeRiesgo`, `EstadoRotacion` ALTA/MEDIA/BAJA/SIN_ROTACION…).
+- El menú muestra Estadísticas, Inteligencia y Proyecciones solo a quien además puede ver
+  costos, como ya exigía el API.
 - Guardar el presupuesto de un mes lo reemplaza completo: la categoría que no se envía
   queda sin presupuesto (antes solo se agregaban o actualizaban líneas).
 - Paleta neutra en el modo claro (fondo gris muy claro, texto casi negro) para seguir el

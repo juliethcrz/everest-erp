@@ -20,5 +20,5 @@ export interface Cascada {
   utilidad: string;
   margen_neto_pct: string;
   /** Está en la utilidad pero todavía no en la caja */
-  fiado_pendiente: string;
+  credito_pendiente: string;
 }

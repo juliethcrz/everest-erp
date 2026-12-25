@@ -104,7 +104,7 @@ export function RegistrarGasto({
       alCerrar();
     },
     onError: (e) => {
-      toast.error(e instanceof ErrorApi ? e.message : "No se pudo registrar el gasto");
+      toast.error(e instanceof ErrorApi ? e.message : "No fue posible registrar el gasto");
     },
   });
   const valido =
@@ -130,8 +130,8 @@ export function RegistrarGasto({
           </Dialog.Title>
           <Dialog.Description className="mt-1 text-sm text-muted-foreground">
             {fijo
-              ? `Gasto fijo del día ${String(fijo.dia_del_mes)}. Ajusta el valor si este mes cambió.`
-              : "Queda en el mes de la fecha que elijas y en la bitácora con tu nombre."}
+              ? `Gasto fijo del día ${String(fijo.dia_del_mes)}. Ajustar el valor si varió este mes.`
+              : "Se registra en el mes de la fecha indicada y en la bitácora con el usuario."}
           </Dialog.Description>
           <form
             className="mt-5 grid gap-4"
@@ -158,7 +158,7 @@ export function RegistrarGasto({
               <input
                 value={descripcion}
                 maxLength={200}
-                placeholder="Ej.: recibo de la luz de noviembre"
+                placeholder="Ej.: factura de energía de noviembre"
                 onChange={(e) => {
                   setDescripcion(e.target.value);
                 }}
@@ -176,7 +176,7 @@ export function RegistrarGasto({
                   className={CAMPO}
                 >
                   <option value="" disabled>
-                    Elige una
+                    Seleccione una
                   </option>
                   {[...grupos].map(([grupo, lista]) => (
                     <optgroup key={grupo} label={GRUPO[grupo]}>
@@ -236,8 +236,7 @@ export function RegistrarGasto({
             )}
             <label className="grid gap-1.5 text-sm font-medium">
               <span>
-                A quién se le pagó{" "}
-                <span className="font-normal text-muted-foreground">(opcional)</span>
+                Beneficiario <span className="font-normal text-muted-foreground">(opcional)</span>
               </span>
               <input
                 value={beneficiario}

@@ -11,7 +11,7 @@ import type { Movimiento } from "./movimiento";
 import type { PeriodoMirado } from "./periodoMirado";
 import type { ValorDeVida } from "./valorDeVida";
 
-export interface Clientas {
+export interface Clientes {
   periodo: PeriodoMirado;
   movimiento: Movimiento;
   grupos: GrupoRFM[];

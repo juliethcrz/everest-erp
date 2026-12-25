@@ -23,8 +23,8 @@ interface Props {
 const CAMPO =
   "h-11 w-full rounded-xl border bg-background px-3.5 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/15";
 const MOTIVOS = {
-  ENTRADA: ["Conteo físico: había más", "Mercancía que llegó sin factura"],
-  SALIDA: ["Conteo físico: había menos", "Producto dañado", "Muestra o regalo"],
+  ENTRADA: ["Conteo físico: sobrante", "Mercancía recibida sin factura"],
+  SALIDA: ["Conteo físico: faltante", "Producto dañado", "Muestra u obsequio"],
 };
 
 /**
@@ -51,15 +51,15 @@ export function AjusteInventario({ sedeId, inicial, alCerrar }: Props) {
   const entra = tipo === "ENTRADA";
   const saldo = producto ? producto.cantidad + (entra ? cantidad : -cantidad) : 0;
   const falta = !producto
-    ? "Elige el producto"
+    ? "Seleccione el producto"
     : cantidad < 1
-      ? "Indica la cantidad"
+      ? "Indique la cantidad"
       : !entra && saldo < 0
-        ? `Solo hay ${String(producto.cantidad)} unidades`
+        ? `Existencias disponibles: ${String(producto.cantidad)} unidades`
         : entra && costo <= 0
-          ? "Indica el costo de cada unidad"
+          ? "Indique el costo unitario"
           : motivo.trim().length < 5
-            ? "Escribe el motivo"
+            ? "Indique el motivo"
             : null;
 
   const guardar = () => {
@@ -77,12 +77,14 @@ export function AjusteInventario({ sedeId, inicial, alCerrar }: Props) {
       },
       {
         onSuccess: (r) => {
-          toast.success(`Ajuste registrado: ahora hay ${String(r.saldo)} de ${producto.nombre}`);
+          toast.success(`Ajuste registrado. Nuevo saldo de ${producto.nombre}: ${String(r.saldo)}`);
           void consultas.invalidateQueries();
           alCerrar();
         },
         onError: (error) => {
-          toast.error(error instanceof ErrorApi ? error.message : "No se pudo registrar el ajuste");
+          toast.error(
+            error instanceof ErrorApi ? error.message : "No fue posible registrar el ajuste",
+          );
         },
       },
     );
@@ -100,8 +102,8 @@ export function AjusteInventario({ sedeId, inicial, alCerrar }: Props) {
         <Dialog.Content className="fixed top-1/2 left-1/2 z-50 max-h-[92dvh] w-[min(92vw,500px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[20px] bg-card p-6 shadow-3">
           <Dialog.Title className="text-lg font-medium">Ajustar inventario</Dialog.Title>
           <Dialog.Description className="mt-1 text-sm text-muted-foreground">
-            Queda en el kardex con el motivo y tu nombre. Las compras y las ventas no se ajustan
-            aquí.
+            Se registra en el kardex con el motivo y el usuario. Las compras y las ventas no se
+            ajustan desde aquí.
           </Dialog.Description>
           <form
             className="mt-5 grid gap-4"
@@ -191,7 +193,7 @@ export function AjusteInventario({ sedeId, inicial, alCerrar }: Props) {
                     tipo === t ? "bg-card font-medium shadow-1" : "text-muted-foreground",
                   )}
                 >
-                  {t === "SALIDA" ? "Sale (resta)" : "Entra (suma)"}
+                  {t === "SALIDA" ? "Salida" : "Entrada"}
                 </button>
               ))}
             </div>
@@ -210,7 +212,7 @@ export function AjusteInventario({ sedeId, inicial, alCerrar }: Props) {
               </label>
               {entra ? (
                 <label className="grid gap-1.5 text-sm font-medium">
-                  Costo de cada unidad
+                  Costo unitario
                   <input
                     inputMode="numeric"
                     value={costo ? costo.toLocaleString("es-CO") : ""}
@@ -262,7 +264,7 @@ export function AjusteInventario({ sedeId, inicial, alCerrar }: Props) {
                 onChange={(e) => {
                   setMotivo(e.target.value);
                 }}
-                placeholder="Qué pasó, en pocas palabras"
+                placeholder="Descripción breve del ajuste"
                 className="w-full resize-none rounded-xl border bg-background px-3.5 py-2.5 text-sm outline-none focus:border-primary"
               />
             </div>

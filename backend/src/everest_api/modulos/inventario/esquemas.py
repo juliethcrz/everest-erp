@@ -70,7 +70,7 @@ class AjusteCrear(BaseModel):
         if entra and self.costo_unitario is None:
             raise ValueError("Una entrada necesita el costo unitario")
         if not entra and self.costo_unitario is not None:
-            raise ValueError("Una salida toma el costo de los lotes: no lo indiques")
+            raise ValueError("Una salida toma el costo de los lotes; no debe indicarse")
         return self
 
 

@@ -5,12 +5,12 @@
  * OpenAPI spec version: 0.5.0
  */
 
-export interface RecuperarDormidas {
-  dormidas: number;
+export interface ReactivacionInactivos {
+  inactivos: number;
   vuelven: number;
   venden_al_mes: string;
   venden_al_anio: string;
   ganancia_al_anio: string;
   /** Lo máximo para recuperarlas quedándote con el 70 % de lo que dejan */
-  puedes_gastar_hasta: string;
+  inversion_maxima: string;
 }

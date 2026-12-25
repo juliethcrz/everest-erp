@@ -6,7 +6,7 @@ export const ORDEN: Record<EstadoOrden, { nombre: string; chip: string }> = {
     chip: "bg-[#e8effd] text-[#2563d9] dark:bg-primary/15 dark:text-[#8db6fa]",
   },
   RECIBIDA_A_MEDIAS: {
-    nombre: "Llegó una parte",
+    nombre: "Recibida parcialmente",
     chip: "bg-[#fdf3e1] text-[#a25e0b] dark:bg-alerta/15 dark:text-alerta",
   },
   CERRADA: {
@@ -29,7 +29,7 @@ export const SUGERENCIA: Record<EstadoSugerencia, { nombre: string; chip: string
     nombre: "Bajo mínimo",
     chip: "bg-[#fdf3e1] text-[#a25e0b] dark:bg-alerta/15 dark:text-alerta",
   },
-  ESTANCADO: { nombre: "Se vende poco", chip: "bg-muted text-muted-foreground" },
+  ESTANCADO: { nombre: "Baja rotación", chip: "bg-muted text-muted-foreground" },
 };
 
 export const fecha = (iso: string) =>

@@ -42,19 +42,19 @@ def test_no_permite_documentos_repetidos(cliente: TestClient, encabezados: Encab
 def test_un_cliente_que_vende_se_marca_como_proveedor_sin_duplicarse(
     cliente: TestClient, encabezados: Encabezados, sesion: Session
 ) -> None:
-    clienta = Tercero(
+    persona = Tercero(
         nombre="Samytex",
         es_cliente=True,
         tipo_documento=TipoDocumento.NIT,
         numero_documento="900123456-1",
     )
-    sesion.add(clienta)
+    sesion.add(persona)
     sesion.flush()
 
     respuesta = cliente.post("/api/proveedores", json=_samytex(), headers=encabezados(*GESTOR))
 
-    assert respuesta.json()["id"] == str(clienta.id)
-    assert clienta.es_cliente and clienta.es_proveedor
+    assert respuesta.json()["id"] == str(persona.id)
+    assert persona.es_cliente and persona.es_proveedor
 
 
 def test_un_nit_exige_numero(cliente: TestClient, encabezados: Encabezados) -> None:

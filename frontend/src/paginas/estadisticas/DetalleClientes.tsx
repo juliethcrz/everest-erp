@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { useEstadisticasDetalleClientas } from "@/api/generado/estadisticas/estadisticas";
-import type { OrdenClientas } from "@/api/generado/modelos";
+import { useEstadisticasDetalleClientes } from "@/api/generado/estadisticas/estadisticas";
+import type { OrdenClientes } from "@/api/generado/modelos";
 import { Cargando, ErrorDeCarga, SinDatos, Tarjeta } from "@/componentes/tarjetas/Tarjeta";
 import { pesos, porcentaje } from "@/lib/formato";
 import { cn } from "@/lib/utils";
@@ -9,19 +9,19 @@ import { cn } from "@/lib/utils";
 import { CHIP_SEGMENTO, nombreDelSegmento } from "../clientes/segmentos";
 import { cadaDias } from "./textos";
 
-const ORDENES: { orden: OrdenClientas; nombre: string }[] = [
-  { orden: "GANANCIA", nombre: "Ganancia" },
+const ORDENES: { orden: OrdenClientes; nombre: string }[] = [
+  { orden: "GANANCIA", nombre: "Utilidad" },
   { orden: "COMPRAS", nombre: "Compras" },
   { orden: "MARGEN", nombre: "Margen" },
-  { orden: "DIAS_DE_PAGO", nombre: "Cómo pagan" },
+  { orden: "DIAS_DE_PAGO", nombre: "Plazo de pago" },
 ];
 const POR_PAGINA = 10;
 
 /** El detalle de cada cliente en toda la historia, para ordenar y comparar. */
 export function DetalleClientes() {
-  const [orden, setOrden] = useState<OrdenClientas>("GANANCIA");
+  const [orden, setOrden] = useState<OrdenClientes>("GANANCIA");
   const [pagina, setPagina] = useState(0);
-  const consulta = useEstadisticasDetalleClientas(
+  const consulta = useEstadisticasDetalleClientes(
     { orden, limite: POR_PAGINA, desplazamiento: pagina * POR_PAGINA },
     { query: { placeholderData: (p) => p } },
   );
@@ -29,8 +29,8 @@ export function DetalleClientes() {
   const paginas = Math.max(1, Math.ceil((d?.total ?? 0) / POR_PAGINA));
   return (
     <Tarjeta
-      titulo="Cliente por cliente"
-      subtitulo="Toda la historia: lo que compra, lo que deja y cómo paga"
+      titulo="Detalle por cliente"
+      subtitulo="Histórico de compras, utilidad y comportamiento de pago"
       accion={
         <div
           role="group"
@@ -62,7 +62,7 @@ export function DetalleClientes() {
       ) : !d ? (
         <ErrorDeCarga error={consulta.error} />
       ) : d.elementos.length === 0 ? (
-        <SinDatos>Todavía no hay clientes con compras.</SinDatos>
+        <SinDatos>Sin clientes con compras.</SinDatos>
       ) : (
         <>
           <div className="mt-4 overflow-x-auto">
@@ -72,7 +72,7 @@ export function DetalleClientes() {
                   <th scope="col">Cliente</th>
                   <th scope="col">Grupo</th>
                   <th scope="col" className="text-right">
-                    Ha comprado
+                    Ventas
                   </th>
                   <th scope="col" className="text-right">
                     Ganancia
@@ -83,8 +83,8 @@ export function DetalleClientes() {
                   <th scope="col" className="text-right">
                     Compras
                   </th>
-                  <th scope="col">Vuelve</th>
-                  <th scope="col">Paga en</th>
+                  <th scope="col">Frecuencia</th>
+                  <th scope="col">Plazo de pago</th>
                 </tr>
               </thead>
               <tbody className="[&_td]:border-b [&_td]:px-3 [&_td]:py-2.5">

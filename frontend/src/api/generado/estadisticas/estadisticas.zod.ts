@@ -67,14 +67,14 @@ export const EstadisticasPulsoResponse = zod.object({
       .union([zod.string(), zod.null()])
       .describe("Nulo si no hay con qué comparar"),
   }),
-  clientas: zod.object({
+  clientes: zod.object({
     actual: zod.string(),
     anterior: zod.union([zod.string(), zod.null()]),
     variacion_pct: zod
       .union([zod.string(), zod.null()])
       .describe("Nulo si no hay con qué comparar"),
   }),
-  clientas_registradas: zod.int(),
+  clientes_registradas: zod.int(),
   unidades: zod.int(),
   unidades_por_venta: zod.union([zod.string(), zod.null()]),
   gastos: zod.string(),
@@ -252,8 +252,8 @@ export const EstadisticasInventarioResponse = zod.object({
       dias_de_inventario: zod
         .union([zod.int(), zod.null()])
         .describe("Nulo si no se vendió en 90 días"),
-      plata_quieta: zod.string().describe("Valor de los lotes con más de 90 días"),
-      estado: zod.enum(["VUELA", "NORMAL", "LENTO", "NO_ROTA"]),
+      inventario_inmovilizado: zod.string().describe("Valor de los lotes con más de 90 días"),
+      estado: zod.enum(["ALTA", "MEDIA", "BAJA", "SIN_ROTACION"]),
     }),
   ),
 });
@@ -297,7 +297,7 @@ export const EstadisticasComoCompranResponse = zod.object({
   entrada: zod.array(
     zod.object({
       producto: zod.string(),
-      clientas: zod.int(),
+      clientes: zod.int(),
       volvieron: zod.int(),
       volvieron_pct: zod.string(),
     }),
@@ -305,9 +305,9 @@ export const EstadisticasComoCompranResponse = zod.object({
 });
 
 /**
- * @summary Resumen Clientas
+ * @summary Resumen Clientes
  */
-export const EstadisticasResumenClientasQueryParams = zod.object({
+export const EstadisticasResumenClientesQueryParams = zod.object({
   vista: zod.enum(["MES", "TRIMESTRE", "ANIO", "TODO"]).optional(),
   mes: zod
     .union([zod.string(), zod.null()])
@@ -315,7 +315,7 @@ export const EstadisticasResumenClientasQueryParams = zod.object({
     .describe("AAAA-MM; sin él, el mes en curso"),
 });
 
-export const EstadisticasResumenClientasResponse = zod.object({
+export const EstadisticasResumenClientesResponse = zod.object({
   periodo: zod.object({
     vista: zod.enum(["MES", "TRIMESTRE", "ANIO", "TODO"]),
     etiqueta: zod.string(),
@@ -326,13 +326,13 @@ export const EstadisticasResumenClientasResponse = zod.object({
     compara_hasta: zod.union([zod.iso.date(), zod.null()]),
   }),
   movimiento: zod.object({
-    nuevas: zod.int(),
-    ventas_nuevas: zod.string(),
+    nuevos: zod.int(),
+    ventas_nuevos: zod.string(),
     recurrentes: zod.int(),
     ventas_recurrentes: zod.string(),
-    perdidas: zod.int().describe("Cumplieron 90 días sin volver dentro del período"),
-    valor_historico_perdidas: zod.string(),
-    balance: zod.int().describe("Nuevas menos perdidas"),
+    perdidos: zod.int().describe("Cumplieron 90 días sin volver dentro del período"),
+    valor_historico_perdidos: zod.string(),
+    balance: zod.int().describe("Nuevas menos perdidos"),
   }),
   grupos: zod.array(
     zod.object({
@@ -344,7 +344,7 @@ export const EstadisticasResumenClientasResponse = zod.object({
         "PERDIDOS",
         "SIN_COMPRAS",
       ]),
-      clientas: zod.int(),
+      clientes: zod.int(),
       valor: zod.string().describe("Lo que han comprado en toda la historia"),
       ganancia: zod.string(),
       vuelven_cada_dias: zod.union([zod.int(), zod.null()]),
@@ -354,7 +354,7 @@ export const EstadisticasResumenClientasResponse = zod.object({
   cohortes: zod.array(
     zod.object({
       mes: zod.string(),
-      nuevas: zod.int(),
+      nuevos: zod.int(),
       retencion_pct: zod
         .array(zod.union([zod.string(), zod.null()]))
         .describe("Índice 0 es el mes de llegada (100 %); nulo si ese mes no ha pasado"),
@@ -362,7 +362,7 @@ export const EstadisticasResumenClientasResponse = zod.object({
   ),
   retencion_6_meses_pct: zod.union([zod.string(), zod.null()]),
   valor_de_vida: zod.object({
-    clientas_con_compras: zod.int(),
+    clientes_con_compras: zod.int(),
     valor_promedio: zod.string(),
     ganancia_promedio: zod.string(),
     compras_promedio: zod.string(),
@@ -382,29 +382,29 @@ export const EstadisticasResumenClientasResponse = zod.object({
 });
 
 /**
- * @summary Detalle Clientas
+ * @summary Detalle Clientes
  */
-export const estadisticasDetalleClientasQueryLimiteDefault = 25;
-export const estadisticasDetalleClientasQueryLimiteMin = 1;
-export const estadisticasDetalleClientasQueryLimiteMax = 100;
+export const estadisticasDetalleClientesQueryLimiteDefault = 25;
+export const estadisticasDetalleClientesQueryLimiteMin = 1;
+export const estadisticasDetalleClientesQueryLimiteMax = 100;
 
-export const estadisticasDetalleClientasQueryDesplazamientoDefault = 0;
-export const estadisticasDetalleClientasQueryDesplazamientoMin = 0;
+export const estadisticasDetalleClientesQueryDesplazamientoDefault = 0;
+export const estadisticasDetalleClientesQueryDesplazamientoMin = 0;
 
-export const EstadisticasDetalleClientasQueryParams = zod.object({
+export const EstadisticasDetalleClientesQueryParams = zod.object({
   orden: zod.enum(["GANANCIA", "COMPRAS", "MARGEN", "DIAS_DE_PAGO"]).optional(),
   limite: zod
     .int()
-    .min(estadisticasDetalleClientasQueryLimiteMin)
-    .max(estadisticasDetalleClientasQueryLimiteMax)
-    .default(estadisticasDetalleClientasQueryLimiteDefault),
+    .min(estadisticasDetalleClientesQueryLimiteMin)
+    .max(estadisticasDetalleClientesQueryLimiteMax)
+    .default(estadisticasDetalleClientesQueryLimiteDefault),
   desplazamiento: zod
     .int()
-    .min(estadisticasDetalleClientasQueryDesplazamientoMin)
-    .default(estadisticasDetalleClientasQueryDesplazamientoDefault),
+    .min(estadisticasDetalleClientesQueryDesplazamientoMin)
+    .default(estadisticasDetalleClientesQueryDesplazamientoDefault),
 });
 
-export const EstadisticasDetalleClientasResponse = zod.object({
+export const EstadisticasDetalleClientesResponse = zod.object({
   elementos: zod.array(
     zod.object({
       cliente_id: zod.uuid(),
@@ -457,12 +457,12 @@ export const EstadisticasTerritorioDelPeriodoResponse = zod.object({
   total_departamentos: zod.int(),
   municipios_con_ventas: zod.int(),
   total_municipios: zod.int(),
-  clientas_sin_municipio: zod.int(),
+  clientes_sin_municipio: zod.int(),
   departamentos: zod.array(
     zod.object({
       codigo: zod.string(),
       nombre: zod.string(),
-      clientas: zod.int(),
+      clientes: zod.int(),
       numero_ventas: zod.int(),
       ventas: zod.string(),
       participacion_pct: zod.string(),
@@ -479,7 +479,7 @@ export const EstadisticasTerritorioDelPeriodoResponse = zod.object({
       departamento: zod.string(),
       latitud: zod.string(),
       longitud: zod.string(),
-      clientas: zod.int(),
+      clientes: zod.int(),
       numero_ventas: zod.int(),
       ventas: zod.string(),
       participacion_pct: zod.string(),
@@ -500,9 +500,9 @@ export const EstadisticasTerritorioDelPeriodoResponse = zod.object({
 });
 
 /**
- * @summary Plata Y Riesgo
+ * @summary Recaudo Y Riesgo
  */
-export const EstadisticasPlataYRiesgoQueryParams = zod.object({
+export const EstadisticasRecaudoYRiesgoQueryParams = zod.object({
   vista: zod.enum(["MES", "TRIMESTRE", "ANIO", "TODO"]).optional(),
   mes: zod
     .union([zod.string(), zod.null()])
@@ -510,7 +510,7 @@ export const EstadisticasPlataYRiesgoQueryParams = zod.object({
     .describe("AAAA-MM; sin él, el mes en curso"),
 });
 
-export const EstadisticasPlataYRiesgoResponse = zod.object({
+export const EstadisticasRecaudoYRiesgoResponse = zod.object({
   periodo: zod.object({
     vista: zod.enum(["MES", "TRIMESTRE", "ANIO", "TODO"]),
     etiqueta: zod.string(),
@@ -521,8 +521,8 @@ export const EstadisticasPlataYRiesgoResponse = zod.object({
     compara_hasta: zod.union([zod.iso.date(), zod.null()]),
   }),
   vendido: zod.string(),
-  fiado: zod.string(),
-  fiado_pct: zod.string(),
+  vendido_a_credito: zod.string(),
+  credito_pct: zod.string(),
   por_medio: zod.array(
     zod.object({
       medio: zod.string(),
@@ -533,7 +533,7 @@ export const EstadisticasPlataYRiesgoResponse = zod.object({
   dias_promedio_cobro: zod
     .union([zod.int(), zod.null()])
     .describe("De los abonos de los últimos 12 meses"),
-  clientas_por_velocidad: zod.object({
+  clientes_por_velocidad: zod.object({
     menos_de_15_dias: zod.int(),
     de_15_a_45_dias: zod.int(),
     mas_de_45_dias: zod.int(),

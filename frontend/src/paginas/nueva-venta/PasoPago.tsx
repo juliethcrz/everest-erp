@@ -38,12 +38,7 @@ export function PasoPago(p: Props) {
   const repartido = !credito && b.pagos.length === 2;
 
   return (
-    <Paso
-      numero={3}
-      titulo="Pago"
-      subtitulo="Contado, crédito o las dos cosas"
-      className={p.className}
-    >
+    <Paso numero={3} titulo="Pago" subtitulo="Contado, crédito o combinado" className={p.className}>
       <Etiqueta>Forma de pago</Etiqueta>
       <div
         role="group"
@@ -87,7 +82,7 @@ export function PasoPago(p: Props) {
           <span>
             <span className="block text-sm font-medium">Usar el saldo a favor</span>
             <span className="mt-0.5 block text-xs text-muted-foreground">
-              Tiene {pesos(cliente.saldoAFavor)} disponibles
+              Saldo disponible: {pesos(cliente.saldoAFavor)}
             </span>
           </span>
         </label>
@@ -96,7 +91,7 @@ export function PasoPago(p: Props) {
       {credito && (
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <CampoPesos
-            etiqueta="Abono de hoy"
+            etiqueta="Abono inicial"
             valor={b.abono}
             alCambiar={(v) => {
               despachar({ tipo: "abono", valor: v });
@@ -116,7 +111,7 @@ export function PasoPago(p: Props) {
       {(!credito || b.abono > 0) && c.porCobrar > 0 && (
         <div className="mt-4">
           <Etiqueta>
-            {credito ? "Medio del abono" : repartido ? "Pago repartido" : "Medio de pago"}
+            {credito ? "Medio del abono" : repartido ? "Pago dividido" : "Medio de pago"}
           </Etiqueta>
           {repartido ? (
             <div className="grid gap-2">
@@ -208,7 +203,7 @@ export function PasoPago(p: Props) {
                   className="inline-flex h-9 items-center gap-1.5 rounded-full border border-dashed border-[#9db8ec] px-3.5 text-[13px] text-[#2563d9] dark:text-[#8db6fa]"
                 >
                   <Plus className="size-3.5" aria-hidden="true" />
-                  Repartir en dos medios
+                  Dividir en dos medios de pago
                 </button>
               )}
             </div>
@@ -230,12 +225,12 @@ export function PasoPago(p: Props) {
               "Este cliente no tiene cupo de crédito asignado."
             ) : cliente.cupoDisponible - c.fiado >= 0 ? (
               <>
-                Le quedarán <b>{pesos(cliente.cupoDisponible - c.fiado)}</b> de cupo después de esta
-                venta.
+                Cupo disponible después de la venta:{" "}
+                <b>{pesos(cliente.cupoDisponible - c.fiado)}</b>.
               </>
             ) : (
               <>
-                La venta supera su cupo en <b>{pesos(c.fiado - cliente.cupoDisponible)}</b>.
+                La venta excede el cupo en <b>{pesos(c.fiado - cliente.cupoDisponible)}</b>.
               </>
             )}
           </Aviso>
@@ -253,7 +248,7 @@ export function PasoPago(p: Props) {
           onChange={(e) => {
             despachar({ tipo: "observaciones", texto: e.target.value });
           }}
-          placeholder="Por ejemplo: la recoge el sábado"
+          placeholder="Ejemplo: entrega programada para el sábado"
           className="w-full resize-none rounded-[14px] border bg-card px-3.5 py-3 text-sm outline-none focus:border-primary"
         />
       </label>
@@ -352,7 +347,7 @@ function Resumen({
         <div className="mt-2 border-t border-dashed pt-2 text-[13px]">
           {c.saldo > 0 && (
             <Renglon
-              etiqueta="Saldo a favor que usa"
+              etiqueta="Saldo a favor aplicado"
               valor={`−${pesos(c.saldo)}`}
               className="text-[#1f7a45] dark:text-exito"
             />
@@ -367,14 +362,14 @@ function Resumen({
                 />
               )}
               <Renglon
-                etiqueta="Queda a crédito"
+                etiqueta="Saldo a crédito"
                 valor={pesos(c.fiado)}
                 className="text-base font-medium text-[#a25e0b] dark:text-alerta"
               />
             </>
           ) : (
             <Renglon
-              etiqueta="Por cobrar hoy"
+              etiqueta="Total a recaudar hoy"
               valor={pesos(c.porCobrar)}
               className="text-base font-medium"
             />
@@ -391,11 +386,11 @@ function Ganancia({ cotizacion: q }: { cotizacion: Cotizacion }) {
       <FondoMontana />
       <p className="flex items-center gap-1.5 text-xs text-[#b9c7e2]">
         <Lock className="size-3" aria-hidden="true" />
-        Solo lo ve quien tiene permiso de costos
+        Visible solo con permiso de costos
       </p>
       <div className="mt-2.5 flex items-end justify-between gap-3">
         <div>
-          <p className="text-xs text-[#b9c7e2]">Ganancia de esta venta</p>
+          <p className="text-xs text-[#b9c7e2]">Utilidad bruta de la venta</p>
           <p className="mt-1 text-[28px] font-light">{pesos(q.ganancia)}</p>
         </div>
         <span className="rounded-full bg-[#08142c]/55 px-2.5 py-1 text-[13px] text-[#b8f0d4]">
@@ -403,7 +398,7 @@ function Ganancia({ cotizacion: q }: { cotizacion: Cotizacion }) {
         </span>
       </div>
       <p className="mt-2.5 text-xs text-[#b9c7e2]">
-        Costo {pesos(q.costo)} por PEPS: salen primero los lotes más antiguos.
+        Costo {pesos(q.costo)} por PEPS: se descargan primero los lotes más antiguos.
       </p>
     </div>
   );

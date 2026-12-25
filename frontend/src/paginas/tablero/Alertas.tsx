@@ -21,7 +21,7 @@ export function Alertas({ className }: { className?: string }) {
   return (
     <Tarjeta
       titulo="Alertas inteligentes"
-      subtitulo="Lo que requiere acción hoy"
+      subtitulo="Asuntos que requieren acción"
       accion={
         alertas.length > 4 ? (
           <span className="shrink-0 rounded-full bg-muted px-3 py-1.5 text-xs">
@@ -39,7 +39,7 @@ export function Alertas({ className }: { className?: string }) {
         <SinDatos>
           <span className="flex flex-col items-center gap-2">
             <CircleCheck className="size-6 text-exito" aria-hidden="true" />
-            Todo en orden por hoy.
+            Sin alertas pendientes.
           </span>
         </SinDatos>
       ) : (

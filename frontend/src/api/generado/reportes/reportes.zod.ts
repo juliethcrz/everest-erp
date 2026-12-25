@@ -33,7 +33,7 @@ export const ReportesResumenResponse = zod.object({
   etiqueta: zod.string(),
   vendido: zod.string(),
   numero_ventas: zod.int(),
-  clientas: zod.int(),
+  clientes: zod.int(),
   contra_mes_anterior_pct: zod.union([zod.string(), zod.null()]),
   costo_de_mercancia: zod.string(),
   costo_sobre_ventas_pct: zod.string(),
@@ -42,7 +42,7 @@ export const ReportesResumenResponse = zod.object({
   margen_bruto_pct: zod.string(),
   despues_de_gastos: zod.string(),
   entro_a_caja: zod.string().describe("Lo que de verdad quedó en caja: entró menos salió"),
-  quedo_fiado: zod.string(),
+  vendido_a_credito: zod.string(),
 });
 
 /**

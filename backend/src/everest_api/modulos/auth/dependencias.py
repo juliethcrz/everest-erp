@@ -48,7 +48,7 @@ def obtener_usuario_habilitado(usuario: UsuarioAutenticado) -> UsuarioActual:
     if usuario.debe_cambiar_contrasena:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Debes cambiar tu contraseña antes de continuar",
+            detail="Es necesario cambiar la contraseña antes de continuar",
         )
     return usuario
 
@@ -63,7 +63,7 @@ def requiere_permiso(codigo: str) -> Callable[[UsuarioActual], UsuarioActual]:
         if codigo not in usuario.permisos:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="No tienes permiso para realizar esta acción",
+                detail="No cuenta con permiso para realizar esta acción",
             )
         return usuario
 

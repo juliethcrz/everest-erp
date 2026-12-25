@@ -5,7 +5,7 @@
  * OpenAPI spec version: 0.5.0
  */
 
-export interface ClientaPorCobrar {
+export interface ClientePorCobrar {
   cliente_id: string;
   nombre: string;
   saldo: string;

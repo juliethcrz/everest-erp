@@ -63,7 +63,7 @@ export function IndicadoresVentas({ panorama }: { panorama: PanoramaVentas }) {
         valor={ticket.promedio === null ? "—" : <Cifra valor={ticket.promedio} />}
         chip={variacion(ticket.variacion_pct)}
         nota="vs mes anterior"
-        pie={{ izquierda: "Por venta del mes" }}
+        pie={{ izquierda: "Promedio por venta del mes" }}
         avance={100}
       />
       <Indicador

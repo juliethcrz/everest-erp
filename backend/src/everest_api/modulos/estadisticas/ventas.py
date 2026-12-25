@@ -85,8 +85,8 @@ def pulso(sesion: Session, rango: Rango) -> Pulso:
         numero_ventas=cifra(
             Decimal(actual.numero_ventas), Decimal(antes.numero_ventas) if antes else None
         ),
-        clientas=cifra(Decimal(actual.clientes), Decimal(antes.clientes) if antes else None),
-        clientas_registradas=registradas or 0,
+        clientes=cifra(Decimal(actual.clientes), Decimal(antes.clientes) if antes else None),
+        clientes_registradas=registradas or 0,
         unidades=unidades,
         unidades_por_venta=(
             (Decimal(unidades) / actual.numero_ventas).quantize(Decimal("0.1"), ROUND_HALF_UP)

@@ -33,7 +33,7 @@ export function Fijos({ mes, esMesActual, alRegistrar, alEditar, alCrear }: Prop
         <p className="text-[13px] text-muted-foreground">
           {activos.length
             ? `${String(hechos)} de ${String(activos.length)} registrados · ${pesos(total)} al mes`
-            : "Todavía no hay gastos fijos."}
+            : "Sin gastos fijos registrados."}
         </p>
         {alCrear && (
           <button
@@ -47,7 +47,9 @@ export function Fijos({ mes, esMesActual, alRegistrar, alEditar, alCrear }: Prop
         )}
       </div>
       {lista.length === 0 ? (
-        <SinDatos>Agrega el arriendo, los servicios o lo que pagues cada mes.</SinDatos>
+        <SinDatos>
+          Registre el arriendo, los servicios y demás pagos mensuales recurrentes.
+        </SinDatos>
       ) : (
         <ul className="mt-3 grid gap-2.5 md:grid-cols-2">
           {lista.map((f) => {

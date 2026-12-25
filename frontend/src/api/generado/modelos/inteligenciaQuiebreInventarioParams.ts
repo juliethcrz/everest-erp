@@ -5,7 +5,7 @@
  * OpenAPI spec version: 0.5.0
  */
 
-export type InteligenciaAgotadosParams = {
+export type InteligenciaQuiebreInventarioParams = {
   /**
    * @minimum 0
    * @maximum 100

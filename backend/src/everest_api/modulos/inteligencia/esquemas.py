@@ -13,8 +13,8 @@ from pydantic import BaseModel, Field
 
 
 class Veredicto(StrEnum):
-    CONVIENE = "CONVIENE"
-    NO_CONVIENE = "NO_CONVIENE"
+    VIABLE = "VIABLE"
+    NO_VIABLE = "NO_VIABLE"
     ALCANZABLE = "ALCANZABLE"
     EXIGENTE = "EXIGENTE"
     FUERA_DE_ALCANCE = "FUERA_DE_ALCANCE"
@@ -36,17 +36,17 @@ class PuntoDePartida(BaseModel):
     ticket_promedio: Decimal
     caja_hoy: Decimal | None
     meta_mensual: Decimal
-    dormidas: int
+    inactivos: int
     proveedor: ProveedorActual
     retiro_mensual: Decimal
     suficiente: bool
 
 
 # 1 -------------------------------------------------------------------------------
-class ClientasNecesarias(BaseModel):
+class ClientesNecesarios(BaseModel):
     meta: Decimal
     ventas_necesarias: int
-    clientas_necesarias: int
+    clientes_necesarios: int
     ventas_por_semana: Decimal
     ventas_por_dia: Decimal
     ticket_promedio: Decimal
@@ -56,13 +56,13 @@ class ClientasNecesarias(BaseModel):
 
 
 # 2 -------------------------------------------------------------------------------
-class RecuperarDormidas(BaseModel):
-    dormidas: int
+class ReactivacionInactivos(BaseModel):
+    inactivos: int
     vuelven: int
     venden_al_mes: Decimal
     venden_al_anio: Decimal
     ganancia_al_anio: Decimal
-    puedes_gastar_hasta: Decimal = Field(
+    inversion_maxima: Decimal = Field(
         description="Lo máximo para recuperarlas quedándote con el 70 % de lo que dejan"
     )
 
@@ -78,7 +78,7 @@ class OpcionProveedor(BaseModel):
     costo_real: Decimal
 
 
-class CompararProveedor(BaseModel):
+class EvaluacionProveedor(BaseModel):
     pedido_mensual_al_costo: Decimal
     actual: OpcionProveedor
     otro: OpcionProveedor
@@ -99,7 +99,7 @@ class ProductoAgotado(BaseModel):
     ventas_perdidas: Decimal
 
 
-class CostoDeAgotarse(BaseModel):
+class CostoQuiebreInventario(BaseModel):
     dias_agotado: int = Field(description="Suma de los días sin existencias de cada producto")
     unidades_perdidas: Decimal
     ventas_perdidas: Decimal
@@ -111,9 +111,9 @@ class CostoDeAgotarse(BaseModel):
 
 
 # 5 -------------------------------------------------------------------------------
-class Prudencia(StrEnum):
-    PRUDENTE = "PRUDENTE"
-    NORMAL = "NORMAL"
+class PerfilDeRiesgo(StrEnum):
+    CONSERVADOR = "CONSERVADOR"
+    MODERADO = "MODERADO"
     FLEXIBLE = "FLEXIBLE"
 
 
@@ -137,7 +137,7 @@ class MesDeRetiro(BaseModel):
     caja_al_cierre: Decimal | None
 
 
-class CuantoPuedoSacar(BaseModel):
+class CapacidadDeRetiro(BaseModel):
     retiro_mensual: Decimal
     para_vivir: Decimal | None
     meses_que_no_alcanzan: int
@@ -148,26 +148,26 @@ class CuantoPuedoSacar(BaseModel):
 
 
 # 7 -------------------------------------------------------------------------------
-class SubenLosCostos(BaseModel):
+class SensibilidadCostos(BaseModel):
     aumento_pct: Decimal
     margen_actual_pct: Decimal
     margen_nuevo_pct: Decimal
     ganancia_mes_actual: Decimal
     ganancia_mes_nueva: Decimal
-    pierdes_al_mes: Decimal
+    perdida_mensual: Decimal
     subir_para_misma_ganancia_pct: Decimal
     subir_para_mismo_margen_pct: Decimal
 
 
 # 8 -------------------------------------------------------------------------------
-class PedirPrestado(BaseModel):
+class EscenarioFinanciacion(BaseModel):
     monto: Decimal
     interes_mensual_pct: Decimal
     meses: int
     cuota: Decimal
     intereses: Decimal
-    genera: Decimal = Field(description="Ganancia de vender esa mercancía")
-    te_queda: Decimal
+    utilidad_generada: Decimal = Field(description="Ganancia de vender esa mercancía")
+    resultado_neto: Decimal
     interes_maximo_pct: Decimal | None = Field(
         description="Interés mensual con el que la ganancia apenas paga los intereses"
     )
@@ -185,7 +185,7 @@ class Prioridad(StrEnum):
 
 class TipoRecomendacion(StrEnum):
     COBRAR = "COBRAR"
-    CLIENTAS_POR_RECUPERAR = "CLIENTAS_POR_RECUPERAR"
+    CLIENTES_POR_RECUPERAR = "CLIENTES_POR_RECUPERAR"
     PEDIR_ANTES_DEL_PICO = "PEDIR_ANTES_DEL_PICO"
     PRODUCTO_ESTANCADO = "PRODUCTO_ESTANCADO"
     CAIDA_DE_MARGEN = "CAIDA_DE_MARGEN"
@@ -207,7 +207,7 @@ class Recomendacion(BaseModel):
     enlace: str = Field(description="Ruta de la pantalla donde se resuelve")
 
 
-class ClientaPorRecuperar(BaseModel):
+class ClientePorRecuperar(BaseModel):
     cliente_id: uuid.UUID
     nombre: str
     segmento: str
@@ -220,7 +220,7 @@ class ClientaPorRecuperar(BaseModel):
     mensaje: str | None
 
 
-class ClientaPorCobrar(BaseModel):
+class ClientePorCobrar(BaseModel):
     cliente_id: uuid.UUID
     nombre: str
     saldo: Decimal
@@ -232,11 +232,11 @@ class ClientaPorCobrar(BaseModel):
 
 
 class EfectoPrecio(StrEnum):
-    PODIAS_SUBIR_MAS = "PODIAS_SUBIR_MAS"
-    NEUTRO = "NEUTRO"
-    TE_PASASTE = "TE_PASASTE"
-    BAJASTE_Y_FUNCIONO = "BAJASTE_Y_FUNCIONO"
-    BAJASTE_SIN_EFECTO = "BAJASTE_SIN_EFECTO"
+    MARGEN_SIN_APROVECHAR = "MARGEN_SIN_APROVECHAR"
+    SIN_EFECTO = "SIN_EFECTO"
+    CAIDA_DE_VOLUMEN = "CAIDA_DE_VOLUMEN"
+    REDUCCION_EFECTIVA = "REDUCCION_EFECTIVA"
+    REDUCCION_SIN_EFECTO = "REDUCCION_SIN_EFECTO"
 
 
 class CambioDePrecio(BaseModel):

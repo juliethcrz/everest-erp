@@ -29,7 +29,7 @@ const fecha = (iso: string) =>
 
 export function PasoCliente({ clienteId, alElegir, puedeCrear }: Props) {
   return (
-    <Paso numero={1} titulo="Cliente" subtitulo="Busca por nombre, cédula o celular">
+    <Paso numero={1} titulo="Cliente" subtitulo="Búsqueda por nombre, documento o celular">
       {clienteId ? (
         <ClienteElegido
           id={clienteId}
@@ -89,7 +89,7 @@ function BuscarCliente({
             setTexto(e.target.value);
           }}
           onKeyDown={alTeclear}
-          placeholder="Nombre, cédula o celular…"
+          placeholder="Nombre, documento o celular…"
           className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
         />
       </label>
@@ -151,7 +151,9 @@ function BuscarCliente({
             </li>
           ))}
           {!isFetching && data?.elementos.length === 0 && (
-            <li className="px-3.5 py-2 text-xs text-muted-foreground">Ningún cliente coincide.</li>
+            <li className="px-3.5 py-2 text-xs text-muted-foreground">
+              Ningún cliente coincide con la búsqueda.
+            </li>
           )}
         </ul>
       )}
@@ -182,7 +184,10 @@ function ClienteElegido({ id, alCambiar }: { id: string; alCambiar: () => void }
       titulo: "Cupo disponible",
       corto: "Cupo",
       valor: cartera.cupo_disponible === null ? "Sin cupo" : pesos(cartera.cupo_disponible),
-      nota: cartera.cupo_credito === null ? "solo de contado" : `de ${pesos(cartera.cupo_credito)}`,
+      nota:
+        cartera.cupo_credito === null
+          ? "solo ventas de contado"
+          : `de ${pesos(cartera.cupo_credito)}`,
     },
     {
       titulo: "Saldo a favor",
@@ -248,8 +253,8 @@ function ClienteElegido({ id, alCambiar }: { id: string; alCambiar: () => void }
               ? "1 cuenta vencida"
               : `${String(cartera.cuentas_vencidas)} cuentas vencidas`}
           </b>
-          ; la más atrasada lleva {cartera.mayor_mora_dias} días. Puedes venderle de contado; para
-          darle más crédito, primero conviene cobrar.
+          ; mayor mora: {cartera.mayor_mora_dias} días. Se recomienda vender de contado hasta
+          normalizar la cartera.
         </Aviso>
       )}
     </div>

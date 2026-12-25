@@ -20,7 +20,7 @@ export interface Base {
   descuentos_pct: string;
   ticket_promedio: string;
   ventas_por_mes: string;
-  clientas_por_mes: string;
+  clientes_por_mes: string;
   dias_con_ventas_por_mes: string;
   gastos_fijos: string;
   gastos_fijos_adicionales: string;

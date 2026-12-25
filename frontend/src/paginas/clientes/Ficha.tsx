@@ -121,9 +121,9 @@ export function Ficha({
             c.primera_compra && `cliente desde ${fecha(c.primera_compra)}`,
           ]
             .filter(Boolean)
-            .join(" · ") || "Sin más datos de contacto"}
+            .join(" · ") || "Sin otros datos de contacto"}
           {!cliente.autoriza_tratamiento_datos && (
-            <span className="text-[#a25e0b] dark:text-alerta"> · no autorizó mensajes</span>
+            <span className="text-[#a25e0b] dark:text-alerta"> · sin autorización de mensajes</span>
           )}
         </span>
         {puedeEditar && (
@@ -142,7 +142,7 @@ export function Ficha({
 
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
         <Dato
-          titulo="Ha comprado"
+          titulo="Valor de compras"
           valor={pesos(c.total_comprado)}
           nota={`${String(c.numero_compras)} ${c.numero_compras === 1 ? "compra" : "compras"}`}
         />
@@ -151,17 +151,17 @@ export function Ficha({
           valor={c.ticket_promedio === null ? "—" : pesos(c.ticket_promedio)}
         />
         <Dato
-          titulo="Vuelve cada"
+          titulo="Frecuencia de compra"
           valor={c.cada_cuantos_dias === null ? "—" : `${String(c.cada_cuantos_dias)} días`}
           nota={
             c.dias_desde_ultima === null
               ? undefined
-              : `última hace ${String(c.dias_desde_ultima)} días`
+              : `última compra hace ${String(c.dias_desde_ultima)} días`
           }
         />
         {c.ganancia !== null ? (
           <Dato
-            titulo="Le ha dejado"
+            titulo="Utilidad generada"
             valor={pesos(c.ganancia)}
             nota={c.margen_pct === null ? undefined : `${porcentaje(c.margen_pct)} de margen`}
             tono="bueno"
@@ -170,8 +170,8 @@ export function Ficha({
           <Dato titulo="Saldo a favor" valor={pesos(cartera.saldo_a_favor)} />
         )}
         <Dato
-          titulo="Debe"
-          valor={deuda ? pesos(cartera.deuda) : "Nada"}
+          titulo="Saldo pendiente"
+          valor={deuda ? pesos(cartera.deuda) : "Sin saldo"}
           nota={
             cartera.cuentas_vencidas
               ? `${String(cartera.cuentas_vencidas)} vencida · ${String(cartera.mayor_mora_dias)} días`
@@ -185,7 +185,7 @@ export function Ficha({
           nota={
             cartera.puntualidad_pct === null
               ? undefined
-              : `paga a tiempo el ${String(cartera.puntualidad_pct)} %`
+              : `puntualidad de pago: ${String(cartera.puntualidad_pct)} %`
           }
         />
       </dl>
@@ -196,15 +196,15 @@ export function Ficha({
           {meses?.some((m) => aNumero(m.total) > 0) ? (
             <Grafica
               opciones={opciones}
-              etiqueta={`Lo que ${cliente.nombre} compró cada mes`}
+              etiqueta={`Compras mensuales de ${cliente.nombre}`}
               className="mt-2 h-36"
             />
           ) : (
-            <p className="mt-3 text-[13px] text-muted-foreground">Todavía no ha comprado.</p>
+            <p className="mt-3 text-[13px] text-muted-foreground">Sin compras registradas.</p>
           )}
         </section>
         <section className="rounded-[14px] border bg-card p-4">
-          <h3 className="text-sm font-medium">Lo que más le gusta</h3>
+          <h3 className="text-sm font-medium">Productos más comprados</h3>
           {f.productos_favoritos.length ? (
             <ul className="mt-2">
               {f.productos_favoritos.slice(0, 5).map((x) => (
@@ -218,7 +218,7 @@ export function Ficha({
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-[13px] text-muted-foreground">Sin compras todavía.</p>
+            <p className="mt-3 text-[13px] text-muted-foreground">Sin compras registradas.</p>
           )}
         </section>
         <section className="rounded-[14px] border bg-card p-4">
@@ -247,7 +247,7 @@ export function Ficha({
                     </span>
                     {aNumero(x.saldo_pendiente) > 0 && (
                       <span className="block text-xs text-[#a25e0b] dark:text-alerta">
-                        debe {pesos(x.saldo_pendiente)}
+                        saldo {pesos(x.saldo_pendiente)}
                       </span>
                     )}
                   </span>
@@ -255,7 +255,7 @@ export function Ficha({
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-[13px] text-muted-foreground">Sin compras todavía.</p>
+            <p className="mt-3 text-[13px] text-muted-foreground">Sin compras registradas.</p>
           )}
         </section>
       </div>
@@ -275,7 +275,7 @@ export function Ficha({
           </ul>
         ) : (
           <p className="mt-2 text-[13px] text-muted-foreground">
-            Gustos, tallas, a quién le compra: lo que sirva para atenderle mejor.
+            Preferencias, tallas y datos útiles para la atención del cliente.
           </p>
         )}
         {puedeEditar && (
@@ -294,7 +294,9 @@ export function Ficha({
                     });
                   },
                   onError: (er) => {
-                    toast.error(er instanceof ErrorApi ? er.message : "No se pudo guardar la nota");
+                    toast.error(
+                      er instanceof ErrorApi ? er.message : "No fue posible guardar la nota",
+                    );
                   },
                 },
               );
@@ -310,7 +312,7 @@ export function Ficha({
               onChange={(e) => {
                 setNota(e.target.value);
               }}
-              placeholder="Escribe una nota…"
+              placeholder="Nueva nota…"
               className="h-10 min-w-0 flex-1 rounded-full border bg-background px-4 text-[13px] outline-none focus:border-primary"
             />
             <button

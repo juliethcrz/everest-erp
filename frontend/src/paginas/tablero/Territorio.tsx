@@ -43,7 +43,7 @@ export function Territorio({
   return (
     <Tarjeta
       titulo="Ventas por territorio"
-      subtitulo="Dónde está comprando Colombia"
+      subtitulo="Distribución geográfica de las ventas"
       className={className}
     >
       {isPending ? (
@@ -100,11 +100,13 @@ export function Territorio({
                 })}
               </ul>
             ) : (
-              <p className="text-[13px] text-muted-foreground">Aún no hay ventas con municipio.</p>
+              <p className="text-[13px] text-muted-foreground">
+                Sin ventas con municipio registrado.
+              </p>
             )}
             {data.clientes_sin_municipio > 0 && (
               <p className="text-[11px] text-muted-foreground">
-                {data.clientes_sin_municipio} clientes sin municipio no aparecen aquí.
+                {data.clientes_sin_municipio} clientes sin municipio no se incluyen en el mapa.
               </p>
             )}
           </div>

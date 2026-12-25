@@ -117,7 +117,7 @@ def _cerrar_sesiones(sesion: Session, usuario: Usuario) -> None:
 def _no_sobre_si_mismo(usuario: Usuario, actor: UsuarioActual, accion: str) -> None:
     # Evita que el único administrador se deje por fuera del sistema por error
     if usuario.id == actor.id:
-        raise ErrorDeNegocio(f"No puedes {accion} tu propio usuario")
+        raise ErrorDeNegocio(f"No es posible {accion} el propio usuario")
 
 
 def _auditar(

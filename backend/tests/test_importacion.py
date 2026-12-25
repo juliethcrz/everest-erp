@@ -187,7 +187,7 @@ def test_productos_con_errores_y_solo_las_validas(
     assert (validas["creados"], validas["filas_omitidas"]) == (1, 3)
 
 
-def test_clientas_con_municipio_del_dane(
+def test_clientes_con_municipio_del_dane(
     cliente: TestClient, cabecera: dict[str, str], sesion: Session
 ) -> None:
     # Así se llaman en BD_CLIENTES: «Ciudad» y «Telefono»
@@ -223,7 +223,7 @@ def test_clientas_con_municipio_del_dane(
     assert ana.municipio_codigo == "11001"
 
 
-def test_ventas_agrupadas_por_clienta_y_dia(
+def test_ventas_agrupadas_por_cliente_y_dia(
     cliente: TestClient, cabecera: dict[str, str], tienda: Tienda, sesion: Session
 ) -> None:
     tienda.cliente("Rosa Pinzón", celular="3112223344")
@@ -317,7 +317,7 @@ def test_una_linea_mala_deja_fuera_toda_su_venta(
     tienda.cliente("Rosa Pinzón")
     archivo = _xlsx(
         [
-            ["Fecha", "Clienta", "Producto", "Cantidad", "Costo unitario"],
+            ["Fecha", "Cliente", "Producto", "Cantidad", "Costo unitario"],
             ["01/12/2026", "Rosa Pinzón", "EDR-001-01", 1, 100000],
             ["01/12/2026", "Rosa Pinzón", "NO-EXISTE", 1, 100000],
             ["01/12/2026", "Desconocida", "EDR-001-01", 1, 100000],
@@ -331,9 +331,9 @@ def test_una_linea_mala_deja_fuera_toda_su_venta(
     mensajes = {e["fila"]: e["mensaje"] for e in vista["errores"]}
     assert set(mensajes) == {2, 3, 4, 5}
     assert mensajes[2].startswith("Su venta tiene otra fila con error")
-    assert mensajes[4].startswith("«Desconocida» no está registrada")
+    assert mensajes[4].startswith("«Desconocida» no está registrado")
     # Dos variantes con el mismo nombre: hace falta el código para no adivinar
-    assert mensajes[5] == "«Edredón» tiene 2 variantes: usa el código"
+    assert mensajes[5] == "«Edredón» tiene 2 variantes: utilice el código"
 
 
 def test_la_plantilla_se_llena_y_se_importa(cliente: TestClient, cabecera: dict[str, str]) -> None:
@@ -356,7 +356,7 @@ def test_csv_con_punto_y_coma_de_excel_en_espanol(
 ) -> None:
     contenido = "Nombre;Municipio;Celular\nMarta Gómez;Chiscas;3104567890\n".encode("latin-1")
 
-    vista = _subir(cliente, cabecera, "clientes", contenido, nombre="clientas.csv").json()
+    vista = _subir(cliente, cabecera, "clientes", contenido, nombre="clientes.csv").json()
 
     assert vista["registros"] == 1
     assert vista["muestra"][0]["Nombre"] == "Marta Gómez"
@@ -365,7 +365,7 @@ def test_csv_con_punto_y_coma_de_excel_en_espanol(
 @pytest.mark.parametrize(
     ("contenido", "nombre", "mensaje"),
     [
-        (b"x" * (5 * 1024 * 1024 + 1), "grande.xlsx", "pesa más de 5 MB"),
+        (b"x" * (5 * 1024 * 1024 + 1), "grande.xlsx", "supera el tamaño máximo de 5 MB"),
         (b"MZ\x90\x00", "virus.exe", "debe ser .xlsx, .xls o .csv"),
         (b"no es un excel", "roto.xlsx", "No se pudo leer el archivo"),
         (b"Color;Talla\nazul;M\n", "otra.csv", "No se encontraron las columnas obligatorias"),

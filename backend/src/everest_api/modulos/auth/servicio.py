@@ -270,20 +270,20 @@ def _correo_de_recuperacion(usuario: Usuario, enlace: str, minutos: int) -> Corr
     nombre = usuario.nombre.split()[0]
     texto = (
         f"Hola {nombre}:\n\n"
-        "Pediste restablecer tu contraseña de Everest ERP. Abre este enlace para elegir una "
-        f"nueva. Sirve una sola vez y vence en {minutos} minutos.\n\n{enlace}\n\n"
-        "Si no fuiste tú, ignora este correo: tu contraseña sigue siendo la misma."
+        "Se solicitó restablecer la contraseña de su cuenta en Everest ERP. Abra este enlace "
+        f"para definir una nueva. Es de un solo uso y vence en {minutos} minutos.\n\n{enlace}\n\n"
+        "Si usted no hizo esta solicitud, ignore este correo: la contraseña no ha cambiado."
     )
     html = (
         f"<p>Hola {escape(nombre)}:</p>"
-        "<p>Pediste restablecer tu contraseña de Everest ERP. El enlace sirve una sola vez "
-        f"y vence en {minutos} minutos.</p>"
+        "<p>Se solicitó restablecer la contraseña de su cuenta en Everest ERP. El enlace es de "
+        f"un solo uso y vence en {minutos} minutos.</p>"
         f'<p><a href="{escape(enlace)}" style="background:#2E7CF6;color:#fff;padding:10px 18px;'
-        'border-radius:6px;text-decoration:none">Elegir una contraseña nueva</a></p>'
-        '<p style="color:#646E82">Si no fuiste tú, ignora este correo: tu contraseña sigue '
-        "siendo la misma.</p>"
+        'border-radius:6px;text-decoration:none">Definir nueva contraseña</a></p>'
+        '<p style="color:#646E82">Si usted no hizo esta solicitud, ignore este correo: la '
+        "contraseña no ha cambiado.</p>"
     )
-    return Correo(usuario.correo, "Restablece tu contraseña de Everest ERP", texto, html)
+    return Correo(usuario.correo, "Restablecimiento de contraseña de Everest ERP", texto, html)
 
 
 def solicitar_recuperacion(sesion: Session, correo: str, ip: str | None) -> Correo | None:

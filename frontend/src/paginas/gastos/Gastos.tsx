@@ -54,8 +54,8 @@ export function Gastos() {
           </h1>
           <p className="mt-2 text-sm text-muted-foreground md:text-[15px]">
             {r
-              ? `${pesos(r.total)} gastados en ${nombre} · te quedaron ${pesos(r.cascada.utilidad)}`
-              : "Lo que cuesta sostener el negocio y lo que queda al final del mes."}
+              ? `Gasto de ${nombre}: ${pesos(r.total)} · utilidad operacional: ${pesos(r.cascada.utilidad)}`
+              : "Gastos operacionales, presupuesto y utilidad del mes."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -107,7 +107,7 @@ export function Gastos() {
         >
           <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
           <p className="min-w-0 flex-1">
-            Ya pasó su día y no se han registrado:{" "}
+            Gastos fijos vencidos sin registrar:{" "}
             <span className="font-medium">{r.fijos_pendientes.join(", ")}</span>.
           </p>
           <button
@@ -159,7 +159,7 @@ export function Gastos() {
           subtitulo={
             vista === "movimientos"
               ? `Cada gasto de ${nombre}`
-              : "Lo que se paga todos los meses y si ya quedó registrado"
+              : "Pagos mensuales recurrentes y su estado de registro"
           }
         >
           <div

@@ -26,7 +26,7 @@ export function Recuperar() {
     try {
       // La API responde lo mismo exista o no la cuenta: no se puede usar para averiguarlo
       const { detail } = await authRecuperar({ correo });
-      setRespuesta(detail ?? "Revisa tu correo.");
+      setRespuesta(detail ?? "Revise su correo.");
     } catch (e) {
       setError(e instanceof ErrorApi ? e.message : "No hay conexión con el servidor.");
     }
@@ -34,8 +34,8 @@ export function Recuperar() {
 
   return (
     <PantallaDeAcceso
-      titulo="Recupera tu acceso"
-      descripcion="Te enviamos un enlace que vence en 15 minutos"
+      titulo="Recuperar acceso"
+      descripcion="Se enviará un enlace con vigencia de 15 minutos"
     >
       {respuesta ? (
         <Mensaje tipo="exito">{respuesta}</Mensaje>

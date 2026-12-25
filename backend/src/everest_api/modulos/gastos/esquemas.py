@@ -111,7 +111,7 @@ class Cascada(BaseModel):
     gastos: Decimal
     utilidad: Decimal
     margen_neto_pct: Decimal
-    fiado_pendiente: Decimal = Field(description="Está en la utilidad pero todavía no en la caja")
+    credito_pendiente: Decimal = Field(description="Está en la utilidad pero todavía no en la caja")
 
 
 class ResumenGastos(BaseModel):

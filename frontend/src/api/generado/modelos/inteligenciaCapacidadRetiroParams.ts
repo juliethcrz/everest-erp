@@ -5,6 +5,6 @@
  * OpenAPI spec version: 0.5.0
  */
 
-export type InteligenciaCostosParams = {
-  aumento_pct: number | string;
+export type InteligenciaCapacidadRetiroParams = {
+  retiro_mensual: number | string;
 };

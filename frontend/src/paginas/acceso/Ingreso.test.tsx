@@ -38,8 +38,8 @@ describe("pantalla de ingreso", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "Ingresar" }));
 
-    expect(await screen.findByText("Escribe un correo válido")).toBeInTheDocument();
-    expect(screen.getByText("Escribe tu contraseña")).toBeInTheDocument();
+    expect(await screen.findByText("Ingrese un correo válido")).toBeInTheDocument();
+    expect(screen.getByText("Ingrese la contraseña")).toBeInTheDocument();
     // Solo la renovación automática al abrir; el formulario no se envió
     expect(fetchFalso.mock.calls.map((c) => c[0])).not.toContain("/api/auth/ingresar");
   });
@@ -89,7 +89,7 @@ describe("pantalla de ingreso", () => {
     await userEvent.type(screen.getByLabelText("Contraseña"), "temporal-123456");
     await userEvent.click(screen.getByRole("button", { name: "Ingresar" }));
 
-    expect(await screen.findByText("Crea tu contraseña")).toBeInTheDocument();
+    expect(await screen.findByText("Crear contraseña")).toBeInTheDocument();
     expect(enrutador.state.location.pathname).toBe("/cambiar-contrasena");
   });
 
