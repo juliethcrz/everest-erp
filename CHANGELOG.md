@@ -43,6 +43,12 @@ catálogo de requisitos del proyecto.
   vuelve, lo que le ha dejado, su deuda y cupo, compras por mes, productos favoritos, últimas
   compras y notas; edición de sus datos; segmentos y los 10 que más compran.
 - Filtro `segmento` en `GET /api/clientes`.
+- Pantalla de Gastos: gastado en el mes contra el presupuesto, gastos fijos, gasto sobre
+  ventas y punto de equilibrio; aviso de los fijos que pasaron su día sin registrarse; de la
+  venta al bolsillo (ventas, costo, ganancia bruta, gastos y lo que quedó, con lo fiado
+  aparte); gasto por categoría contra el presupuesto, que se edita o se copia del mes
+  anterior; movimientos con búsqueda, filtros y anulación con motivo; gastos fijos que se
+  crean, editan, pausan y registran con un clic; el año mes a mes.
 - Pantalla de Cartera: por cobrar, vencido, lo que vence esta semana y lo recaudado en el
   mes; quién debe con pestañas por estado (en mora, por vencer, al día) y su estado de cuenta;
   cobro por WhatsApp; abonos que se reparten solos desde la deuda más antigua, con recibo en
@@ -74,10 +80,14 @@ catálogo de requisitos del proyecto.
   nombre o por otras palabras, como «deudores» para Cartera.
 
 ### Cambiado
+- Guardar el presupuesto de un mes lo reemplaza completo: la categoría que no se envía
+  queda sin presupuesto (antes solo se agregaban o actualizaban líneas).
 - Paleta neutra en el modo claro (fondo gris muy claro, texto casi negro) para seguir el
   diseño aprobado del tablero.
 
 ### Seguridad
+- Un gasto fijo no se puede registrar dos veces en el mismo mes (doble clic o dos
+  personas a la vez); anulado el primero, sí se puede volver a registrar.
 - El cupo y el plazo de crédito de un cliente solo los asigna quien tiene
   `cartera.exceder_cupo`; el vendedor sigue registrando y editando los demás datos.
 - Pillow solo decodifica JPEG, PNG y WEBP al limpiar adjuntos, como defensa adicional a la

@@ -207,3 +207,63 @@ def test_periodos() -> None:
     assert Periodo.mes(2026, 3).mes_anterior().hasta.day == 28
     assert punto_de_equilibrio(Decimal(1539000), Decimal(44)) == Decimal(3497727)
     assert punto_de_equilibrio(Decimal(1539000), Decimal(0)) is None
+
+
+def test_un_gasto_fijo_no_se_registra_dos_veces_en_el_mes(
+    cliente: TestClient, encabezados: Encabezados, tienda: Tienda, categorias: dict[str, Any]
+) -> None:
+    cabecera = encabezados(*CONTADORA)
+    categoria = categorias["Arriendo del local"]
+    arriendo = cliente.post(
+        "/api/gastos/fijos",
+        json={
+            "descripcion": "Arriendo del local",
+            "categoria_id": str(categoria.id),
+            "valor": "450000",
+            "dia_del_mes": 1,
+            "medio_pago": "EFECTIVO",
+        },
+        headers=cabecera,
+    ).json()
+
+    primero = _gasto(cliente, cabecera, tienda, categoria, "450000", gasto_fijo_id=arriendo["id"])
+    repetido = _gasto(cliente, cabecera, tienda, categoria, "450000", gasto_fijo_id=arriendo["id"])
+    cliente.post(
+        f"/api/gastos/{primero.json()['id']}/anular",
+        json={"motivo": "Se registró con el valor equivocado"},
+        headers=cabecera,
+    )
+    corregido = _gasto(cliente, cabecera, tienda, categoria, "460000", gasto_fijo_id=arriendo["id"])
+
+    assert primero.status_code == 201
+    assert repetido.status_code == 409
+    assert primero.json()["numero"] in repetido.json()["detail"]
+    assert corregido.status_code == 201
+
+
+def _linea(categoria: CategoriaGasto, valor: str) -> dict[str, str]:
+    return {"categoria_id": str(categoria.id), "valor": valor}
+
+
+def test_guardar_el_presupuesto_reemplaza_el_del_mes(
+    cliente: TestClient, encabezados: Encabezados, tienda: Tienda, categorias: dict[str, Any]
+) -> None:
+    cabecera = encabezados(*CONTADORA)
+    transporte = categorias["Transporte y domicilios"]
+    arriendo = categorias["Arriendo del local"]
+    url = f"/api/gastos/presupuestos/{MES}"
+    cliente.put(
+        url,
+        json={"lineas": [_linea(transporte, "120000"), _linea(arriendo, "450000")]},
+        headers=cabecera,
+    )
+    cliente.put(url, json={"lineas": [_linea(arriendo, "460000")]}, headers=cabecera)
+    solo_arriendo = _resumen(cliente, cabecera)
+    cliente.put(url, json={"lineas": []}, headers=cabecera)
+    vacio = _resumen(cliente, cabecera)
+
+    assert [(c["categoria"], c["presupuesto"]) for c in solo_arriendo["por_categoria"]] == [
+        ("Arriendo del local", "460000.00")
+    ]
+    assert solo_arriendo["presupuesto_total"] == "460000.00"
+    assert vacio["presupuesto_total"] is None

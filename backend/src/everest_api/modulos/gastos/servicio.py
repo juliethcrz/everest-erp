@@ -6,10 +6,10 @@ es saldar una deuda. Por eso no tienen categoría aquí y la utilidad nunca se r
 """
 
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
-from sqlalchemy import ColumnElement, func, or_, select
+from sqlalchemy import ColumnElement, delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from everest_api.core.busqueda import contiene
@@ -104,6 +104,21 @@ def describir(gasto: Gasto) -> GastoSalida:
     )
 
 
+def _exigir_que_no_este_registrado(sesion: Session, fijo_id: uuid.UUID, fecha: date) -> None:
+    # Un doble clic o dos personas registrando el arriendo duplicarían el gasto del mes
+    periodo = Periodo.mes(fecha.year, fecha.month)
+    ya = sesion.scalar(
+        select(Gasto.numero).where(
+            VIGENTE,
+            Gasto.gasto_fijo_id == fijo_id,
+            Gasto.fecha >= periodo.desde,
+            Gasto.fecha <= periodo.hasta,
+        )
+    )
+    if ya is not None:
+        raise Conflicto(f"Ese gasto fijo ya se registró este mes ({ya})")
+
+
 def registrar(sesion: Session, datos: GastoCrear, actor: UsuarioActual) -> Gasto:
     _categoria(sesion, datos.categoria_id)
     validar_sede(sesion, datos.sede_id)
@@ -111,6 +126,8 @@ def registrar(sesion: Session, datos: GastoCrear, actor: UsuarioActual) -> Gasto
         raise ErrorDeNegocio("La fecha del gasto no puede ser futura")
     if datos.gasto_fijo_id and sesion.get(GastoFijo, datos.gasto_fijo_id) is None:
         raise ErrorDeNegocio("El gasto fijo no existe")
+    if datos.gasto_fijo_id:
+        _exigir_que_no_este_registrado(sesion, datos.gasto_fijo_id, datos.fecha)
 
     gasto = Gasto(
         numero=siguiente_numero(sesion, "GASTO"), **datos.model_dump(), creado_por=actor.id
@@ -256,7 +273,14 @@ def total_fijos(sesion: Session) -> Decimal:
 def guardar_presupuesto(
     sesion: Session, mes: str, datos: PresupuestoMes, actor: UsuarioActual
 ) -> None:
+    """Reemplaza el presupuesto del mes: la categoría que no viene queda sin presupuesto."""
     periodo = leer_mes(mes)
+    incluidas = [linea.categoria_id for linea in datos.lineas]
+    sesion.execute(
+        delete(PresupuestoGasto).where(
+            PresupuestoGasto.mes == periodo.desde, PresupuestoGasto.categoria_id.not_in(incluidas)
+        )
+    )
     for linea in datos.lineas:
         _categoria(sesion, linea.categoria_id)
         existente = sesion.scalars(
