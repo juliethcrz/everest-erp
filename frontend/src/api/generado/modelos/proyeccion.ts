@@ -4,19 +4,17 @@
  * Everest ERP
  * OpenAPI spec version: 0.5.0
  */
-import type { Escenario } from "./escenario";
 import type { MesProyectado } from "./mesProyectado";
+import type { ResumenEscenario } from "./resumenEscenario";
 
 export interface Proyeccion {
-  escenario: Escenario;
-  crecimiento_mensual_pct: string;
   meses: MesProyectado[];
-  vendido_total: string;
-  ganancia_operativa_total: string;
-  margen_operativo_pct: string;
+  escenarios: ResumenEscenario[];
+  tendencia_mensual_pct: string;
   mes_pico: string;
-  vendido_pico: string;
+  ventas_pico: string;
   /** Cuánto más que un mes normal vende el pico */
   pico_sobre_normal_pct: string;
-  meses_que_cubren_vivir: number;
+  meses_que_cubren_objetivo: number;
+  suficiente: boolean;
 }

@@ -1,5 +1,8 @@
 """Las pestañas formales de Proyecciones: estado de resultados, punto de equilibrio,
-balance y flujo de caja (pantalla 10).
+estado de situación financiera y estado de flujos de efectivo (pantalla 10).
+
+La presentación sigue la NIIF para las Pymes: resultados por función (sección 5),
+partidas corrientes y no corrientes (sección 4) y flujos por el método directo (sección 7).
 
 Nada se teclea aquí: cada número sale de las ventas, compras, gastos, cartera y cuentas
 por pagar registradas, o del modelo compartido para lo que viene.
@@ -30,7 +33,7 @@ from everest_api.modulos.estadisticas.periodo import sumar_meses
 from everest_api.modulos.estadisticas.recaudo import cartera_al
 from everest_api.modulos.finanzas import resultado
 from everest_api.modulos.finanzas.resultado import BOGOTA, CERO, Periodo, porcentaje
-from everest_api.modulos.gastos.modelos import CategoriaGasto, EstadoGasto, Gasto
+from everest_api.modulos.gastos.modelos import CategoriaGasto, EstadoGasto, Gasto, GrupoGasto
 from everest_api.modulos.inventario.modelos import Lote
 from everest_api.modulos.proyecciones import modelo
 from everest_api.modulos.proyecciones.esquemas import (
@@ -45,14 +48,24 @@ from everest_api.modulos.proyecciones.esquemas import (
     Partida,
     Proyeccion,
     PuntoDeEquilibrio,
+    ResumenEscenario,
+    SeccionGasto,
+    Subpartida,
 )
 from everest_api.modulos.tablero.servicio import hoy
 from everest_api.modulos.ventas.modelos import DevolucionVenta, EstadoVenta, ItemVenta, Venta
 
 UNO = Decimal(1)
-COLCHON = Decimal("1.10")  # un 10 % por encima de la meta, por si el mes se tuerce
+MARGEN_DE_SEGURIDAD = Decimal("1.10")  # un 10 % sobre las ventas objetivo
 DIAS_DE_PAGO_SIN_HISTORIAL = 30
 MESES_PROYECTADOS_DE_CAJA = 2
+SECCIONES = {
+    GrupoGasto.ADMINISTRATIVO: SeccionGasto.ADMINISTRACION,
+    GrupoGasto.OPERATIVO: SeccionGasto.VENTAS,
+    GrupoGasto.MARKETING: SeccionGasto.VENTAS,
+    GrupoGasto.FINANCIERO: SeccionGasto.FINANCIEROS,
+    GrupoGasto.EXTRAORDINARIO: SeccionGasto.OTROS,
+}
 
 
 def _pesos(valor: Decimal) -> Decimal:
@@ -78,25 +91,37 @@ def _cierre(periodo: Periodo) -> datetime:
 # --- Proyecciones -----------------------------------------------------------------
 
 
-def proyeccion(sesion: Session, escenario: Escenario) -> Proyeccion:
+def proyeccion(sesion: Session) -> Proyeccion:
     datos = modelo.base(sesion)
     fila = modelo.supuestos(sesion)
-    crecimiento = modelo.crecimiento(fila, escenario)
-    meses = modelo.proyectar(datos, crecimiento, fila.retiro_mensual, fila.reinversion_mensual)
-    vendido = sum((m.vendido for m in meses), CERO)
-    operativa = sum((m.ganancia_operativa for m in meses), CERO)
-    pico = max(meses, key=lambda m: m.vendido)
+    modelo.registrar_mes_en_curso(sesion, datos)
+    meses = modelo.proyectar(datos, fila.retiro_mensual, fila.reinversion_mensual)
+    gastos = sum((m.gastos for m in meses), CERO)
+    factor = datos.proporcion_sin_iva * datos.margen_bruto_pct / 100
+
+    def resumen(escenario: Escenario, ventas: Decimal) -> ResumenEscenario:
+        operacional = _pesos(ventas * factor) - gastos
+        return ResumenEscenario(
+            escenario=escenario,
+            ventas=ventas,
+            utilidad_operacional=operacional,
+            margen_operacional_pct=porcentaje(operacional, ventas * datos.proporcion_sin_iva),
+        )
+
+    pico = max(meses, key=lambda m: m.ventas)
     return Proyeccion(
-        escenario=escenario,
-        crecimiento_mensual_pct=crecimiento,
         meses=meses,
-        vendido_total=vendido,
-        ganancia_operativa_total=operativa,
-        margen_operativo_pct=porcentaje(operativa, vendido),
+        escenarios=[
+            resumen(Escenario.CONSERVADOR, sum((m.ventas_conservador for m in meses), CERO)),
+            resumen(Escenario.BASE, sum((m.ventas for m in meses), CERO)),
+            resumen(Escenario.OPTIMISTA, sum((m.ventas_optimista for m in meses), CERO)),
+        ],
+        tendencia_mensual_pct=datos.tendencia_mensual_pct,
         mes_pico=pico.mes,
-        vendido_pico=pico.vendido,
-        pico_sobre_normal_pct=porcentaje(pico.vendido - datos.base_mensual, datos.base_mensual),
-        meses_que_cubren_vivir=sum(1 for m in meses if (m.cubre_vivir_pct or 0) >= 100),
+        ventas_pico=pico.ventas,
+        pico_sobre_normal_pct=porcentaje(pico.ventas - datos.base_mensual, datos.base_mensual),
+        meses_que_cubren_objetivo=sum(1 for m in meses if (m.cobertura_objetivo_pct or 0) >= 100),
+        suficiente=datos.suficiente,
     )
 
 
@@ -106,11 +131,12 @@ def proyeccion(sesion: Session, escenario: Escenario) -> Proyeccion:
 def estado_de_resultados(
     sesion: Session, periodo: Periodo, etiqueta: str, en_curso: bool
 ) -> EstadoDeResultados:
-    """Ventas brutas, descuentos, devoluciones, costo y gastos de un período.
+    """Estado de resultados por función de un período, sin IVA.
 
-    Las ventas netas son las del resultado del período, la misma cifra de todas las
-    pantallas; las brutas se reconstruyen sumándoles los descuentos y las devoluciones,
-    así el estado siempre cuadra al peso.
+    Los ingresos netos son los del resultado del período, la misma cifra de todas las
+    pantallas; los brutos se reconstruyen sumándoles los descuentos y las devoluciones,
+    así el estado siempre cuadra al peso. Los gastos se agrupan por la sección que su
+    categoría tiene en Gastos: administración, ventas, financieros y otros.
     """
     datos = resultado.resultado_ventas(sesion, periodo)
     descuentos = sesion.scalar(
@@ -133,39 +159,82 @@ def estado_de_resultados(
     )
     descuentos = _pesos(Decimal(descuentos or 0))
     devoluciones = Decimal(devoluciones or 0)
-    netas = datos.ventas - datos.iva
-    gastos = resultado.gastos(sesion, periodo)
-    operacional = datos.ganancia_bruta - gastos
-    por_categoria = sesion.execute(
-        select(CategoriaGasto.nombre, func.sum(Gasto.valor))
+    netos = datos.ventas - datos.iva
+    brutos = netos + descuentos + devoluciones
+    vendido, a_credito = sesion.execute(
+        select(
+            func.coalesce(func.sum(Venta.total), 0),
+            func.coalesce(
+                select(func.sum(CuentaPorCobrar.valor_inicial))
+                .join(Venta, Venta.id == CuentaPorCobrar.venta_id)
+                .where(
+                    CuentaPorCobrar.estado != EstadoCuenta.ANULADA,
+                    Venta.estado == EstadoVenta.CONFIRMADA,
+                    Venta.fecha >= periodo.inicio,
+                    Venta.fecha < periodo.fin,
+                )
+                .scalar_subquery(),
+                0,
+            ),
+        ).where(
+            Venta.estado == EstadoVenta.CONFIRMADA,
+            Venta.fecha >= periodo.inicio,
+            Venta.fecha < periodo.fin,
+        )
+    ).one()
+    credito = _pesos(brutos * Decimal(a_credito) / Decimal(vendido)) if vendido else CERO
+
+    filas = sesion.execute(
+        select(CategoriaGasto.nombre, CategoriaGasto.grupo, func.sum(Gasto.valor))
         .join(Gasto, Gasto.categoria_id == CategoriaGasto.id)
         .where(
             Gasto.estado == EstadoGasto.REGISTRADO,
             Gasto.fecha >= periodo.desde,
             Gasto.fecha <= periodo.hasta,
         )
-        .group_by(CategoriaGasto.nombre)
+        .group_by(CategoriaGasto.nombre, CategoriaGasto.grupo)
         .order_by(func.sum(Gasto.valor).desc())
     ).all()
+    detalle = [
+        GastoPorCategoria(categoria=nombre, seccion=SECCIONES[grupo], valor=valor)
+        for nombre, grupo, valor in filas
+    ]
+
+    def seccion(clave: SeccionGasto) -> Decimal:
+        return sum((g.valor for g in detalle if g.seccion is clave), CERO)
+
+    administracion = seccion(SeccionGasto.ADMINISTRACION)
+    ventas = seccion(SeccionGasto.VENTAS)
+    financieros = seccion(SeccionGasto.FINANCIEROS)
+    otros = seccion(SeccionGasto.OTROS)
+    operacional = datos.ganancia_bruta - administracion - ventas
+    antes_de_impuestos = operacional - financieros - otros
     cierre = _cierre(periodo)
     return EstadoDeResultados(
         mes=etiqueta,
         en_curso=en_curso,
         numero_ventas=datos.numero_ventas,
         clientes=datos.clientes,
-        ventas_brutas=netas + descuentos + devoluciones,
-        descuentos=descuentos,
+        ingresos_brutos=brutos,
+        ventas_de_contado=brutos - credito,
+        ventas_a_credito=credito,
         devoluciones=devoluciones,
-        ventas_netas=netas,
+        descuentos=descuentos,
+        ingresos_netos=netos,
         costo_de_ventas=datos.costo,
         utilidad_bruta=datos.ganancia_bruta,
         margen_bruto_pct=datos.margen_bruto_pct,
-        gastos=gastos,
+        gastos_de_administracion=administracion,
+        gastos_de_ventas=ventas,
         utilidad_operacional=operacional,
-        margen_operacional_pct=porcentaje(operacional, netas),
+        margen_operacional_pct=porcentaje(operacional, netos),
+        gastos_financieros=financieros,
+        otros_gastos=otros,
+        utilidad_antes_de_impuestos=antes_de_impuestos,
+        margen_neto_pct=porcentaje(antes_de_impuestos, netos),
         por_cobrar_al_cierre=cartera_al(sesion, cierre),
         por_pagar_al_cierre=pagar.por_pagar_al(sesion, cierre),
-        gastos_por_categoria=[GastoPorCategoria(categoria=n, valor=v) for n, v in por_categoria],
+        gastos_por_categoria=detalle,
     )
 
 
@@ -186,7 +255,7 @@ def estados_de_resultados(sesion: Session, meses: int) -> EstadosDeResultados:
 
 
 def punto_de_equilibrio(sesion: Session) -> PuntoDeEquilibrio:
-    """Para no perder y para vivir de esto, repartido por temporada.
+    """Punto de equilibrio y ventas objetivo, repartidos por temporada.
 
     El índice de cada mes se normaliza para que los 12 promedien 1: así la suma de las
     metas del año es exactamente 12 veces la meta de un mes normal. Enero pide menos y
@@ -196,133 +265,174 @@ def punto_de_equilibrio(sesion: Session) -> PuntoDeEquilibrio:
     fila = modelo.supuestos(sesion)
     promedio = sum(datos.indices, CERO) / 12
     factores = [i / promedio for i in datos.indices]
-    no_perder, vivir = datos.para_no_perder, datos.para_vivir
+    equilibrio, objetivo = datos.punto_de_equilibrio, datos.ventas_objetivo
 
     proximos = []
     inicio = hoy().replace(day=1)
     for k in range(12):
         mes = sumar_meses(inicio, k)
         factor = factores[mes.month - 1]
-        meta = _pesos(vivir * factor) if vivir is not None else CERO
+        meta = _pesos(objetivo * factor) if objetivo is not None else CERO
         proximos.append(
             MetaDelMes(
                 mes=mes.strftime("%Y-%m"),
                 indice=datos.indices[mes.month - 1],
-                minimo=_pesos(no_perder * factor) if no_perder is not None else CERO,
-                meta=meta,
-                con_colchon=_pesos(meta * COLCHON),
+                punto_de_equilibrio=_pesos(equilibrio * factor) if equilibrio is not None else CERO,
+                ventas_objetivo=meta,
+                con_margen_de_seguridad=_pesos(meta * MARGEN_DE_SEGURIDAD),
             )
         )
 
     revisados = datos.meses[-12:]
-    sobre_no_perder = sobre_vivir = 0
+    sobre_equilibrio = sobre_objetivo = 0
     for m in revisados:
         factor = factores[int(m.mes[5:]) - 1]
-        if no_perder is not None and m.ventas >= no_perder * factor:
-            sobre_no_perder += 1
-        if vivir is not None and m.ventas >= vivir * factor:
-            sobre_vivir += 1
+        if equilibrio is not None and m.ventas >= equilibrio * factor:
+            sobre_equilibrio += 1
+        if objetivo is not None and m.ventas >= objetivo * factor:
+            sobre_objetivo += 1
     ultimo = revisados[-1] if revisados else None
     return PuntoDeEquilibrio(
-        para_no_perder=no_perder,
-        para_vivir=vivir,
+        punto_de_equilibrio=equilibrio,
+        ventas_objetivo=objetivo,
+        margen_de_seguridad_pct=porcentaje(datos.base_mensual - equilibrio, datos.base_mensual)
+        if equilibrio is not None and datos.base_mensual
+        else None,
         gastos_del_negocio=datos.gastos_fijos + datos.gastos_fijos_adicionales,
         retiro_y_reinversion=fila.retiro_mensual + fila.reinversion_mensual,
         margen_bruto_pct=datos.margen_bruto_pct,
         ultimo_mes=ultimo.mes if ultimo else None,
-        vendido_ultimo_mes=ultimo.ventas if ultimo else None,
-        meses_sobre_no_perder=sobre_no_perder,
-        meses_sobre_vivir=sobre_vivir,
+        ventas_ultimo_mes=ultimo.ventas if ultimo else None,
+        meses_sobre_equilibrio=sobre_equilibrio,
+        meses_sobre_objetivo=sobre_objetivo,
         meses_revisados=len(revisados),
         proximos_12=proximos,
     )
 
 
-# --- Balance ----------------------------------------------------------------------
+# --- Estado de situación financiera -----------------------------------------------
+
+
+def _suma(valor: Decimal | int | None) -> Decimal:
+    return Decimal(valor or 0)
 
 
 def balance(sesion: Session) -> Balance:
-    """Qué tiene el negocio, qué debe y qué es de la dueña, hoy."""
+    """Estado de situación financiera a hoy.
+
+    El ERP no registra propiedades, planta y equipo ni obligaciones financieras: esas
+    secciones quedan en cero y el patrimonio es la diferencia entre activos y pasivos,
+    separada en el resultado del ejercicio y el capital con los resultados acumulados.
+    """
     datos = modelo.base(sesion)
-    inventario = (
+    dia = hoy()
+    inventario = _suma(
         sesion.scalar(
             select(func.coalesce(func.sum(Lote.cantidad_disponible * Lote.costo_unitario), 0))
         )
-        or CERO
     )
-    cartera = (
+    cartera = _suma(
         sesion.scalar(
             select(func.coalesce(func.sum(CuentaPorCobrar.saldo), 0)).where(
                 CuentaPorCobrar.estado == EstadoCuenta.PENDIENTE
             )
         )
-        or CERO
     )
-    a_favor_proveedores = (
-        sesion.scalar(select(func.coalesce(func.sum(MovimientoSaldoProveedor.valor), 0))) or CERO
+    anticipos_proveedores = _suma(
+        sesion.scalar(select(func.coalesce(func.sum(MovimientoSaldoProveedor.valor), 0)))
     )
-    a_favor_clientes = (
-        sesion.scalar(select(func.coalesce(func.sum(MovimientoSaldoCliente.valor), 0))) or CERO
+    anticipos_clientes = _suma(
+        sesion.scalar(select(func.coalesce(func.sum(MovimientoSaldoCliente.valor), 0)))
     )
-    caja = datos.caja_hoy
-
-    activos_brutos = [
-        ("Caja y bancos", caja or CERO),
-        ("Inventario al costo", Decimal(inventario)),
-        ("Cuentas por cobrar", Decimal(cartera)),
-        ("Saldo a favor con proveedores", Decimal(a_favor_proveedores)),
+    caja = datos.caja_hoy or CERO
+    corrientes: list[tuple[str, Decimal, list[Subpartida]]] = [
+        ("Efectivo y equivalentes al efectivo", caja, []),
+        ("Deudores comerciales", cartera, []),
+        ("Inventarios", inventario, []),
+        ("Anticipos a proveedores", anticipos_proveedores, []),
     ]
-    total_activos = sum((v for _, v in activos_brutos), CERO)
+    total_ac = sum((v for _, v, _ in corrientes), CERO)
     deudas = pagar.resumen(sesion).por_proveedor
-    pasivos_brutos = [(f"Proveedor {d.proveedor}", d.saldo) for d in deudas]
-    if a_favor_clientes:
-        pasivos_brutos.append(("Saldo a favor de clientes", Decimal(a_favor_clientes)))
-    total_pasivos = sum((v for _, v in pasivos_brutos), CERO)
+    proveedores = sum((d.saldo for d in deudas), CERO)
+    pasivos = [
+        (
+            "Proveedores",
+            proveedores,
+            [Subpartida(nombre=d.proveedor, valor=d.saldo) for d in deudas],
+        ),
+        ("Anticipos de clientes", anticipos_clientes, []),
+    ]
+    total_pc = sum((v for _, v, _ in pasivos), CERO)
+    patrimonio_total = total_ac - total_pc
+    ejercicio = estado_de_resultados(
+        sesion, Periodo(date(dia.year, 1, 1), dia), str(dia.year), True
+    ).utilidad_antes_de_impuestos
+    patrimonio: list[tuple[str, Decimal, list[Subpartida]]] = [
+        ("Capital y resultados acumulados", patrimonio_total - ejercicio, []),
+        ("Resultado del ejercicio", ejercicio, []),
+    ]
+
+    def partidas(lista: list[tuple[str, Decimal, list[Subpartida]]]) -> list[Partida]:
+        return [
+            Partida(
+                nombre=n,
+                valor=v,
+                participacion_pct=porcentaje(v, total_ac),
+                detalle=d,
+            )
+            for n, v, d in lista
+            if v or lista is patrimonio
+        ]
+
     return Balance(
-        fecha=hoy(),
-        caja_contada=caja is not None,
-        activos=[
-            Partida(nombre=n, valor=v, participacion_pct=porcentaje(v, total_activos))
-            for n, v in activos_brutos
-            if v
-        ],
-        total_activos=total_activos,
-        pasivos=[
-            Partida(nombre=n, valor=v, participacion_pct=porcentaje(v, total_pasivos))
-            for n, v in pasivos_brutos
-        ],
-        total_pasivos=total_pasivos,
-        patrimonio=total_activos - total_pasivos,
-        activos_por_cada_peso_de_deuda=(total_activos / total_pasivos).quantize(Decimal("0.01"))
-        if total_pasivos
-        else None,
-        no_disponible_pct=porcentaje(total_activos - (caja or CERO), total_activos),
+        fecha=dia,
+        caja_contada=datos.caja_hoy is not None,
+        activo_corriente=partidas(corrientes),
+        total_activo_corriente=total_ac,
+        activo_no_corriente=[],
+        total_activo_no_corriente=CERO,
+        total_activos=total_ac,
+        pasivo_corriente=partidas(pasivos),
+        total_pasivo_corriente=total_pc,
+        total_pasivos=total_pc,
+        patrimonio=partidas(patrimonio),
+        total_patrimonio=patrimonio_total,
+        capital_de_trabajo=total_ac - total_pc,
+        razon_corriente=(total_ac / total_pc).quantize(Decimal("0.01")) if total_pc else None,
+        endeudamiento_pct=porcentaje(total_pc, total_ac),
     )
 
 
-# --- Flujo de caja ----------------------------------------------------------------
+# --- Estado de flujos de efectivo -------------------------------------------------
 
 
 def _mes_real(sesion: Session, periodo: Periodo, caja_hoy: Decimal | None) -> MesDeCaja:
     f = resultado.flujo_de_caja(sesion, periodo)
-    caja = None
+    cierre = None
     if caja_hoy is not None:
         despues = Periodo(periodo.hasta + timedelta(days=1), hoy())
-        caja = (
+        cierre = (
             caja_hoy
             if periodo.hasta >= hoy()
             else caja_hoy - resultado.flujo_de_caja(sesion, despues).neto
         )
+    pagos = f.compras_de_contado + f.pagos_a_proveedores
+    reembolsos = f.reembolsos_de_proveedores - f.reembolsos_a_clientes
+    operacion = f.cobrado_de_contado + f.abonos_de_cartera - pagos - f.gastos + reembolsos
     return MesDeCaja(
         mes=periodo.desde.strftime("%Y-%m"),
         proyectado=False,
-        cobrado_de_ventas=f.cobrado_de_contado,
-        abonos_de_cartera=f.abonos_de_cartera,
-        pagos_a_proveedores=f.compras_de_contado + f.pagos_a_proveedores,
-        gastos=f.gastos,
-        otros=f.reembolsos_de_proveedores - f.reembolsos_a_clientes,
-        flujo_del_mes=f.neto,
-        caja_al_cerrar=caja,
+        cobros_de_contado=f.cobrado_de_contado,
+        cobros_de_cartera=f.abonos_de_cartera,
+        pagos_a_proveedores=pagos,
+        pagos_de_gastos=f.gastos,
+        reembolsos_netos=reembolsos,
+        flujo_de_operacion=operacion,
+        flujo_de_inversion=CERO,
+        flujo_de_financiacion=CERO,
+        flujo_neto=f.neto,
+        efectivo_al_inicio=cierre - f.neto if cierre is not None else None,
+        efectivo_al_cierre=cierre,
     )
 
 
@@ -400,13 +510,15 @@ def _proporcion(sesion: Session) -> tuple[Decimal, Decimal]:
 
 
 def flujo_de_caja(sesion: Session, meses: int) -> FlujoDeCajaMensual:
-    """Los últimos meses reales y los dos siguientes proyectados.
+    """Los últimos meses reales y los dos siguientes proyectados, por el método directo.
 
     En lo proyectado:
-    - Entra de contado la parte de lo vendido que no se suele fiar, más la cartera de hoy
-      según lo que tarda cada cliente. Lo que se fíe en esos meses se cobra después.
+    - Entra de contado la parte de lo vendido que no se suele vender a crédito, más la
+      cartera de hoy según lo que tarda cada cliente. Lo que se venda a crédito en esos
+      meses se cobra después.
     - Sale lo que vence con los proveedores, la reposición de lo vendido (de contado ya, a
-      crédito al mes siguiente), los gastos fijos y el retiro con la reinversión.
+      crédito al mes siguiente) y los gastos fijos.
+    - La reinversión va a actividades de inversión y el retiro a financiación.
     """
     datos = modelo.base(sesion)
     fila = modelo.supuestos(sesion)
@@ -414,7 +526,6 @@ def flujo_de_caja(sesion: Session, meses: int) -> FlujoDeCajaMensual:
 
     proyeccion_base = modelo.proyectar(
         datos,
-        fila.crecimiento_base_pct,
         fila.retiro_mensual,
         fila.reinversion_mensual,
         meses=MESES_PROYECTADOS_DE_CAJA + 1,
@@ -428,7 +539,6 @@ def flujo_de_caja(sesion: Session, meses: int) -> FlujoDeCajaMensual:
     por_pagar = _vencimientos_por_pagar(sesion, limites)
     fiado, a_credito = _proporcion(sesion)
     gastos_mes = datos.gastos_fijos + datos.gastos_fijos_adicionales
-    retiro = fila.retiro_mensual + fila.reinversion_mensual
 
     caja = datos.caja_hoy
     proyectados = []
@@ -438,22 +548,28 @@ def flujo_de_caja(sesion: Session, meses: int) -> FlujoDeCajaMensual:
         # Lo que se vende se repone: lo de contado sale ya y lo de crédito al mes siguiente
         # (el primer mes, lo de crédito ya está en las cuentas por pagar de hoy)
         reposicion = costo * (1 - a_credito) + (costo_anterior * a_credito if i else CERO)
-        entra_contado = _pesos(mes.vendido * (1 - fiado))
-        sale_proveedores = _pesos(por_pagar[i] + reposicion)
-        neto = entra_contado + cartera[i] - sale_proveedores - gastos_mes - retiro
+        contado = _pesos(mes.ventas * (1 - fiado))
+        proveedores = _pesos(por_pagar[i] + reposicion)
+        operacion = contado + cartera[i] - proveedores - gastos_mes
+        neto = operacion - fila.reinversion_mensual - fila.retiro_mensual
+        inicial = caja
         if caja is not None:
             caja += neto
         proyectados.append(
             MesDeCaja(
                 mes=mes.mes,
                 proyectado=True,
-                cobrado_de_ventas=entra_contado,
-                abonos_de_cartera=cartera[i],
-                pagos_a_proveedores=sale_proveedores,
-                gastos=gastos_mes,
-                otros=-retiro,
-                flujo_del_mes=neto,
-                caja_al_cerrar=caja,
+                cobros_de_contado=contado,
+                cobros_de_cartera=cartera[i],
+                pagos_a_proveedores=proveedores,
+                pagos_de_gastos=gastos_mes,
+                reembolsos_netos=CERO,
+                flujo_de_operacion=operacion,
+                flujo_de_inversion=-fila.reinversion_mensual,
+                flujo_de_financiacion=-fila.retiro_mensual,
+                flujo_neto=neto,
+                efectivo_al_inicio=inicial,
+                efectivo_al_cierre=caja,
             )
         )
         costo_anterior = costo

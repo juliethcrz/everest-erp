@@ -8,7 +8,7 @@ import type { MesDeRetiro } from "./mesDeRetiro";
 
 export interface CapacidadDeRetiro {
   retiro_mensual: string;
-  para_vivir: string | null;
+  ventas_objetivo: string | null;
   meses_que_no_alcanzan: number;
   caja_al_cerrar: string | null;
   primer_mes_sin_caja: string | null;

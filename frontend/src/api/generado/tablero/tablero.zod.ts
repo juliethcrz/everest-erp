@@ -47,10 +47,10 @@ export const TableroResumenResponse = zod.object({
     cuentas_vencidas: zod.int(),
     en_mora: zod.string(),
   }),
-  para_no_perder: zod.union([
+  equilibrio: zod.union([
     zod.object({
       punto_de_equilibrio: zod.union([zod.string(), zod.null()]),
-      vendido: zod.string(),
+      ventas: zod.string(),
       cubierto_pct: zod.union([zod.string(), zod.null()]),
       falta: zod.union([zod.string(), zod.null()]),
       ventas_que_faltan: zod.union([zod.int(), zod.null()]).describe("Al ticket promedio del mes"),

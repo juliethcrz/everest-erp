@@ -49,7 +49,7 @@ export function Retiro({ base }: { base: PuntoDePartida }) {
           type: "bar",
           barMaxWidth: 18,
           data: filas.map((m) => ({
-            value: aNumero(m.ganancia_operativa),
+            value: aNumero(m.utilidad_operacional),
             itemStyle: { color: m.alcanza ? p.verde : p.rojo, borderRadius: [4, 4, 0, 0] },
           })),
         },
@@ -81,7 +81,7 @@ export function Retiro({ base }: { base: PuntoDePartida }) {
             ayuda={`Supuesto vigente ${pesosCortos(base.retiro_mensual)}`}
           />
           <p className="text-xs text-muted-foreground">
-            Proyección a 12 meses con los supuestos de Proyecciones: crecimiento base y reinversión
+            Proyección a 12 meses con el modelo de Proyecciones: tendencia estimada y reinversión
             mensual.
           </p>
         </>
@@ -99,7 +99,7 @@ export function Retiro({ base }: { base: PuntoDePartida }) {
               items={[
                 {
                   titulo: "Ventas mensuales requeridas",
-                  valor: d.para_vivir === null ? "—" : pesos(d.para_vivir),
+                  valor: d.ventas_objetivo === null ? "—" : pesos(d.ventas_objetivo),
                   nota: "gastos fijos, retiro y reinversión",
                 },
                 {

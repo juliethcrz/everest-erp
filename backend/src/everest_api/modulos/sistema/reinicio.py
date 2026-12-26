@@ -91,6 +91,9 @@ OPERATIVAS = frozenset(
         "movimientos_lotes",
         "gastos",
         "presupuestos_gasto",
+        # Salen de las ventas que se borran; los ajustes quedan en la auditoría
+        "ajustes_impulsor",
+        "proyecciones_registradas",
     }
 )
 

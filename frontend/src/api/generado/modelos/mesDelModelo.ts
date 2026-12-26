@@ -9,6 +9,7 @@ export interface MesDelModelo {
   mes: string;
   ventas: string;
   numero_ventas: number;
+  clientes: number;
   margen_bruto_pct: string;
   indice: string;
   usado: boolean;

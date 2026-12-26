@@ -5,15 +5,24 @@
  * OpenAPI spec version: 0.5.0
  */
 
+/**
+ * Método directo: operación, inversión y financiación.
+ */
 export interface MesDeCaja {
   mes: string;
   proyectado: boolean;
-  cobrado_de_ventas: string;
-  abonos_de_cartera: string;
+  cobros_de_contado: string;
+  cobros_de_cartera: string;
   pagos_a_proveedores: string;
-  gastos: string;
-  /** Reembolsos: + de proveedores, − a clientes */
-  otros: string;
-  flujo_del_mes: string;
-  caja_al_cerrar: string | null;
+  pagos_de_gastos: string;
+  /** + de proveedores, − a clientes */
+  reembolsos_netos: string;
+  flujo_de_operacion: string;
+  /** Reinversión en el negocio */
+  flujo_de_inversion: string;
+  /** Retiros del propietario */
+  flujo_de_financiacion: string;
+  flujo_neto: string;
+  efectivo_al_inicio: string | null;
+  efectivo_al_cierre: string | null;
 }

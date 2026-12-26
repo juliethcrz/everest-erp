@@ -4,8 +4,10 @@
  * Everest ERP
  * OpenAPI spec version: 0.5.0
  */
+import type { SeccionGasto } from "./seccionGasto";
 
 export interface GastoPorCategoria {
   categoria: string;
+  seccion: SeccionGasto;
   valor: string;
 }

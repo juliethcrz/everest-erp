@@ -231,7 +231,7 @@ export const InteligenciaCapacidadRetiroQueryParams = zod.object({
 
 export const InteligenciaCapacidadRetiroResponse = zod.object({
   retiro_mensual: zod.string(),
-  para_vivir: zod.union([zod.string(), zod.null()]),
+  ventas_objetivo: zod.union([zod.string(), zod.null()]),
   meses_que_no_alcanzan: zod.int(),
   caja_al_cerrar: zod.union([zod.string(), zod.null()]),
   primer_mes_sin_caja: zod.union([zod.string(), zod.null()]),
@@ -239,7 +239,7 @@ export const InteligenciaCapacidadRetiroResponse = zod.object({
   meses: zod.array(
     zod.object({
       mes: zod.string(),
-      ganancia_operativa: zod.string(),
+      utilidad_operacional: zod.string(),
       alcanza: zod.boolean(),
       caja_al_cierre: zod.union([zod.string(), zod.null()]),
     }),

@@ -5,10 +5,10 @@
  * OpenAPI spec version: 0.5.0
  */
 
+/**
+ * Decisiones de la administración: no se estiman con los datos, se deciden.
+ */
 export interface Supuestos {
-  crecimiento_conservador_pct: string;
-  crecimiento_base_pct: string;
-  crecimiento_optimista_pct: string;
   retiro_mensual: string;
   reinversion_mensual: string;
   gastos_fijos_adicionales: string;

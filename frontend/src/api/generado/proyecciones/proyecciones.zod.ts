@@ -11,7 +11,7 @@ import * as zod from "zod";
  */
 export const ProyeccionesBaseResponse = zod
   .object({
-    base_mensual: zod.string().describe("Lo que vendería un mes sin temporada"),
+    base_mensual: zod.string().describe("Clientes × frecuencia × ticket, un mes sin temporada"),
     meses_usados: zod.int(),
     margen_bruto_pct: zod.string(),
     proporcion_sin_iva: zod.string(),
@@ -20,20 +20,54 @@ export const ProyeccionesBaseResponse = zod
     ventas_por_mes: zod.string(),
     clientes_por_mes: zod.string(),
     dias_con_ventas_por_mes: zod.string(),
+    tendencia_mensual_pct: zod.string(),
+    error_estandar_pct: zod
+      .union([zod.string(), zod.null()])
+      .describe("Desviación típica de la venta alrededor de su tendencia"),
     gastos_fijos: zod.string(),
     gastos_fijos_adicionales: zod.string(),
-    para_no_perder: zod.union([zod.string(), zod.null()]),
-    para_vivir: zod.union([zod.string(), zod.null()]),
+    punto_de_equilibrio: zod
+      .union([zod.string(), zod.null()])
+      .describe("Ventas que cubren los gastos"),
+    ventas_objetivo: zod
+      .union([zod.string(), zod.null()])
+      .describe("Ventas que cubren gastos, retiro y reinversión"),
     caja_hoy: zod
       .union([zod.string(), zod.null()])
       .describe("Nula hasta que se cuente la caja una vez"),
     indices: zod.array(zod.string()).describe("12 índices, de enero a diciembre"),
     fuente_indices: zod.enum(["PROPIOS", "TEXTIL_PRECARGADO"]),
+    impulsores: zod.array(
+      zod
+        .object({
+          clave: zod.enum(["CLIENTES", "FRECUENCIA", "TICKET", "MARGEN", "TENDENCIA"]),
+          calculado: zod.string().describe("Mediana de los últimos 6 meses usados"),
+          vigente: zod.string().describe("El calculado o el ajuste de la administración"),
+          minimo: zod.union([zod.string(), zod.null()]),
+          mediana: zod.union([zod.string(), zod.null()]),
+          maximo: zod.union([zod.string(), zod.null()]),
+          serie: zod
+            .array(zod.string())
+            .describe("Un valor por mes usado, del más antiguo al último"),
+          ajuste: zod.union([
+            zod.object({
+              valor: zod.string(),
+              justificacion: zod.string(),
+              usuario: zod.string(),
+              fecha: zod.iso.datetime({ offset: true }),
+            }),
+            zod.null(),
+          ]),
+          fuera_de_rango: zod.boolean().describe("El ajuste está por fuera de lo observado"),
+        })
+        .describe("Un factor de la venta proyectada, con la evidencia que lo respalda."),
+    ),
     meses: zod.array(
       zod.object({
         mes: zod.string(),
         ventas: zod.string(),
         numero_ventas: zod.int(),
+        clientes: zod.int(),
         margen_bruto_pct: zod.string(),
         indice: zod.string(),
         usado: zod.boolean(),
@@ -42,34 +76,24 @@ export const ProyeccionesBaseResponse = zod
     ),
     suficiente: zod.boolean().describe("Con menos de 3 meses usables la proyección no es fiable"),
   })
-  .describe("De dónde salen los números: lo que viene del ERP y no se edita aquí.");
+  .describe("De dónde salen los números: la historia del ERP y los impulsores vigentes.");
 
 /**
  * @summary Supuestos
  */
-export const ProyeccionesSupuestosResponse = zod.object({
-  crecimiento_conservador_pct: zod.string(),
-  crecimiento_base_pct: zod.string(),
-  crecimiento_optimista_pct: zod.string(),
-  retiro_mensual: zod.string(),
-  reinversion_mensual: zod.string(),
-  gastos_fijos_adicionales: zod.string(),
-  caja_contada: zod.union([zod.string(), zod.null()]),
-  caja_contada_el: zod.union([zod.iso.date(), zod.null()]),
-});
+export const ProyeccionesSupuestosResponse = zod
+  .object({
+    retiro_mensual: zod.string(),
+    reinversion_mensual: zod.string(),
+    gastos_fijos_adicionales: zod.string(),
+    caja_contada: zod.union([zod.string(), zod.null()]),
+    caja_contada_el: zod.union([zod.iso.date(), zod.null()]),
+  })
+  .describe("Decisiones de la administración: no se estiman con los datos, se deciden.");
 
 /**
  * @summary Guardar Supuestos
  */
-export const proyeccionesGuardarSupuestosBodyCrecimientoConservadorPctOneMin = -10;
-export const proyeccionesGuardarSupuestosBodyCrecimientoConservadorPctOneMax = 10;
-
-export const proyeccionesGuardarSupuestosBodyCrecimientoBasePctOneMin = -10;
-export const proyeccionesGuardarSupuestosBodyCrecimientoBasePctOneMax = 10;
-
-export const proyeccionesGuardarSupuestosBodyCrecimientoOptimistaPctOneMin = -10;
-export const proyeccionesGuardarSupuestosBodyCrecimientoOptimistaPctOneMax = 10;
-
 export const proyeccionesGuardarSupuestosBodyRetiroMensualOneMin = 0;
 
 export const proyeccionesGuardarSupuestosBodyReinversionMensualOneMin = 0;
@@ -79,36 +103,6 @@ export const proyeccionesGuardarSupuestosBodyGastosFijosAdicionalesOneMin = 0;
 export const proyeccionesGuardarSupuestosBodyCajaContadaOneMin = 0;
 
 export const ProyeccionesGuardarSupuestosBody = zod.object({
-  crecimiento_conservador_pct: zod
-    .union([
-      zod
-        .number()
-        .min(proyeccionesGuardarSupuestosBodyCrecimientoConservadorPctOneMin)
-        .max(proyeccionesGuardarSupuestosBodyCrecimientoConservadorPctOneMax),
-      zod.string(),
-      zod.null(),
-    ])
-    .optional(),
-  crecimiento_base_pct: zod
-    .union([
-      zod
-        .number()
-        .min(proyeccionesGuardarSupuestosBodyCrecimientoBasePctOneMin)
-        .max(proyeccionesGuardarSupuestosBodyCrecimientoBasePctOneMax),
-      zod.string(),
-      zod.null(),
-    ])
-    .optional(),
-  crecimiento_optimista_pct: zod
-    .union([
-      zod
-        .number()
-        .min(proyeccionesGuardarSupuestosBodyCrecimientoOptimistaPctOneMin)
-        .max(proyeccionesGuardarSupuestosBodyCrecimientoOptimistaPctOneMax),
-      zod.string(),
-      zod.null(),
-    ])
-    .optional(),
   retiro_mensual: zod
     .union([
       zod.number().min(proyeccionesGuardarSupuestosBodyRetiroMensualOneMin),
@@ -139,48 +133,272 @@ export const ProyeccionesGuardarSupuestosBody = zod.object({
     .optional(),
 });
 
-export const ProyeccionesGuardarSupuestosResponse = zod.object({
-  crecimiento_conservador_pct: zod.string(),
-  crecimiento_base_pct: zod.string(),
-  crecimiento_optimista_pct: zod.string(),
-  retiro_mensual: zod.string(),
-  reinversion_mensual: zod.string(),
-  gastos_fijos_adicionales: zod.string(),
-  caja_contada: zod.union([zod.string(), zod.null()]),
-  caja_contada_el: zod.union([zod.iso.date(), zod.null()]),
-});
+export const ProyeccionesGuardarSupuestosResponse = zod
+  .object({
+    retiro_mensual: zod.string(),
+    reinversion_mensual: zod.string(),
+    gastos_fijos_adicionales: zod.string(),
+    caja_contada: zod.union([zod.string(), zod.null()]),
+    caja_contada_el: zod.union([zod.iso.date(), zod.null()]),
+  })
+  .describe("Decisiones de la administración: no se estiman con los datos, se deciden.");
 
 /**
- * @summary Escenario
+ * Fija un impulsor a mano, con su justificación. Reemplaza el ajuste anterior.
+ * @summary Ajustar Impulsor
  */
-export const ProyeccionesEscenarioParams = zod.object({
-  escenario: zod.enum(["CONSERVADOR", "BASE", "OPTIMISTA"]),
+export const ProyeccionesAjustarImpulsorParams = zod.object({
+  clave: zod.enum(["CLIENTES", "FRECUENCIA", "TICKET", "MARGEN", "TENDENCIA"]),
 });
 
-export const ProyeccionesEscenarioResponse = zod.object({
-  escenario: zod.enum(["CONSERVADOR", "BASE", "OPTIMISTA"]),
-  crecimiento_mensual_pct: zod.string(),
+export const proyeccionesAjustarImpulsorBodyJustificacionMin = 10;
+export const proyeccionesAjustarImpulsorBodyJustificacionMax = 300;
+
+export const ProyeccionesAjustarImpulsorBody = zod.object({
+  valor: zod.union([zod.number(), zod.string()]),
+  justificacion: zod
+    .string()
+    .min(proyeccionesAjustarImpulsorBodyJustificacionMin)
+    .max(proyeccionesAjustarImpulsorBodyJustificacionMax),
+});
+
+export const ProyeccionesAjustarImpulsorResponse = zod
+  .object({
+    base_mensual: zod.string().describe("Clientes × frecuencia × ticket, un mes sin temporada"),
+    meses_usados: zod.int(),
+    margen_bruto_pct: zod.string(),
+    proporcion_sin_iva: zod.string(),
+    descuentos_pct: zod.string().describe("Puntos de margen que se van en descuentos"),
+    ticket_promedio: zod.string(),
+    ventas_por_mes: zod.string(),
+    clientes_por_mes: zod.string(),
+    dias_con_ventas_por_mes: zod.string(),
+    tendencia_mensual_pct: zod.string(),
+    error_estandar_pct: zod
+      .union([zod.string(), zod.null()])
+      .describe("Desviación típica de la venta alrededor de su tendencia"),
+    gastos_fijos: zod.string(),
+    gastos_fijos_adicionales: zod.string(),
+    punto_de_equilibrio: zod
+      .union([zod.string(), zod.null()])
+      .describe("Ventas que cubren los gastos"),
+    ventas_objetivo: zod
+      .union([zod.string(), zod.null()])
+      .describe("Ventas que cubren gastos, retiro y reinversión"),
+    caja_hoy: zod
+      .union([zod.string(), zod.null()])
+      .describe("Nula hasta que se cuente la caja una vez"),
+    indices: zod.array(zod.string()).describe("12 índices, de enero a diciembre"),
+    fuente_indices: zod.enum(["PROPIOS", "TEXTIL_PRECARGADO"]),
+    impulsores: zod.array(
+      zod
+        .object({
+          clave: zod.enum(["CLIENTES", "FRECUENCIA", "TICKET", "MARGEN", "TENDENCIA"]),
+          calculado: zod.string().describe("Mediana de los últimos 6 meses usados"),
+          vigente: zod.string().describe("El calculado o el ajuste de la administración"),
+          minimo: zod.union([zod.string(), zod.null()]),
+          mediana: zod.union([zod.string(), zod.null()]),
+          maximo: zod.union([zod.string(), zod.null()]),
+          serie: zod
+            .array(zod.string())
+            .describe("Un valor por mes usado, del más antiguo al último"),
+          ajuste: zod.union([
+            zod.object({
+              valor: zod.string(),
+              justificacion: zod.string(),
+              usuario: zod.string(),
+              fecha: zod.iso.datetime({ offset: true }),
+            }),
+            zod.null(),
+          ]),
+          fuera_de_rango: zod.boolean().describe("El ajuste está por fuera de lo observado"),
+        })
+        .describe("Un factor de la venta proyectada, con la evidencia que lo respalda."),
+    ),
+    meses: zod.array(
+      zod.object({
+        mes: zod.string(),
+        ventas: zod.string(),
+        numero_ventas: zod.int(),
+        clientes: zod.int(),
+        margen_bruto_pct: zod.string(),
+        indice: zod.string(),
+        usado: zod.boolean(),
+        motivo: zod.union([zod.string(), zod.null()]).describe("Por qué no se usa, si no se usa"),
+      }),
+    ),
+    suficiente: zod.boolean().describe("Con menos de 3 meses usables la proyección no es fiable"),
+  })
+  .describe("De dónde salen los números: la historia del ERP y los impulsores vigentes.");
+
+/**
+ * Vuelve al valor calculado con los datos. El ajuste queda en el historial.
+ * @summary Restablecer Impulsor
+ */
+export const ProyeccionesRestablecerImpulsorParams = zod.object({
+  clave: zod.enum(["CLIENTES", "FRECUENCIA", "TICKET", "MARGEN", "TENDENCIA"]),
+});
+
+export const ProyeccionesRestablecerImpulsorResponse = zod
+  .object({
+    base_mensual: zod.string().describe("Clientes × frecuencia × ticket, un mes sin temporada"),
+    meses_usados: zod.int(),
+    margen_bruto_pct: zod.string(),
+    proporcion_sin_iva: zod.string(),
+    descuentos_pct: zod.string().describe("Puntos de margen que se van en descuentos"),
+    ticket_promedio: zod.string(),
+    ventas_por_mes: zod.string(),
+    clientes_por_mes: zod.string(),
+    dias_con_ventas_por_mes: zod.string(),
+    tendencia_mensual_pct: zod.string(),
+    error_estandar_pct: zod
+      .union([zod.string(), zod.null()])
+      .describe("Desviación típica de la venta alrededor de su tendencia"),
+    gastos_fijos: zod.string(),
+    gastos_fijos_adicionales: zod.string(),
+    punto_de_equilibrio: zod
+      .union([zod.string(), zod.null()])
+      .describe("Ventas que cubren los gastos"),
+    ventas_objetivo: zod
+      .union([zod.string(), zod.null()])
+      .describe("Ventas que cubren gastos, retiro y reinversión"),
+    caja_hoy: zod
+      .union([zod.string(), zod.null()])
+      .describe("Nula hasta que se cuente la caja una vez"),
+    indices: zod.array(zod.string()).describe("12 índices, de enero a diciembre"),
+    fuente_indices: zod.enum(["PROPIOS", "TEXTIL_PRECARGADO"]),
+    impulsores: zod.array(
+      zod
+        .object({
+          clave: zod.enum(["CLIENTES", "FRECUENCIA", "TICKET", "MARGEN", "TENDENCIA"]),
+          calculado: zod.string().describe("Mediana de los últimos 6 meses usados"),
+          vigente: zod.string().describe("El calculado o el ajuste de la administración"),
+          minimo: zod.union([zod.string(), zod.null()]),
+          mediana: zod.union([zod.string(), zod.null()]),
+          maximo: zod.union([zod.string(), zod.null()]),
+          serie: zod
+            .array(zod.string())
+            .describe("Un valor por mes usado, del más antiguo al último"),
+          ajuste: zod.union([
+            zod.object({
+              valor: zod.string(),
+              justificacion: zod.string(),
+              usuario: zod.string(),
+              fecha: zod.iso.datetime({ offset: true }),
+            }),
+            zod.null(),
+          ]),
+          fuera_de_rango: zod.boolean().describe("El ajuste está por fuera de lo observado"),
+        })
+        .describe("Un factor de la venta proyectada, con la evidencia que lo respalda."),
+    ),
+    meses: zod.array(
+      zod.object({
+        mes: zod.string(),
+        ventas: zod.string(),
+        numero_ventas: zod.int(),
+        clientes: zod.int(),
+        margen_bruto_pct: zod.string(),
+        indice: zod.string(),
+        usado: zod.boolean(),
+        motivo: zod.union([zod.string(), zod.null()]).describe("Por qué no se usa, si no se usa"),
+      }),
+    ),
+    suficiente: zod.boolean().describe("Con menos de 3 meses usables la proyección no es fiable"),
+  })
+  .describe("De dónde salen los números: la historia del ERP y los impulsores vigentes.");
+
+/**
+ * @summary Historial Ajustes
+ */
+export const ProyeccionesHistorialAjustesResponseItem = zod.object({
+  impulsor: zod.enum(["CLIENTES", "FRECUENCIA", "TICKET", "MARGEN", "TENDENCIA"]),
+  valor: zod.string(),
+  justificacion: zod.string(),
+  creado_por: zod.string(),
+  creado_en: zod.iso.datetime({ offset: true }),
+  retirado_por: zod.union([zod.string(), zod.null()]),
+  retirado_en: zod.union([zod.iso.datetime({ offset: true }), zod.null()]),
+});
+export const ProyeccionesHistorialAjustesResponse = zod.array(
+  ProyeccionesHistorialAjustesResponseItem,
+);
+
+/**
+ * @summary Proyeccion
+ */
+export const ProyeccionesProyeccionResponse = zod.object({
   meses: zod.array(
     zod.object({
       mes: zod.string(),
       indice: zod.string(),
-      vendido: zod.string(),
+      ventas: zod.string().describe("Escenario base"),
+      ventas_conservador: zod.string().describe("Percentil 10"),
+      ventas_optimista: zod.string().describe("Percentil 90"),
       costo: zod.string(),
-      ganancia_bruta: zod.string(),
+      utilidad_bruta: zod.string(),
       gastos: zod.string(),
-      ganancia_operativa: zod.string(),
-      cubre_vivir_pct: zod.union([zod.string(), zod.null()]),
+      utilidad_operacional: zod.string(),
+      cobertura_objetivo_pct: zod.union([zod.string(), zod.null()]),
       caja_al_cierre: zod.union([zod.string(), zod.null()]),
     }),
   ),
-  vendido_total: zod.string(),
-  ganancia_operativa_total: zod.string(),
-  margen_operativo_pct: zod.string(),
+  escenarios: zod.array(
+    zod.object({
+      escenario: zod.enum(["CONSERVADOR", "BASE", "OPTIMISTA"]),
+      ventas: zod.string(),
+      utilidad_operacional: zod.string(),
+      margen_operacional_pct: zod.string(),
+    }),
+  ),
+  tendencia_mensual_pct: zod.string(),
   mes_pico: zod.string(),
-  vendido_pico: zod.string(),
+  ventas_pico: zod.string(),
   pico_sobre_normal_pct: zod.string().describe("Cuánto más que un mes normal vende el pico"),
-  meses_que_cubren_vivir: zod.int(),
+  meses_que_cubren_objetivo: zod.int(),
+  suficiente: zod.boolean(),
 });
+
+/**
+ * @summary Precision
+ */
+export const ProyeccionesPrecisionResponse = zod
+  .object({
+    prueba_historica: zod
+      .array(
+        zod.object({
+          mes: zod.string(),
+          proyectado: zod.string(),
+          conservador: zod.string(),
+          optimista: zod.string(),
+          real: zod.union([zod.string(), zod.null()]),
+          error_pct: zod.union([zod.string(), zod.null()]),
+          dentro_del_rango: zod.union([zod.boolean(), zod.null()]),
+          con_ajustes: zod.boolean(),
+        }),
+      )
+      .describe("Cada mes proyectado solo con los meses anteriores a él"),
+    precision_historica_pct: zod.union([zod.string(), zod.null()]),
+    cobertura_historica_pct: zod
+      .union([zod.string(), zod.null()])
+      .describe("Meses que cayeron dentro del rango conservador-optimista"),
+    registradas: zod
+      .array(
+        zod.object({
+          mes: zod.string(),
+          proyectado: zod.string(),
+          conservador: zod.string(),
+          optimista: zod.string(),
+          real: zod.union([zod.string(), zod.null()]),
+          error_pct: zod.union([zod.string(), zod.null()]),
+          dentro_del_rango: zod.union([zod.boolean(), zod.null()]),
+          con_ajustes: zod.boolean(),
+        }),
+      )
+      .describe("Lo proyectado al inicio de cada mes"),
+    precision_registrada_pct: zod.union([zod.string(), zod.null()]),
+  })
+  .describe("Qué tan cerca estuvo el modelo de lo que pasó.");
 
 /**
  * @summary Estado De Resultados
@@ -205,26 +423,34 @@ export const ProyeccionesEstadoDeResultadosResponse = zod.object({
         en_curso: zod.boolean(),
         numero_ventas: zod.int(),
         clientes: zod.int(),
-        ventas_brutas: zod.string().describe("A precio de lista"),
-        descuentos: zod.string(),
+        ingresos_brutos: zod.string().describe("A precio de lista"),
+        ventas_de_contado: zod.string(),
+        ventas_a_credito: zod.string(),
         devoluciones: zod.string(),
-        ventas_netas: zod.string(),
+        descuentos: zod.string(),
+        ingresos_netos: zod.string(),
         costo_de_ventas: zod.string(),
         utilidad_bruta: zod.string(),
         margen_bruto_pct: zod.string(),
-        gastos: zod.string(),
+        gastos_de_administracion: zod.string(),
+        gastos_de_ventas: zod.string(),
         utilidad_operacional: zod.string(),
         margen_operacional_pct: zod.string(),
+        gastos_financieros: zod.string(),
+        otros_gastos: zod.string(),
+        utilidad_antes_de_impuestos: zod.string(),
+        margen_neto_pct: zod.string(),
         por_cobrar_al_cierre: zod.string(),
         por_pagar_al_cierre: zod.string(),
         gastos_por_categoria: zod.array(
           zod.object({
             categoria: zod.string(),
+            seccion: zod.enum(["ADMINISTRACION", "VENTAS", "FINANCIEROS", "OTROS"]),
             valor: zod.string(),
           }),
         ),
       })
-      .describe("La versión formal, la que pide un banco o un contador. Todo sin IVA."),
+      .describe("Estado de resultados por función, sin IVA."),
   ),
   acumulado_del_anio: zod
     .object({
@@ -232,51 +458,64 @@ export const ProyeccionesEstadoDeResultadosResponse = zod.object({
       en_curso: zod.boolean(),
       numero_ventas: zod.int(),
       clientes: zod.int(),
-      ventas_brutas: zod.string().describe("A precio de lista"),
-      descuentos: zod.string(),
+      ingresos_brutos: zod.string().describe("A precio de lista"),
+      ventas_de_contado: zod.string(),
+      ventas_a_credito: zod.string(),
       devoluciones: zod.string(),
-      ventas_netas: zod.string(),
+      descuentos: zod.string(),
+      ingresos_netos: zod.string(),
       costo_de_ventas: zod.string(),
       utilidad_bruta: zod.string(),
       margen_bruto_pct: zod.string(),
-      gastos: zod.string(),
+      gastos_de_administracion: zod.string(),
+      gastos_de_ventas: zod.string(),
       utilidad_operacional: zod.string(),
       margen_operacional_pct: zod.string(),
+      gastos_financieros: zod.string(),
+      otros_gastos: zod.string(),
+      utilidad_antes_de_impuestos: zod.string(),
+      margen_neto_pct: zod.string(),
       por_cobrar_al_cierre: zod.string(),
       por_pagar_al_cierre: zod.string(),
       gastos_por_categoria: zod.array(
         zod.object({
           categoria: zod.string(),
+          seccion: zod.enum(["ADMINISTRACION", "VENTAS", "FINANCIEROS", "OTROS"]),
           valor: zod.string(),
         }),
       ),
     })
-    .describe("La versión formal, la que pide un banco o un contador. Todo sin IVA."),
+    .describe("Estado de resultados por función, sin IVA."),
 });
 
 /**
  * @summary Punto De Equilibrio
  */
 export const ProyeccionesPuntoDeEquilibrioResponse = zod.object({
-  para_no_perder: zod.union([zod.string(), zod.null()]).describe("Un mes normal: solo los gastos"),
-  para_vivir: zod
+  punto_de_equilibrio: zod
+    .union([zod.string(), zod.null()])
+    .describe("Un mes normal: solo los gastos"),
+  ventas_objetivo: zod
     .union([zod.string(), zod.null()])
     .describe("Un mes normal: gastos, retiro y reinversión"),
+  margen_de_seguridad_pct: zod
+    .union([zod.string(), zod.null()])
+    .describe("Cuánto puede caer la venta base antes de llegar al punto de equilibrio"),
   gastos_del_negocio: zod.string(),
   retiro_y_reinversion: zod.string(),
   margen_bruto_pct: zod.string(),
   ultimo_mes: zod.union([zod.string(), zod.null()]),
-  vendido_ultimo_mes: zod.union([zod.string(), zod.null()]),
-  meses_sobre_no_perder: zod.int(),
-  meses_sobre_vivir: zod.int(),
+  ventas_ultimo_mes: zod.union([zod.string(), zod.null()]),
+  meses_sobre_equilibrio: zod.int(),
+  meses_sobre_objetivo: zod.int(),
   meses_revisados: zod.int(),
   proximos_12: zod.array(
     zod.object({
       mes: zod.string(),
       indice: zod.string(),
-      minimo: zod.string().describe("Para no perder ese mes, según su temporada"),
-      meta: zod.string().describe("Para vivir de esto ese mes"),
-      con_colchon: zod.string(),
+      punto_de_equilibrio: zod.string().describe("Ventas que cubren los gastos ese mes"),
+      ventas_objetivo: zod.string().describe("Cubren gastos, retiro y reinversión"),
+      con_margen_de_seguridad: zod.string(),
     }),
   ),
 });
@@ -284,29 +523,86 @@ export const ProyeccionesPuntoDeEquilibrioResponse = zod.object({
 /**
  * @summary Balance
  */
-export const ProyeccionesBalanceResponse = zod.object({
-  fecha: zod.iso.date(),
-  caja_contada: zod.boolean().describe("Sin contar la caja, el activo queda incompleto"),
-  activos: zod.array(
-    zod.object({
-      nombre: zod.string(),
-      valor: zod.string(),
-      participacion_pct: zod.string(),
-    }),
-  ),
-  total_activos: zod.string(),
-  pasivos: zod.array(
-    zod.object({
-      nombre: zod.string(),
-      valor: zod.string(),
-      participacion_pct: zod.string(),
-    }),
-  ),
-  total_pasivos: zod.string(),
-  patrimonio: zod.string(),
-  activos_por_cada_peso_de_deuda: zod.union([zod.string(), zod.null()]),
-  no_disponible_pct: zod.string().describe("Parte del activo que no es plata hoy"),
-});
+export const proyeccionesBalanceResponseActivoCorrienteItemDetalleDefault = [];
+export const proyeccionesBalanceResponseActivoNoCorrienteItemDetalleDefault = [];
+export const proyeccionesBalanceResponsePasivoCorrienteItemDetalleDefault = [];
+export const proyeccionesBalanceResponsePatrimonioItemDetalleDefault = [];
+
+export const ProyeccionesBalanceResponse = zod
+  .object({
+    fecha: zod.iso.date(),
+    caja_contada: zod.boolean().describe("Sin contar la caja, el efectivo queda en cero"),
+    activo_corriente: zod.array(
+      zod.object({
+        nombre: zod.string(),
+        valor: zod.string(),
+        participacion_pct: zod.string().describe("Sobre el total de activos"),
+        detalle: zod
+          .array(
+            zod.object({
+              nombre: zod.string(),
+              valor: zod.string(),
+            }),
+          )
+          .default(proyeccionesBalanceResponseActivoCorrienteItemDetalleDefault),
+      }),
+    ),
+    total_activo_corriente: zod.string(),
+    activo_no_corriente: zod.array(
+      zod.object({
+        nombre: zod.string(),
+        valor: zod.string(),
+        participacion_pct: zod.string().describe("Sobre el total de activos"),
+        detalle: zod
+          .array(
+            zod.object({
+              nombre: zod.string(),
+              valor: zod.string(),
+            }),
+          )
+          .default(proyeccionesBalanceResponseActivoNoCorrienteItemDetalleDefault),
+      }),
+    ),
+    total_activo_no_corriente: zod.string(),
+    total_activos: zod.string(),
+    pasivo_corriente: zod.array(
+      zod.object({
+        nombre: zod.string(),
+        valor: zod.string(),
+        participacion_pct: zod.string().describe("Sobre el total de activos"),
+        detalle: zod
+          .array(
+            zod.object({
+              nombre: zod.string(),
+              valor: zod.string(),
+            }),
+          )
+          .default(proyeccionesBalanceResponsePasivoCorrienteItemDetalleDefault),
+      }),
+    ),
+    total_pasivo_corriente: zod.string(),
+    total_pasivos: zod.string(),
+    patrimonio: zod.array(
+      zod.object({
+        nombre: zod.string(),
+        valor: zod.string(),
+        participacion_pct: zod.string().describe("Sobre el total de activos"),
+        detalle: zod
+          .array(
+            zod.object({
+              nombre: zod.string(),
+              valor: zod.string(),
+            }),
+          )
+          .default(proyeccionesBalanceResponsePatrimonioItemDetalleDefault),
+      }),
+    ),
+    total_patrimonio: zod.string(),
+    capital_de_trabajo: zod.string(),
+    razon_corriente: zod.union([zod.string(), zod.null()]),
+    endeudamiento_pct: zod.string(),
+  })
+  .describe("Estado de situación financiera a la fecha.");
 
 /**
  * @summary Flujo De Caja
@@ -325,20 +621,28 @@ export const ProyeccionesFlujoDeCajaQueryParams = zod.object({
 
 export const ProyeccionesFlujoDeCajaResponse = zod.object({
   meses: zod.array(
-    zod.object({
-      mes: zod.string(),
-      proyectado: zod.boolean(),
-      cobrado_de_ventas: zod.string(),
-      abonos_de_cartera: zod.string(),
-      pagos_a_proveedores: zod.string(),
-      gastos: zod.string(),
-      otros: zod.string().describe("Reembolsos: + de proveedores, − a clientes"),
-      flujo_del_mes: zod.string(),
-      caja_al_cerrar: zod.union([zod.string(), zod.null()]),
-    }),
+    zod
+      .object({
+        mes: zod.string(),
+        proyectado: zod.boolean(),
+        cobros_de_contado: zod.string(),
+        cobros_de_cartera: zod.string(),
+        pagos_a_proveedores: zod.string(),
+        pagos_de_gastos: zod.string(),
+        reembolsos_netos: zod.string().describe("+ de proveedores, − a clientes"),
+        flujo_de_operacion: zod.string(),
+        flujo_de_inversion: zod.string().describe("Reinversión en el negocio"),
+        flujo_de_financiacion: zod.string().describe("Retiros del propietario"),
+        flujo_neto: zod.string(),
+        efectivo_al_inicio: zod.union([zod.string(), zod.null()]),
+        efectivo_al_cierre: zod.union([zod.string(), zod.null()]),
+      })
+      .describe("Método directo: operación, inversión y financiación."),
   ),
   cartera_esperada: zod
     .string()
     .describe("De la cartera de hoy, lo que se espera cobrar en los meses proyectados"),
-  cartera_lenta: zod.string().describe("Lo que se espera más allá, de las que tardan en pagar"),
+  cartera_lenta: zod
+    .string()
+    .describe("Lo que se espera más allá, de los clientes que tardan en pagar"),
 });

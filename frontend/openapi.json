@@ -8063,13 +8063,14 @@
         ]
       }
     },
-    "/api/proyecciones/escenarios/{escenario}": {
-      "get": {
+    "/api/proyecciones/impulsores/{clave}": {
+      "put": {
         "tags": [
           "proyecciones"
         ],
-        "summary": "Escenario",
-        "operationId": "proyecciones_escenario",
+        "summary": "Ajustar Impulsor",
+        "description": "Fija un impulsor a mano, con su justificación. Reemplaza el ajuste anterior.",
+        "operationId": "proyecciones_ajustar_impulsor",
         "security": [
           {
             "HTTPBearer": []
@@ -8077,21 +8078,31 @@
         ],
         "parameters": [
           {
-            "name": "escenario",
+            "name": "clave",
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/Escenario"
+              "$ref": "#/components/schemas/ClaveImpulsor"
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AjusteImpulsorCrear"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Proyeccion"
+                  "$ref": "#/components/schemas/Base"
                 }
               }
             }
@@ -8107,6 +8118,133 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "proyecciones"
+        ],
+        "summary": "Restablecer Impulsor",
+        "description": "Vuelve al valor calculado con los datos. El ajuste queda en el historial.",
+        "operationId": "proyecciones_restablecer_impulsor",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "clave",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ClaveImpulsor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Base"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/proyecciones/impulsores/historial": {
+      "get": {
+        "tags": [
+          "proyecciones"
+        ],
+        "summary": "Historial Ajustes",
+        "operationId": "proyecciones_historial_ajustes",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AjusteImpulsorHistorial"
+                  },
+                  "type": "array",
+                  "title": "Response Proyecciones Historial Ajustes"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/proyecciones/proyeccion": {
+      "get": {
+        "tags": [
+          "proyecciones"
+        ],
+        "summary": "Proyeccion",
+        "operationId": "proyecciones_proyeccion",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Proyeccion"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/proyecciones/precision": {
+      "get": {
+        "tags": [
+          "proyecciones"
+        ],
+        "summary": "Precision",
+        "operationId": "proyecciones_precision",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Precision"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/proyecciones/estado-de-resultados": {
@@ -9424,6 +9562,91 @@
         ],
         "title": "AjusteCrear"
       },
+      "AjusteImpulsorCrear": {
+        "properties": {
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor"
+          },
+          "justificacion": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 10,
+            "title": "Justificacion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valor",
+          "justificacion"
+        ],
+        "title": "AjusteImpulsorCrear"
+      },
+      "AjusteImpulsorHistorial": {
+        "properties": {
+          "impulsor": {
+            "$ref": "#/components/schemas/ClaveImpulsor"
+          },
+          "valor": {
+            "type": "string",
+            "title": "Valor"
+          },
+          "justificacion": {
+            "type": "string",
+            "title": "Justificacion"
+          },
+          "creado_por": {
+            "type": "string",
+            "title": "Creado Por"
+          },
+          "creado_en": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Creado En"
+          },
+          "retirado_por": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retirado Por"
+          },
+          "retirado_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retirado En"
+          }
+        },
+        "type": "object",
+        "required": [
+          "impulsor",
+          "valor",
+          "justificacion",
+          "creado_por",
+          "creado_en",
+          "retirado_por",
+          "retirado_en"
+        ],
+        "title": "AjusteImpulsorHistorial"
+      },
       "AjusteSalida": {
         "properties": {
           "movimiento_id": {
@@ -9456,6 +9679,35 @@
           "saldo"
         ],
         "title": "AjusteSalida"
+      },
+      "AjusteVigente": {
+        "properties": {
+          "valor": {
+            "type": "string",
+            "title": "Valor"
+          },
+          "justificacion": {
+            "type": "string",
+            "title": "Justificacion"
+          },
+          "usuario": {
+            "type": "string",
+            "title": "Usuario"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fecha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valor",
+          "justificacion",
+          "usuario",
+          "fecha"
+        ],
+        "title": "AjusteVigente"
       },
       "Alerta": {
         "properties": {
@@ -9534,6 +9786,68 @@
         ],
         "title": "AplicacionSalida"
       },
+      "AvanceEquilibrio": {
+        "properties": {
+          "punto_de_equilibrio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Punto De Equilibrio"
+          },
+          "ventas": {
+            "type": "string",
+            "title": "Ventas"
+          },
+          "cubierto_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cubierto Pct"
+          },
+          "falta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Falta"
+          },
+          "ventas_que_faltan": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ventas Que Faltan",
+            "description": "Al ticket promedio del mes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "punto_de_equilibrio",
+          "ventas",
+          "cubierto_pct",
+          "falta",
+          "ventas_que_faltan"
+        ],
+        "title": "AvanceEquilibrio"
+      },
       "AvisoVentas": {
         "properties": {
           "tipo": {
@@ -9577,35 +9891,65 @@
           "caja_contada": {
             "type": "boolean",
             "title": "Caja Contada",
-            "description": "Sin contar la caja, el activo queda incompleto"
+            "description": "Sin contar la caja, el efectivo queda en cero"
           },
-          "activos": {
+          "activo_corriente": {
             "items": {
               "$ref": "#/components/schemas/Partida"
             },
             "type": "array",
-            "title": "Activos"
+            "title": "Activo Corriente"
+          },
+          "total_activo_corriente": {
+            "type": "string",
+            "title": "Total Activo Corriente"
+          },
+          "activo_no_corriente": {
+            "items": {
+              "$ref": "#/components/schemas/Partida"
+            },
+            "type": "array",
+            "title": "Activo No Corriente"
+          },
+          "total_activo_no_corriente": {
+            "type": "string",
+            "title": "Total Activo No Corriente"
           },
           "total_activos": {
             "type": "string",
             "title": "Total Activos"
           },
-          "pasivos": {
+          "pasivo_corriente": {
             "items": {
               "$ref": "#/components/schemas/Partida"
             },
             "type": "array",
-            "title": "Pasivos"
+            "title": "Pasivo Corriente"
+          },
+          "total_pasivo_corriente": {
+            "type": "string",
+            "title": "Total Pasivo Corriente"
           },
           "total_pasivos": {
             "type": "string",
             "title": "Total Pasivos"
           },
           "patrimonio": {
-            "type": "string",
+            "items": {
+              "$ref": "#/components/schemas/Partida"
+            },
+            "type": "array",
             "title": "Patrimonio"
           },
-          "activos_por_cada_peso_de_deuda": {
+          "total_patrimonio": {
+            "type": "string",
+            "title": "Total Patrimonio"
+          },
+          "capital_de_trabajo": {
+            "type": "string",
+            "title": "Capital De Trabajo"
+          },
+          "razon_corriente": {
             "anyOf": [
               {
                 "type": "string"
@@ -9614,34 +9958,40 @@
                 "type": "null"
               }
             ],
-            "title": "Activos Por Cada Peso De Deuda"
+            "title": "Razon Corriente"
           },
-          "no_disponible_pct": {
+          "endeudamiento_pct": {
             "type": "string",
-            "title": "No Disponible Pct",
-            "description": "Parte del activo que no es plata hoy"
+            "title": "Endeudamiento Pct"
           }
         },
         "type": "object",
         "required": [
           "fecha",
           "caja_contada",
-          "activos",
+          "activo_corriente",
+          "total_activo_corriente",
+          "activo_no_corriente",
+          "total_activo_no_corriente",
           "total_activos",
-          "pasivos",
+          "pasivo_corriente",
+          "total_pasivo_corriente",
           "total_pasivos",
           "patrimonio",
-          "activos_por_cada_peso_de_deuda",
-          "no_disponible_pct"
+          "total_patrimonio",
+          "capital_de_trabajo",
+          "razon_corriente",
+          "endeudamiento_pct"
         ],
-        "title": "Balance"
+        "title": "Balance",
+        "description": "Estado de situación financiera a la fecha."
       },
       "Base": {
         "properties": {
           "base_mensual": {
             "type": "string",
             "title": "Base Mensual",
-            "description": "Lo que vendería un mes sin temporada"
+            "description": "Clientes × frecuencia × ticket, un mes sin temporada"
           },
           "meses_usados": {
             "type": "integer",
@@ -9676,6 +10026,22 @@
             "type": "string",
             "title": "Dias Con Ventas Por Mes"
           },
+          "tendencia_mensual_pct": {
+            "type": "string",
+            "title": "Tendencia Mensual Pct"
+          },
+          "error_estandar_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Estandar Pct",
+            "description": "Desviación típica de la venta alrededor de su tendencia"
+          },
           "gastos_fijos": {
             "type": "string",
             "title": "Gastos Fijos"
@@ -9684,7 +10050,7 @@
             "type": "string",
             "title": "Gastos Fijos Adicionales"
           },
-          "para_no_perder": {
+          "punto_de_equilibrio": {
             "anyOf": [
               {
                 "type": "string"
@@ -9693,9 +10059,10 @@
                 "type": "null"
               }
             ],
-            "title": "Para No Perder"
+            "title": "Punto De Equilibrio",
+            "description": "Ventas que cubren los gastos"
           },
-          "para_vivir": {
+          "ventas_objetivo": {
             "anyOf": [
               {
                 "type": "string"
@@ -9704,7 +10071,8 @@
                 "type": "null"
               }
             ],
-            "title": "Para Vivir"
+            "title": "Ventas Objetivo",
+            "description": "Ventas que cubren gastos, retiro y reinversión"
           },
           "caja_hoy": {
             "anyOf": [
@@ -9728,6 +10096,13 @@
           },
           "fuente_indices": {
             "$ref": "#/components/schemas/FuenteIndices"
+          },
+          "impulsores": {
+            "items": {
+              "$ref": "#/components/schemas/Impulsor"
+            },
+            "type": "array",
+            "title": "Impulsores"
           },
           "meses": {
             "items": {
@@ -9753,18 +10128,21 @@
           "ventas_por_mes",
           "clientes_por_mes",
           "dias_con_ventas_por_mes",
+          "tendencia_mensual_pct",
+          "error_estandar_pct",
           "gastos_fijos",
           "gastos_fijos_adicionales",
-          "para_no_perder",
-          "para_vivir",
+          "punto_de_equilibrio",
+          "ventas_objetivo",
           "caja_hoy",
           "indices",
           "fuente_indices",
+          "impulsores",
           "meses",
           "suficiente"
         ],
         "title": "Base",
-        "description": "De dónde salen los números: lo que viene del ERP y no se edita aquí."
+        "description": "De dónde salen los números: la historia del ERP y los impulsores vigentes."
       },
       "Body_adjuntos_subir": {
         "properties": {
@@ -10037,7 +10415,7 @@
             "type": "string",
             "title": "Retiro Mensual"
           },
-          "para_vivir": {
+          "ventas_objetivo": {
             "anyOf": [
               {
                 "type": "string"
@@ -10046,7 +10424,7 @@
                 "type": "null"
               }
             ],
-            "title": "Para Vivir"
+            "title": "Ventas Objetivo"
           },
           "meses_que_no_alcanzan": {
             "type": "integer",
@@ -10089,7 +10467,7 @@
         "type": "object",
         "required": [
           "retiro_mensual",
-          "para_vivir",
+          "ventas_objetivo",
           "meses_que_no_alcanzan",
           "caja_al_cerrar",
           "primer_mes_sin_caja",
@@ -10483,6 +10861,17 @@
           "variacion_pct"
         ],
         "title": "Cifra"
+      },
+      "ClaveImpulsor": {
+        "type": "string",
+        "enum": [
+          "CLIENTES",
+          "FRECUENCIA",
+          "TICKET",
+          "MARGEN",
+          "TENDENCIA"
+        ],
+        "title": "ClaveImpulsor"
       },
       "ClienteActualizar": {
         "properties": {
@@ -13337,22 +13726,30 @@
             "type": "integer",
             "title": "Clientes"
           },
-          "ventas_brutas": {
+          "ingresos_brutos": {
             "type": "string",
-            "title": "Ventas Brutas",
+            "title": "Ingresos Brutos",
             "description": "A precio de lista"
           },
-          "descuentos": {
+          "ventas_de_contado": {
             "type": "string",
-            "title": "Descuentos"
+            "title": "Ventas De Contado"
+          },
+          "ventas_a_credito": {
+            "type": "string",
+            "title": "Ventas A Credito"
           },
           "devoluciones": {
             "type": "string",
             "title": "Devoluciones"
           },
-          "ventas_netas": {
+          "descuentos": {
             "type": "string",
-            "title": "Ventas Netas"
+            "title": "Descuentos"
+          },
+          "ingresos_netos": {
+            "type": "string",
+            "title": "Ingresos Netos"
           },
           "costo_de_ventas": {
             "type": "string",
@@ -13366,9 +13763,13 @@
             "type": "string",
             "title": "Margen Bruto Pct"
           },
-          "gastos": {
+          "gastos_de_administracion": {
             "type": "string",
-            "title": "Gastos"
+            "title": "Gastos De Administracion"
+          },
+          "gastos_de_ventas": {
+            "type": "string",
+            "title": "Gastos De Ventas"
           },
           "utilidad_operacional": {
             "type": "string",
@@ -13377,6 +13778,22 @@
           "margen_operacional_pct": {
             "type": "string",
             "title": "Margen Operacional Pct"
+          },
+          "gastos_financieros": {
+            "type": "string",
+            "title": "Gastos Financieros"
+          },
+          "otros_gastos": {
+            "type": "string",
+            "title": "Otros Gastos"
+          },
+          "utilidad_antes_de_impuestos": {
+            "type": "string",
+            "title": "Utilidad Antes De Impuestos"
+          },
+          "margen_neto_pct": {
+            "type": "string",
+            "title": "Margen Neto Pct"
           },
           "por_cobrar_al_cierre": {
             "type": "string",
@@ -13400,22 +13817,29 @@
           "en_curso",
           "numero_ventas",
           "clientes",
-          "ventas_brutas",
-          "descuentos",
+          "ingresos_brutos",
+          "ventas_de_contado",
+          "ventas_a_credito",
           "devoluciones",
-          "ventas_netas",
+          "descuentos",
+          "ingresos_netos",
           "costo_de_ventas",
           "utilidad_bruta",
           "margen_bruto_pct",
-          "gastos",
+          "gastos_de_administracion",
+          "gastos_de_ventas",
           "utilidad_operacional",
           "margen_operacional_pct",
+          "gastos_financieros",
+          "otros_gastos",
+          "utilidad_antes_de_impuestos",
+          "margen_neto_pct",
           "por_cobrar_al_cierre",
           "por_pagar_al_cierre",
           "gastos_por_categoria"
         ],
         "title": "EstadoDeResultados",
-        "description": "La versión formal, la que pide un banco o un contador. Todo sin IVA."
+        "description": "Estado de resultados por función, sin IVA."
       },
       "EstadoDeudor": {
         "type": "string",
@@ -13775,7 +14199,7 @@
           "cartera_lenta": {
             "type": "string",
             "title": "Cartera Lenta",
-            "description": "Lo que se espera más allá, de las que tardan en pagar"
+            "description": "Lo que se espera más allá, de los clientes que tardan en pagar"
           }
         },
         "type": "object",
@@ -14104,6 +14528,9 @@
             "type": "string",
             "title": "Categoria"
           },
+          "seccion": {
+            "$ref": "#/components/schemas/SeccionGasto"
+          },
           "valor": {
             "type": "string",
             "title": "Valor"
@@ -14112,6 +14539,7 @@
         "type": "object",
         "required": [
           "categoria",
+          "seccion",
           "valor"
         ],
         "title": "GastoPorCategoria"
@@ -14287,6 +14715,93 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Impulsor": {
+        "properties": {
+          "clave": {
+            "$ref": "#/components/schemas/ClaveImpulsor"
+          },
+          "calculado": {
+            "type": "string",
+            "title": "Calculado",
+            "description": "Mediana de los últimos 6 meses usados"
+          },
+          "vigente": {
+            "type": "string",
+            "title": "Vigente",
+            "description": "El calculado o el ajuste de la administración"
+          },
+          "minimo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimo"
+          },
+          "mediana": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mediana"
+          },
+          "maximo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximo"
+          },
+          "serie": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Serie",
+            "description": "Un valor por mes usado, del más antiguo al último"
+          },
+          "ajuste": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AjusteVigente"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fuera_de_rango": {
+            "type": "boolean",
+            "title": "Fuera De Rango",
+            "description": "El ajuste está por fuera de lo observado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clave",
+          "calculado",
+          "vigente",
+          "minimo",
+          "mediana",
+          "maximo",
+          "serie",
+          "ajuste",
+          "fuera_de_rango"
+        ],
+        "title": "Impulsor",
+        "description": "Un factor de la venta proyectada, con la evidencia que lo respalda."
       },
       "IndicadorCaja": {
         "properties": {
@@ -15632,32 +16147,46 @@
             "type": "boolean",
             "title": "Proyectado"
           },
-          "cobrado_de_ventas": {
+          "cobros_de_contado": {
             "type": "string",
-            "title": "Cobrado De Ventas"
+            "title": "Cobros De Contado"
           },
-          "abonos_de_cartera": {
+          "cobros_de_cartera": {
             "type": "string",
-            "title": "Abonos De Cartera"
+            "title": "Cobros De Cartera"
           },
           "pagos_a_proveedores": {
             "type": "string",
             "title": "Pagos A Proveedores"
           },
-          "gastos": {
+          "pagos_de_gastos": {
             "type": "string",
-            "title": "Gastos"
+            "title": "Pagos De Gastos"
           },
-          "otros": {
+          "reembolsos_netos": {
             "type": "string",
-            "title": "Otros",
-            "description": "Reembolsos: + de proveedores, − a clientes"
+            "title": "Reembolsos Netos",
+            "description": "+ de proveedores, − a clientes"
           },
-          "flujo_del_mes": {
+          "flujo_de_operacion": {
             "type": "string",
-            "title": "Flujo Del Mes"
+            "title": "Flujo De Operacion"
           },
-          "caja_al_cerrar": {
+          "flujo_de_inversion": {
+            "type": "string",
+            "title": "Flujo De Inversion",
+            "description": "Reinversión en el negocio"
+          },
+          "flujo_de_financiacion": {
+            "type": "string",
+            "title": "Flujo De Financiacion",
+            "description": "Retiros del propietario"
+          },
+          "flujo_neto": {
+            "type": "string",
+            "title": "Flujo Neto"
+          },
+          "efectivo_al_inicio": {
             "anyOf": [
               {
                 "type": "string"
@@ -15666,22 +16195,38 @@
                 "type": "null"
               }
             ],
-            "title": "Caja Al Cerrar"
+            "title": "Efectivo Al Inicio"
+          },
+          "efectivo_al_cierre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Efectivo Al Cierre"
           }
         },
         "type": "object",
         "required": [
           "mes",
           "proyectado",
-          "cobrado_de_ventas",
-          "abonos_de_cartera",
+          "cobros_de_contado",
+          "cobros_de_cartera",
           "pagos_a_proveedores",
-          "gastos",
-          "otros",
-          "flujo_del_mes",
-          "caja_al_cerrar"
+          "pagos_de_gastos",
+          "reembolsos_netos",
+          "flujo_de_operacion",
+          "flujo_de_inversion",
+          "flujo_de_financiacion",
+          "flujo_neto",
+          "efectivo_al_inicio",
+          "efectivo_al_cierre"
         ],
-        "title": "MesDeCaja"
+        "title": "MesDeCaja",
+        "description": "Método directo: operación, inversión y financiación."
       },
       "MesDeRetiro": {
         "properties": {
@@ -15689,9 +16234,9 @@
             "type": "string",
             "title": "Mes"
           },
-          "ganancia_operativa": {
+          "utilidad_operacional": {
             "type": "string",
-            "title": "Ganancia Operativa"
+            "title": "Utilidad Operacional"
           },
           "alcanza": {
             "type": "boolean",
@@ -15712,7 +16257,7 @@
         "type": "object",
         "required": [
           "mes",
-          "ganancia_operativa",
+          "utilidad_operacional",
           "alcanza",
           "caja_al_cierre"
         ],
@@ -15731,6 +16276,10 @@
           "numero_ventas": {
             "type": "integer",
             "title": "Numero Ventas"
+          },
+          "clientes": {
+            "type": "integer",
+            "title": "Clientes"
           },
           "margen_bruto_pct": {
             "type": "string",
@@ -15762,12 +16311,82 @@
           "mes",
           "ventas",
           "numero_ventas",
+          "clientes",
           "margen_bruto_pct",
           "indice",
           "usado",
           "motivo"
         ],
         "title": "MesDelModelo"
+      },
+      "MesEvaluado": {
+        "properties": {
+          "mes": {
+            "type": "string",
+            "title": "Mes"
+          },
+          "proyectado": {
+            "type": "string",
+            "title": "Proyectado"
+          },
+          "conservador": {
+            "type": "string",
+            "title": "Conservador"
+          },
+          "optimista": {
+            "type": "string",
+            "title": "Optimista"
+          },
+          "real": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Real"
+          },
+          "error_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Pct"
+          },
+          "dentro_del_rango": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dentro Del Rango"
+          },
+          "con_ajustes": {
+            "type": "boolean",
+            "title": "Con Ajustes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mes",
+          "proyectado",
+          "conservador",
+          "optimista",
+          "real",
+          "error_pct",
+          "dentro_del_rango",
+          "con_ajustes"
+        ],
+        "title": "MesEvaluado"
       },
       "MesEvolucion": {
         "properties": {
@@ -15928,27 +16547,38 @@
             "type": "string",
             "title": "Indice"
           },
-          "vendido": {
+          "ventas": {
             "type": "string",
-            "title": "Vendido"
+            "title": "Ventas",
+            "description": "Escenario base"
+          },
+          "ventas_conservador": {
+            "type": "string",
+            "title": "Ventas Conservador",
+            "description": "Percentil 10"
+          },
+          "ventas_optimista": {
+            "type": "string",
+            "title": "Ventas Optimista",
+            "description": "Percentil 90"
           },
           "costo": {
             "type": "string",
             "title": "Costo"
           },
-          "ganancia_bruta": {
+          "utilidad_bruta": {
             "type": "string",
-            "title": "Ganancia Bruta"
+            "title": "Utilidad Bruta"
           },
           "gastos": {
             "type": "string",
             "title": "Gastos"
           },
-          "ganancia_operativa": {
+          "utilidad_operacional": {
             "type": "string",
-            "title": "Ganancia Operativa"
+            "title": "Utilidad Operacional"
           },
-          "cubre_vivir_pct": {
+          "cobertura_objetivo_pct": {
             "anyOf": [
               {
                 "type": "string"
@@ -15957,7 +16587,7 @@
                 "type": "null"
               }
             ],
-            "title": "Cubre Vivir Pct"
+            "title": "Cobertura Objetivo Pct"
           },
           "caja_al_cierre": {
             "anyOf": [
@@ -15975,12 +16605,14 @@
         "required": [
           "mes",
           "indice",
-          "vendido",
+          "ventas",
+          "ventas_conservador",
+          "ventas_optimista",
           "costo",
-          "ganancia_bruta",
+          "utilidad_bruta",
           "gastos",
-          "ganancia_operativa",
-          "cubre_vivir_pct",
+          "utilidad_operacional",
+          "cobertura_objetivo_pct",
           "caja_al_cierre"
         ],
         "title": "MesProyectado"
@@ -17425,68 +18057,6 @@
         ],
         "title": "PaquetePedido"
       },
-      "ParaNoPerder": {
-        "properties": {
-          "punto_de_equilibrio": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Punto De Equilibrio"
-          },
-          "vendido": {
-            "type": "string",
-            "title": "Vendido"
-          },
-          "cubierto_pct": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cubierto Pct"
-          },
-          "falta": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Falta"
-          },
-          "ventas_que_faltan": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ventas Que Faltan",
-            "description": "Al ticket promedio del mes"
-          }
-        },
-        "type": "object",
-        "required": [
-          "punto_de_equilibrio",
-          "vendido",
-          "cubierto_pct",
-          "falta",
-          "ventas_que_faltan"
-        ],
-        "title": "ParaNoPerder"
-      },
       "ParticipacionCategoria": {
         "properties": {
           "categoria": {
@@ -17546,7 +18116,16 @@
           },
           "participacion_pct": {
             "type": "string",
-            "title": "Participacion Pct"
+            "title": "Participacion Pct",
+            "description": "Sobre el total de activos"
+          },
+          "detalle": {
+            "items": {
+              "$ref": "#/components/schemas/Subpartida"
+            },
+            "type": "array",
+            "title": "Detalle",
+            "default": []
           }
         },
         "type": "object",
@@ -17683,6 +18262,70 @@
           "diferencia_puntos"
         ],
         "title": "Porcentaje"
+      },
+      "Precision": {
+        "properties": {
+          "prueba_historica": {
+            "items": {
+              "$ref": "#/components/schemas/MesEvaluado"
+            },
+            "type": "array",
+            "title": "Prueba Historica",
+            "description": "Cada mes proyectado solo con los meses anteriores a él"
+          },
+          "precision_historica_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precision Historica Pct"
+          },
+          "cobertura_historica_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cobertura Historica Pct",
+            "description": "Meses que cayeron dentro del rango conservador-optimista"
+          },
+          "registradas": {
+            "items": {
+              "$ref": "#/components/schemas/MesEvaluado"
+            },
+            "type": "array",
+            "title": "Registradas",
+            "description": "Lo proyectado al inicio de cada mes"
+          },
+          "precision_registrada_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precision Registrada Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "prueba_historica",
+          "precision_historica_pct",
+          "cobertura_historica_pct",
+          "registradas",
+          "precision_registrada_pct"
+        ],
+        "title": "Precision",
+        "description": "Qué tan cerca estuvo el modelo de lo que pasó."
       },
       "PresupuestoMes": {
         "properties": {
@@ -18683,13 +19326,6 @@
       },
       "Proyeccion": {
         "properties": {
-          "escenario": {
-            "$ref": "#/components/schemas/Escenario"
-          },
-          "crecimiento_mensual_pct": {
-            "type": "string",
-            "title": "Crecimiento Mensual Pct"
-          },
           "meses": {
             "items": {
               "$ref": "#/components/schemas/MesProyectado"
@@ -18697,48 +19333,49 @@
             "type": "array",
             "title": "Meses"
           },
-          "vendido_total": {
-            "type": "string",
-            "title": "Vendido Total"
+          "escenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ResumenEscenario"
+            },
+            "type": "array",
+            "title": "Escenarios"
           },
-          "ganancia_operativa_total": {
+          "tendencia_mensual_pct": {
             "type": "string",
-            "title": "Ganancia Operativa Total"
-          },
-          "margen_operativo_pct": {
-            "type": "string",
-            "title": "Margen Operativo Pct"
+            "title": "Tendencia Mensual Pct"
           },
           "mes_pico": {
             "type": "string",
             "title": "Mes Pico"
           },
-          "vendido_pico": {
+          "ventas_pico": {
             "type": "string",
-            "title": "Vendido Pico"
+            "title": "Ventas Pico"
           },
           "pico_sobre_normal_pct": {
             "type": "string",
             "title": "Pico Sobre Normal Pct",
             "description": "Cuánto más que un mes normal vende el pico"
           },
-          "meses_que_cubren_vivir": {
+          "meses_que_cubren_objetivo": {
             "type": "integer",
-            "title": "Meses Que Cubren Vivir"
+            "title": "Meses Que Cubren Objetivo"
+          },
+          "suficiente": {
+            "type": "boolean",
+            "title": "Suficiente"
           }
         },
         "type": "object",
         "required": [
-          "escenario",
-          "crecimiento_mensual_pct",
           "meses",
-          "vendido_total",
-          "ganancia_operativa_total",
-          "margen_operativo_pct",
+          "escenarios",
+          "tendencia_mensual_pct",
           "mes_pico",
-          "vendido_pico",
+          "ventas_pico",
           "pico_sobre_normal_pct",
-          "meses_que_cubren_vivir"
+          "meses_que_cubren_objetivo",
+          "suficiente"
         ],
         "title": "Proyeccion"
       },
@@ -18813,7 +19450,7 @@
       },
       "PuntoDeEquilibrio": {
         "properties": {
-          "para_no_perder": {
+          "punto_de_equilibrio": {
             "anyOf": [
               {
                 "type": "string"
@@ -18822,10 +19459,10 @@
                 "type": "null"
               }
             ],
-            "title": "Para No Perder",
+            "title": "Punto De Equilibrio",
             "description": "Un mes normal: solo los gastos"
           },
-          "para_vivir": {
+          "ventas_objetivo": {
             "anyOf": [
               {
                 "type": "string"
@@ -18834,8 +19471,20 @@
                 "type": "null"
               }
             ],
-            "title": "Para Vivir",
+            "title": "Ventas Objetivo",
             "description": "Un mes normal: gastos, retiro y reinversión"
+          },
+          "margen_de_seguridad_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margen De Seguridad Pct",
+            "description": "Cuánto puede caer la venta base antes de llegar al punto de equilibrio"
           },
           "gastos_del_negocio": {
             "type": "string",
@@ -18860,7 +19509,7 @@
             ],
             "title": "Ultimo Mes"
           },
-          "vendido_ultimo_mes": {
+          "ventas_ultimo_mes": {
             "anyOf": [
               {
                 "type": "string"
@@ -18869,15 +19518,15 @@
                 "type": "null"
               }
             ],
-            "title": "Vendido Ultimo Mes"
+            "title": "Ventas Ultimo Mes"
           },
-          "meses_sobre_no_perder": {
+          "meses_sobre_equilibrio": {
             "type": "integer",
-            "title": "Meses Sobre No Perder"
+            "title": "Meses Sobre Equilibrio"
           },
-          "meses_sobre_vivir": {
+          "meses_sobre_objetivo": {
             "type": "integer",
-            "title": "Meses Sobre Vivir"
+            "title": "Meses Sobre Objetivo"
           },
           "meses_revisados": {
             "type": "integer",
@@ -18893,15 +19542,16 @@
         },
         "type": "object",
         "required": [
-          "para_no_perder",
-          "para_vivir",
+          "punto_de_equilibrio",
+          "ventas_objetivo",
+          "margen_de_seguridad_pct",
           "gastos_del_negocio",
           "retiro_y_reinversion",
           "margen_bruto_pct",
           "ultimo_mes",
-          "vendido_ultimo_mes",
-          "meses_sobre_no_perder",
-          "meses_sobre_vivir",
+          "ventas_ultimo_mes",
+          "meses_sobre_equilibrio",
+          "meses_sobre_objetivo",
           "meses_revisados",
           "proximos_12"
         ],
@@ -19738,10 +20388,10 @@
           "cartera": {
             "$ref": "#/components/schemas/IndicadorCartera"
           },
-          "para_no_perder": {
+          "equilibrio": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/ParaNoPerder"
+                "$ref": "#/components/schemas/AvanceEquilibrio"
               },
               {
                 "type": "null"
@@ -19761,7 +20411,7 @@
           "caja",
           "margen",
           "cartera",
-          "para_no_perder",
+          "equilibrio",
           "meta"
         ],
         "title": "Resumen"
@@ -19879,6 +20529,33 @@
           "vendido_a_credito"
         ],
         "title": "ResumenDelMes"
+      },
+      "ResumenEscenario": {
+        "properties": {
+          "escenario": {
+            "$ref": "#/components/schemas/Escenario"
+          },
+          "ventas": {
+            "type": "string",
+            "title": "Ventas"
+          },
+          "utilidad_operacional": {
+            "type": "string",
+            "title": "Utilidad Operacional"
+          },
+          "margen_operacional_pct": {
+            "type": "string",
+            "title": "Margen Operacional Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "escenario",
+          "ventas",
+          "utilidad_operacional",
+          "margen_operacional_pct"
+        ],
+        "title": "ResumenEscenario"
       },
       "ResumenGastos": {
         "properties": {
@@ -20271,6 +20948,16 @@
         ],
         "title": "SaldoProveedor"
       },
+      "SeccionGasto": {
+        "type": "string",
+        "enum": [
+          "ADMINISTRACION",
+          "VENTAS",
+          "FINANCIEROS",
+          "OTROS"
+        ],
+        "title": "SeccionGasto"
+      },
       "SedeSalida": {
         "properties": {
           "id": {
@@ -20441,6 +21128,24 @@
         ],
         "title": "SolicitudRecuperacion"
       },
+      "Subpartida": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "valor": {
+            "type": "string",
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "valor"
+        ],
+        "title": "Subpartida"
+      },
       "Sugerencia": {
         "properties": {
           "variante_id": {
@@ -20550,18 +21255,6 @@
       },
       "Supuestos": {
         "properties": {
-          "crecimiento_conservador_pct": {
-            "type": "string",
-            "title": "Crecimiento Conservador Pct"
-          },
-          "crecimiento_base_pct": {
-            "type": "string",
-            "title": "Crecimiento Base Pct"
-          },
-          "crecimiento_optimista_pct": {
-            "type": "string",
-            "title": "Crecimiento Optimista Pct"
-          },
           "retiro_mensual": {
             "type": "string",
             "title": "Retiro Mensual"
@@ -20600,67 +21293,17 @@
         },
         "type": "object",
         "required": [
-          "crecimiento_conservador_pct",
-          "crecimiento_base_pct",
-          "crecimiento_optimista_pct",
           "retiro_mensual",
           "reinversion_mensual",
           "gastos_fijos_adicionales",
           "caja_contada",
           "caja_contada_el"
         ],
-        "title": "Supuestos"
+        "title": "Supuestos",
+        "description": "Decisiones de la administración: no se estiman con los datos, se deciden."
       },
       "SupuestosActualizar": {
         "properties": {
-          "crecimiento_conservador_pct": {
-            "anyOf": [
-              {
-                "type": "number",
-                "maximum": 10.0,
-                "minimum": -10.0
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Crecimiento Conservador Pct"
-          },
-          "crecimiento_base_pct": {
-            "anyOf": [
-              {
-                "type": "number",
-                "maximum": 10.0,
-                "minimum": -10.0
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Crecimiento Base Pct"
-          },
-          "crecimiento_optimista_pct": {
-            "anyOf": [
-              {
-                "type": "number",
-                "maximum": 10.0,
-                "minimum": -10.0
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Crecimiento Optimista Pct"
-          },
           "retiro_mensual": {
             "anyOf": [
               {
@@ -22286,28 +22929,28 @@
             "type": "string",
             "title": "Indice"
           },
-          "minimo": {
+          "punto_de_equilibrio": {
             "type": "string",
-            "title": "Minimo",
-            "description": "Para no perder ese mes, según su temporada"
+            "title": "Punto De Equilibrio",
+            "description": "Ventas que cubren los gastos ese mes"
           },
-          "meta": {
+          "ventas_objetivo": {
             "type": "string",
-            "title": "Meta",
-            "description": "Para vivir de esto ese mes"
+            "title": "Ventas Objetivo",
+            "description": "Cubren gastos, retiro y reinversión"
           },
-          "con_colchon": {
+          "con_margen_de_seguridad": {
             "type": "string",
-            "title": "Con Colchon"
+            "title": "Con Margen De Seguridad"
           }
         },
         "type": "object",
         "required": [
           "mes",
           "indice",
-          "minimo",
-          "meta",
-          "con_colchon"
+          "punto_de_equilibrio",
+          "ventas_objetivo",
+          "con_margen_de_seguridad"
         ],
         "title": "MetaDelMes"
       },

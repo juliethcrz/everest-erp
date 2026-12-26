@@ -6,16 +6,24 @@
  */
 import type { Partida } from "./partida";
 
+/**
+ * Estado de situación financiera a la fecha.
+ */
 export interface Balance {
   fecha: string;
-  /** Sin contar la caja, el activo queda incompleto */
+  /** Sin contar la caja, el efectivo queda en cero */
   caja_contada: boolean;
-  activos: Partida[];
+  activo_corriente: Partida[];
+  total_activo_corriente: string;
+  activo_no_corriente: Partida[];
+  total_activo_no_corriente: string;
   total_activos: string;
-  pasivos: Partida[];
+  pasivo_corriente: Partida[];
+  total_pasivo_corriente: string;
   total_pasivos: string;
-  patrimonio: string;
-  activos_por_cada_peso_de_deuda: string | null;
-  /** Parte del activo que no es plata hoy */
-  no_disponible_pct: string;
+  patrimonio: Partida[];
+  total_patrimonio: string;
+  capital_de_trabajo: string;
+  razon_corriente: string | null;
+  endeudamiento_pct: string;
 }

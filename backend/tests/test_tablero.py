@@ -46,7 +46,7 @@ def test_sin_permiso_de_costos_no_hay_margen(
     resumen = _get(cliente, encabezados("dashboard.ver"), "resumen")
 
     assert resumen["margen"] is None
-    assert resumen["para_no_perder"] is None
+    assert resumen["equilibrio"] is None
 
 
 def test_mapa_de_ventas_por_territorio(

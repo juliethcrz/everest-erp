@@ -442,9 +442,7 @@ def cupos(sesion: Session, perfil: PerfilDeRiesgo) -> list[CupoSugerido]:
 def capacidad_de_retiro(sesion: Session, retiro: Decimal) -> CapacidadDeRetiro:
     datos = modelo.base(sesion)
     supuestos = modelo.supuestos(sesion)
-    meses = modelo.proyectar(
-        datos, supuestos.crecimiento_base_pct, retiro, supuestos.reinversion_mensual
-    )
+    meses = modelo.proyectar(datos, retiro, supuestos.reinversion_mensual)
     necesita = retiro + supuestos.reinversion_mensual
     primer_rojo = next(
         (m.mes for m in meses if m.caja_al_cierre is not None and m.caja_al_cierre < 0), None
@@ -452,18 +450,18 @@ def capacidad_de_retiro(sesion: Session, retiro: Decimal) -> CapacidadDeRetiro:
     fijos = datos.gastos_fijos + datos.gastos_fijos_adicionales
     return CapacidadDeRetiro(
         retiro_mensual=retiro,
-        para_vivir=modelo.venta_necesaria(
+        ventas_objetivo=modelo.venta_necesaria(
             fijos + necesita, datos.margen_bruto_pct, datos.proporcion_sin_iva
         ),
-        meses_que_no_alcanzan=sum(1 for m in meses if m.ganancia_operativa < necesita),
+        meses_que_no_alcanzan=sum(1 for m in meses if m.utilidad_operacional < necesita),
         caja_al_cerrar=meses[-1].caja_al_cierre if meses else None,
         primer_mes_sin_caja=primer_rojo,
         falta_contar_caja=datos.caja_hoy is None,
         meses=[
             MesDeRetiro(
                 mes=m.mes,
-                ganancia_operativa=m.ganancia_operativa,
-                alcanza=m.ganancia_operativa >= necesita,
+                utilidad_operacional=m.utilidad_operacional,
+                alcanza=m.utilidad_operacional >= necesita,
                 caja_al_cierre=m.caja_al_cierre,
             )
             for m in meses

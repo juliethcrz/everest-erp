@@ -57,6 +57,14 @@ catálogo de requisitos del proyecto.
   llegan, vuelven y se van, grupos con qué hacer, permanencia por mes de llegada y valor de
   cada cliente; dónde se vende y pueblos cercanos sin ventas; medios de pago, fiado y qué
   tan rápido pagan.
+- Pantalla de Proyecciones: modelo por impulsores (clientes compradores, compras por cliente,
+  ticket promedio, margen y tendencia) con su rango observado; ajustes con justificación
+  auditada; escenarios conservador y optimista del intervalo de predicción (percentiles 10 y
+  90); prueba histórica y registro mensual de la precisión del modelo (ADR 017).
+- Estados financieros con estructura NIIF para las Pymes: estado de resultados por función
+  con detalle por mes, estado de situación financiera con partidas corrientes y no corrientes,
+  e indicadores de liquidez; estado de flujos de efectivo por el método directo, con meses
+  reales y proyectados.
 - Pantalla de Inteligencia de negocio: plan de acción con recomendaciones priorizadas,
   gestión de cobro ordenada por probabilidad de pago, reactivación de clientes inactivos y
   seguimiento de cambios de precio; simulación de escenarios con ocho simuladores (clientes
@@ -109,6 +117,10 @@ catálogo de requisitos del proyecto.
   `financiacion`, y `cobro-prioritario` y `clientes-inactivos`; campos y enumeraciones
   equivalentes (`inventario_inmovilizado`, `vendido_a_credito`, `credito_pendiente`,
   `VIABLE`, `PerfilDeRiesgo`, `EstadoRotacion` ALTA/MEDIA/BAJA/SIN_ROTACION…).
+- Los escenarios de proyección dejan de ser porcentajes fijos de crecimiento: los campos
+  `crecimiento_*_pct` se eliminan de los supuestos.
+- Nombres contables en la API de proyecciones, el tablero y la capacidad de retiro:
+  `punto_de_equilibrio`, `ventas_objetivo`, `utilidad_operacional`, `margen_de_seguridad`.
 - Los enlaces de alertas y recomendaciones apuntan a pantallas existentes (antes algunos
   llevaban a rutas sin pantalla, como `/catalogo` o `/clientes/{id}`).
 - El menú muestra Estadísticas, Inteligencia y Proyecciones solo a quien además puede ver

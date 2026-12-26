@@ -8,11 +8,14 @@ from everest_api.modulos.auth.dependencias import SesionBD, requiere_permiso
 from everest_api.modulos.auth.esquemas import UsuarioActual
 from everest_api.modulos.proyecciones import estados, modelo
 from everest_api.modulos.proyecciones.esquemas import (
+    AjusteImpulsorCrear,
+    AjusteImpulsorHistorial,
     Balance,
     Base,
-    Escenario,
+    ClaveImpulsor,
     EstadosDeResultados,
     FlujoDeCajaMensual,
+    Precision,
     Proyeccion,
     PuntoDeEquilibrio,
     Supuestos,
@@ -43,9 +46,33 @@ def guardar_supuestos(datos: SupuestosActualizar, sesion: SesionBD, actor: Puede
     return modelo.guardar_supuestos(sesion, datos, actor)
 
 
-@router.get("/escenarios/{escenario}")
-def escenario(escenario: Escenario, sesion: SesionBD, _: PuedeVer) -> Proyeccion:
-    return estados.proyeccion(sesion, escenario)
+@router.put("/impulsores/{clave}")
+def ajustar_impulsor(
+    clave: ClaveImpulsor, datos: AjusteImpulsorCrear, sesion: SesionBD, actor: PuedeVer
+) -> Base:
+    """Fija un impulsor a mano, con su justificación. Reemplaza el ajuste anterior."""
+    return modelo.ajustar_impulsor(sesion, clave, datos, actor)
+
+
+@router.delete("/impulsores/{clave}")
+def restablecer_impulsor(clave: ClaveImpulsor, sesion: SesionBD, actor: PuedeVer) -> Base:
+    """Vuelve al valor calculado con los datos. El ajuste queda en el historial."""
+    return modelo.restablecer_impulsor(sesion, clave, actor)
+
+
+@router.get("/impulsores/historial")
+def historial_ajustes(sesion: SesionBD, _: PuedeVer) -> list[AjusteImpulsorHistorial]:
+    return modelo.historial_ajustes(sesion)
+
+
+@router.get("/proyeccion")
+def proyeccion(sesion: SesionBD, _: PuedeVer) -> Proyeccion:
+    return estados.proyeccion(sesion)
+
+
+@router.get("/precision")
+def precision(sesion: SesionBD, _: PuedeVer) -> Precision:
+    return modelo.precision(sesion)
 
 
 @router.get("/estado-de-resultados")

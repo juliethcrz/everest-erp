@@ -132,14 +132,14 @@ class CupoSugerido(BaseModel):
 # 6 -------------------------------------------------------------------------------
 class MesDeRetiro(BaseModel):
     mes: str
-    ganancia_operativa: Decimal
+    utilidad_operacional: Decimal
     alcanza: bool
     caja_al_cierre: Decimal | None
 
 
 class CapacidadDeRetiro(BaseModel):
     retiro_mensual: Decimal
-    para_vivir: Decimal | None
+    ventas_objetivo: Decimal | None
     meses_que_no_alcanzan: int
     caja_al_cerrar: Decimal | None
     primer_mes_sin_caja: str | None

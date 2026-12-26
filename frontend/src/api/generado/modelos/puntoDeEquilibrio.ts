@@ -8,16 +8,18 @@ import type { EverestApiModulosProyeccionesEsquemasMetaDelMes } from "./everestA
 
 export interface PuntoDeEquilibrio {
   /** Un mes normal: solo los gastos */
-  para_no_perder: string | null;
+  punto_de_equilibrio: string | null;
   /** Un mes normal: gastos, retiro y reinversión */
-  para_vivir: string | null;
+  ventas_objetivo: string | null;
+  /** Cuánto puede caer la venta base antes de llegar al punto de equilibrio */
+  margen_de_seguridad_pct: string | null;
   gastos_del_negocio: string;
   retiro_y_reinversion: string;
   margen_bruto_pct: string;
   ultimo_mes: string | null;
-  vendido_ultimo_mes: string | null;
-  meses_sobre_no_perder: number;
-  meses_sobre_vivir: number;
+  ventas_ultimo_mes: string | null;
+  meses_sobre_equilibrio: number;
+  meses_sobre_objetivo: number;
   meses_revisados: number;
   proximos_12: EverestApiModulosProyeccionesEsquemasMetaDelMes[];
 }

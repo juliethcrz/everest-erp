@@ -148,8 +148,14 @@ def test_la_base_descarta_el_primer_mes_a_medias(
     assert meses[hace_3.strftime("%Y-%m")]["motivo"].startswith("Primer mes de operación")
     assert hoy.strftime("%Y-%m") not in meses
     assert base["meses_usados"] == 2
-    indices = INDICES_TEXTILES[hace_2.month - 1] + INDICES_TEXTILES[hace_1.month - 1]
-    assert Decimal(base["base_mensual"]) == (Decimal(3_000_000) / indices).quantize(Decimal(1))
+    # Un mes normal: clientes sin temporada × compras por cliente × ticket, cada uno la
+    # mediana de los meses usados
+    vigente = {i["clave"]: Decimal(i["vigente"]) for i in base["impulsores"]}
+    assert vigente["TICKET"] == 1_500_000
+    assert vigente["FRECUENCIA"] == 1
+    clientes = (1 / INDICES_TEXTILES[hace_2.month - 1] + 1 / INDICES_TEXTILES[hace_1.month - 1]) / 2
+    assert vigente["CLIENTES"] == clientes.quantize(Decimal("0.1"))
+    assert Decimal(base["base_mensual"]) == vigente["CLIENTES"] * 1_500_000
     assert base["margen_bruto_pct"] == "50.0"
     assert base["fuente_indices"] == "TEXTIL_PRECARGADO"
     assert base["suficiente"] is False
@@ -166,7 +172,7 @@ def test_caja_contada_y_proyeccion_de_doce_meses(
     ).json()
 
     base = _get(cliente, cabecera, "/api/proyecciones/base")
-    meses = _get(cliente, cabecera, "/api/proyecciones/escenarios/BASE")["meses"]
+    meses = _get(cliente, cabecera, "/api/proyecciones/proyeccion")["meses"]
 
     assert guardado["caja_contada_el"] == datetime.now(BOGOTA).date().isoformat()
     assert base["caja_hoy"] == "2000000.00"
@@ -179,7 +185,7 @@ def test_caja_contada_y_proyeccion_de_doce_meses(
 def test_supuestos_fuera_de_rango(cliente: TestClient, encabezados: Encabezados) -> None:
     respuesta = cliente.patch(
         "/api/proyecciones/supuestos",
-        json={"crecimiento_base_pct": "50"},
+        json={"retiro_mensual": "-5"},
         headers=encabezados(*DUENA),
     )
 

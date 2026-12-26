@@ -4,9 +4,12 @@
  * Everest ERP
  * OpenAPI spec version: 0.5.0
  */
+import type { Subpartida } from "./subpartida";
 
 export interface Partida {
   nombre: string;
   valor: string;
+  /** Sobre el total de activos */
   participacion_pct: string;
+  detalle?: Subpartida[];
 }

@@ -112,13 +112,13 @@ export function Indicadores({ resumen, historial, flujo }: Props) {
         }}
         avance={pendiente > 0 ? (enMora / pendiente) * 100 : 0}
       />
-      <ParaNoPerder resumen={resumen} serie={serieAcumulada} />
+      <AvanceDelEquilibrio resumen={resumen} serie={serieAcumulada} />
     </div>
   );
 }
 
-function ParaNoPerder({ resumen, serie }: { resumen: Resumen; serie: number[] }) {
-  const pnp = resumen.para_no_perder;
+function AvanceDelEquilibrio({ resumen, serie }: { resumen: Resumen; serie: number[] }) {
+  const pnp = resumen.equilibrio;
   const comun = { titulo: "Punto de equilibrio", Icono: Target, tono: "turquesa" as const };
   if (!pnp || pnp.punto_de_equilibrio === null) {
     return (

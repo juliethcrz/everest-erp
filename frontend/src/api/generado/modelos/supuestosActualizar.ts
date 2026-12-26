@@ -6,9 +6,6 @@
  */
 
 export interface SupuestosActualizar {
-  crecimiento_conservador_pct?: number | string | null;
-  crecimiento_base_pct?: number | string | null;
-  crecimiento_optimista_pct?: number | string | null;
   retiro_mensual?: number | string | null;
   reinversion_mensual?: number | string | null;
   gastos_fijos_adicionales?: number | string | null;

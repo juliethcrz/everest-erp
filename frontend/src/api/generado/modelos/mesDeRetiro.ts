@@ -7,7 +7,7 @@
 
 export interface MesDeRetiro {
   mes: string;
-  ganancia_operativa: string;
+  utilidad_operacional: string;
   alcanza: boolean;
   caja_al_cierre: string | null;
 }

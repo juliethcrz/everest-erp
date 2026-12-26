@@ -20,3 +20,4 @@ Cada archivo documenta una decisión: el contexto, lo que se eligió, sus consec
 | [014](014-componentes-shadcn.md) | Componentes de pantalla con shadcn/ui sobre Tailwind |
 | [015](015-graficas-echarts.md) | Gráficas y mapas con Apache ECharts |
 | [016](016-rutas-tanstack-router.md) | Rutas con TanStack Router y datos con TanStack Query |
+| [017](017-proyeccion-por-impulsores.md) | Proyección por impulsores con escenarios estadísticos |

@@ -5,9 +5,9 @@
  * OpenAPI spec version: 0.5.0
  */
 
-export interface ParaNoPerder {
+export interface AvanceEquilibrio {
   punto_de_equilibrio: string | null;
-  vendido: string;
+  ventas: string;
   cubierto_pct: string | null;
   falta: string | null;
   /** Al ticket promedio del mes */

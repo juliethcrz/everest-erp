@@ -21,12 +21,15 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AjusteImpulsorCrear,
+  AjusteImpulsorHistorial,
   Balance,
   Base,
-  Escenario,
+  ClaveImpulsor,
   EstadosDeResultados,
   FlujoDeCajaMensual,
   HTTPValidationError,
+  Precision,
   Proyeccion,
   ProyeccionesEstadoDeResultadosParams,
   ProyeccionesFlujoDeCajaParams,
@@ -436,81 +439,259 @@ export const useProyeccionesGuardarSupuestos = <TError = HTTPValidationError, TC
 > => {
   return useMutation(getProyeccionesGuardarSupuestosMutationOptions(options), queryClient);
 };
-export const getProyeccionesEscenarioUrl = (escenario: Escenario) => {
-  return `/api/proyecciones/escenarios/${escenario}`;
+export const getProyeccionesAjustarImpulsorUrl = (clave: ClaveImpulsor) => {
+  return `/api/proyecciones/impulsores/${clave}`;
 };
 
 /**
- * @summary Escenario
+ * Fija un impulsor a mano, con su justificación. Reemplaza el ajuste anterior.
+ * @summary Ajustar Impulsor
  */
-export const proyeccionesEscenario = async (
-  escenario: Escenario,
+export const proyeccionesAjustarImpulsor = async (
+  clave: ClaveImpulsor,
+  ajusteImpulsorCrear: AjusteImpulsorCrear,
   options?: Parameters<typeof pedir>[1],
-): Promise<Proyeccion> => {
-  return pedir<Proyeccion>(getProyeccionesEscenarioUrl(escenario), {
+): Promise<Base> => {
+  return pedir<Base>(getProyeccionesAjustarImpulsorUrl(clave), {
+    ...options,
+    method: "PUT",
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
+    body: JSON.stringify(ajusteImpulsorCrear),
+  });
+};
+
+export const getProyeccionesAjustarImpulsorMutationKey = () =>
+  ["proyeccionesAjustarImpulsor"] as const;
+
+export const getProyeccionesAjustarImpulsorMutationOptions = <
+  TError = HTTPValidationError,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof proyeccionesAjustarImpulsor>>,
+    TError,
+    ProyeccionesAjustarImpulsorMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof pedir>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof proyeccionesAjustarImpulsor>>,
+  TError,
+  ProyeccionesAjustarImpulsorMutationVariables,
+  TContext
+> => {
+  const mutationKey = getProyeccionesAjustarImpulsorMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof proyeccionesAjustarImpulsor>>,
+    ProyeccionesAjustarImpulsorMutationVariables
+  > = (props) => {
+    const { clave, data } = props ?? {};
+
+    return proyeccionesAjustarImpulsor(clave, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ProyeccionesAjustarImpulsorMutationResult = NonNullable<
+  Awaited<ReturnType<typeof proyeccionesAjustarImpulsor>>
+>;
+export type ProyeccionesAjustarImpulsorMutationBody = AjusteImpulsorCrear;
+export type ProyeccionesAjustarImpulsorMutationError = HTTPValidationError;
+export type ProyeccionesAjustarImpulsorMutationVariables = {
+  clave: ClaveImpulsor;
+  data: AjusteImpulsorCrear;
+};
+
+/**
+ * Fija un impulsor a mano, con su justificación. Reemplaza el ajuste anterior.
+ * @summary Ajustar Impulsor
+ */
+export const useProyeccionesAjustarImpulsor = <TError = HTTPValidationError, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof proyeccionesAjustarImpulsor>>,
+      TError,
+      ProyeccionesAjustarImpulsorMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof proyeccionesAjustarImpulsor>>,
+  TError,
+  ProyeccionesAjustarImpulsorMutationVariables,
+  TContext
+> => {
+  return useMutation(getProyeccionesAjustarImpulsorMutationOptions(options), queryClient);
+};
+export const getProyeccionesRestablecerImpulsorUrl = (clave: ClaveImpulsor) => {
+  return `/api/proyecciones/impulsores/${clave}`;
+};
+
+/**
+ * Vuelve al valor calculado con los datos. El ajuste queda en el historial.
+ * @summary Restablecer Impulsor
+ */
+export const proyeccionesRestablecerImpulsor = async (
+  clave: ClaveImpulsor,
+  options?: Parameters<typeof pedir>[1],
+): Promise<Base> => {
+  return pedir<Base>(getProyeccionesRestablecerImpulsorUrl(clave), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getProyeccionesRestablecerImpulsorMutationKey = () =>
+  ["proyeccionesRestablecerImpulsor"] as const;
+
+export const getProyeccionesRestablecerImpulsorMutationOptions = <
+  TError = HTTPValidationError,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof proyeccionesRestablecerImpulsor>>,
+    TError,
+    ProyeccionesRestablecerImpulsorMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof pedir>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof proyeccionesRestablecerImpulsor>>,
+  TError,
+  ProyeccionesRestablecerImpulsorMutationVariables,
+  TContext
+> => {
+  const mutationKey = getProyeccionesRestablecerImpulsorMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof proyeccionesRestablecerImpulsor>>,
+    ProyeccionesRestablecerImpulsorMutationVariables
+  > = (props) => {
+    const { clave } = props ?? {};
+
+    return proyeccionesRestablecerImpulsor(clave, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ProyeccionesRestablecerImpulsorMutationResult = NonNullable<
+  Awaited<ReturnType<typeof proyeccionesRestablecerImpulsor>>
+>;
+
+export type ProyeccionesRestablecerImpulsorMutationError = HTTPValidationError;
+export type ProyeccionesRestablecerImpulsorMutationVariables = { clave: ClaveImpulsor };
+
+/**
+ * Vuelve al valor calculado con los datos. El ajuste queda en el historial.
+ * @summary Restablecer Impulsor
+ */
+export const useProyeccionesRestablecerImpulsor = <
+  TError = HTTPValidationError,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof proyeccionesRestablecerImpulsor>>,
+      TError,
+      ProyeccionesRestablecerImpulsorMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof proyeccionesRestablecerImpulsor>>,
+  TError,
+  ProyeccionesRestablecerImpulsorMutationVariables,
+  TContext
+> => {
+  return useMutation(getProyeccionesRestablecerImpulsorMutationOptions(options), queryClient);
+};
+export const getProyeccionesHistorialAjustesUrl = () => {
+  return `/api/proyecciones/impulsores/historial`;
+};
+
+/**
+ * @summary Historial Ajustes
+ */
+export const proyeccionesHistorialAjustes = async (
+  options?: Parameters<typeof pedir>[1],
+): Promise<AjusteImpulsorHistorial[]> => {
+  return pedir<AjusteImpulsorHistorial[]>(getProyeccionesHistorialAjustesUrl(), {
     ...options,
     method: "GET",
   });
 };
 
-export const getProyeccionesEscenarioQueryKey = (escenario: Escenario) => {
-  const queryKey = [`/api/proyecciones/escenarios/${escenario}`] as const;
+export const getProyeccionesHistorialAjustesQueryKey = () => {
+  const queryKey = [`/api/proyecciones/impulsores/historial`] as const;
   return queryKey as DataTag<
     typeof queryKey,
-    Awaited<ReturnType<typeof proyeccionesEscenario>>,
-    HTTPValidationError
+    Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>,
+    unknown
   >;
 };
 
-export const getProyeccionesEscenarioQueryOptions = <
-  TData = Awaited<ReturnType<typeof proyeccionesEscenario>>,
-  TError = HTTPValidationError,
->(
-  escenario: Escenario,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesEscenario>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof pedir>;
-  },
-) => {
+export const getProyeccionesHistorialAjustesQueryOptions = <
+  TData = Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof pedir>;
+}) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getProyeccionesEscenarioQueryKey(escenario);
+  const queryKey = queryOptions?.queryKey ?? getProyeccionesHistorialAjustesQueryKey();
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof proyeccionesEscenario>>> = ({ signal }) =>
-    proyeccionesEscenario(escenario, { signal, ...requestOptions });
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>> = ({
+    signal,
+  }) => proyeccionesHistorialAjustes({ signal, ...requestOptions });
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: escenario !== null && escenario !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof proyeccionesEscenario>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesEscenario>>, TError>;
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>,
+    TError,
+    TData
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>, TError>;
   };
 };
 
-export type ProyeccionesEscenarioQueryResult = NonNullable<
-  Awaited<ReturnType<typeof proyeccionesEscenario>>
+export type ProyeccionesHistorialAjustesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>
 >;
-export type ProyeccionesEscenarioQueryError = HTTPValidationError;
+export type ProyeccionesHistorialAjustesQueryError = unknown;
 
-/** @summary Escenario */
-export function useProyeccionesEscenario<
-  TData = Awaited<ReturnType<typeof proyeccionesEscenario>>,
-  TError = HTTPValidationError,
+/** @summary Historial Ajustes */
+export function useProyeccionesHistorialAjustes<
+  TData = Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>,
+  TError = unknown,
 >(
-  escenario: Escenario,
   options: {
     query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesEscenario>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>, TError, TData>
     > &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof proyeccionesEscenario>>,
+          Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>,
           TError,
-          Awaited<ReturnType<typeof proyeccionesEscenario>>
+          Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>
         >,
         "initialData"
       >;
@@ -518,23 +699,22 @@ export function useProyeccionesEscenario<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesEscenario>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>, TError>;
 };
-/** @summary Escenario */
-export function useProyeccionesEscenario<
-  TData = Awaited<ReturnType<typeof proyeccionesEscenario>>,
-  TError = HTTPValidationError,
+/** @summary Historial Ajustes */
+export function useProyeccionesHistorialAjustes<
+  TData = Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>,
+  TError = unknown,
 >(
-  escenario: Escenario,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesEscenario>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>, TError, TData>
     > &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof proyeccionesEscenario>>,
+          Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>,
           TError,
-          Awaited<ReturnType<typeof proyeccionesEscenario>>
+          Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>
         >,
         "initialData"
       >;
@@ -542,44 +722,318 @@ export function useProyeccionesEscenario<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesEscenario>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>, TError>;
 };
-/** @summary Escenario */
-export function useProyeccionesEscenario<
-  TData = Awaited<ReturnType<typeof proyeccionesEscenario>>,
-  TError = HTTPValidationError,
+/** @summary Historial Ajustes */
+export function useProyeccionesHistorialAjustes<
+  TData = Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>,
+  TError = unknown,
 >(
-  escenario: Escenario,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesEscenario>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesEscenario>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>, TError>;
 };
-/** @summary Escenario */
-export function useProyeccionesEscenario<
-  TData = Awaited<ReturnType<typeof proyeccionesEscenario>>,
-  TError = HTTPValidationError,
+/** @summary Historial Ajustes */
+export function useProyeccionesHistorialAjustes<
+  TData = Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>,
+  TError = unknown,
 >(
-  escenario: Escenario,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesEscenario>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>, TError, TData>
     >;
     request?: SecondParameter<typeof pedir>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesEscenario>>, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>, TError>;
 } {
-  const queryOptions = getProyeccionesEscenarioQueryOptions(escenario, options);
+  const queryOptions = getProyeccionesHistorialAjustesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesEscenario>>, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesHistorialAjustes>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getProyeccionesProyeccionUrl = () => {
+  return `/api/proyecciones/proyeccion`;
+};
+
+/**
+ * @summary Proyeccion
+ */
+export const proyeccionesProyeccion = async (
+  options?: Parameters<typeof pedir>[1],
+): Promise<Proyeccion> => {
+  return pedir<Proyeccion>(getProyeccionesProyeccionUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getProyeccionesProyeccionQueryKey = () => {
+  const queryKey = [`/api/proyecciones/proyeccion`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof proyeccionesProyeccion>>,
+    unknown
+  >;
+};
+
+export const getProyeccionesProyeccionQueryOptions = <
+  TData = Awaited<ReturnType<typeof proyeccionesProyeccion>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof proyeccionesProyeccion>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof pedir>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getProyeccionesProyeccionQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof proyeccionesProyeccion>>> = ({ signal }) =>
+    proyeccionesProyeccion({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof proyeccionesProyeccion>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesProyeccion>>, TError> };
+};
+
+export type ProyeccionesProyeccionQueryResult = NonNullable<
+  Awaited<ReturnType<typeof proyeccionesProyeccion>>
+>;
+export type ProyeccionesProyeccionQueryError = unknown;
+
+/** @summary Proyeccion */
+export function useProyeccionesProyeccion<
+  TData = Awaited<ReturnType<typeof proyeccionesProyeccion>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesProyeccion>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof proyeccionesProyeccion>>,
+          TError,
+          Awaited<ReturnType<typeof proyeccionesProyeccion>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesProyeccion>>, TError>;
+};
+/** @summary Proyeccion */
+export function useProyeccionesProyeccion<
+  TData = Awaited<ReturnType<typeof proyeccionesProyeccion>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesProyeccion>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof proyeccionesProyeccion>>,
+          TError,
+          Awaited<ReturnType<typeof proyeccionesProyeccion>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesProyeccion>>, TError>;
+};
+/** @summary Proyeccion */
+export function useProyeccionesProyeccion<
+  TData = Awaited<ReturnType<typeof proyeccionesProyeccion>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesProyeccion>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesProyeccion>>, TError>;
+};
+/** @summary Proyeccion */
+export function useProyeccionesProyeccion<
+  TData = Awaited<ReturnType<typeof proyeccionesProyeccion>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesProyeccion>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesProyeccion>>, TError>;
+} {
+  const queryOptions = getProyeccionesProyeccionQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesProyeccion>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getProyeccionesPrecisionUrl = () => {
+  return `/api/proyecciones/precision`;
+};
+
+/**
+ * @summary Precision
+ */
+export const proyeccionesPrecision = async (
+  options?: Parameters<typeof pedir>[1],
+): Promise<Precision> => {
+  return pedir<Precision>(getProyeccionesPrecisionUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getProyeccionesPrecisionQueryKey = () => {
+  const queryKey = [`/api/proyecciones/precision`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof proyeccionesPrecision>>,
+    unknown
+  >;
+};
+
+export const getProyeccionesPrecisionQueryOptions = <
+  TData = Awaited<ReturnType<typeof proyeccionesPrecision>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof proyeccionesPrecision>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof pedir>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getProyeccionesPrecisionQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof proyeccionesPrecision>>> = ({ signal }) =>
+    proyeccionesPrecision({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof proyeccionesPrecision>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesPrecision>>, TError> };
+};
+
+export type ProyeccionesPrecisionQueryResult = NonNullable<
+  Awaited<ReturnType<typeof proyeccionesPrecision>>
+>;
+export type ProyeccionesPrecisionQueryError = unknown;
+
+/** @summary Precision */
+export function useProyeccionesPrecision<
+  TData = Awaited<ReturnType<typeof proyeccionesPrecision>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesPrecision>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof proyeccionesPrecision>>,
+          TError,
+          Awaited<ReturnType<typeof proyeccionesPrecision>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesPrecision>>, TError>;
+};
+/** @summary Precision */
+export function useProyeccionesPrecision<
+  TData = Awaited<ReturnType<typeof proyeccionesPrecision>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesPrecision>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof proyeccionesPrecision>>,
+          TError,
+          Awaited<ReturnType<typeof proyeccionesPrecision>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesPrecision>>, TError>;
+};
+/** @summary Precision */
+export function useProyeccionesPrecision<
+  TData = Awaited<ReturnType<typeof proyeccionesPrecision>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesPrecision>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesPrecision>>, TError>;
+};
+/** @summary Precision */
+export function useProyeccionesPrecision<
+  TData = Awaited<ReturnType<typeof proyeccionesPrecision>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof proyeccionesPrecision>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesPrecision>>, TError>;
+} {
+  const queryOptions = getProyeccionesPrecisionQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof proyeccionesPrecision>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

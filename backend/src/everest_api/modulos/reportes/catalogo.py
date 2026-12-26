@@ -28,6 +28,7 @@ from everest_api.modulos.gastos.modelos import CategoriaGasto, Gasto
 from everest_api.modulos.inventario.modelos import Lote, Movimiento
 from everest_api.modulos.nucleo.modelos import RegistroAuditoria
 from everest_api.modulos.proyecciones import estados
+from everest_api.modulos.proyecciones.esquemas import SeccionGasto
 from everest_api.modulos.reportes.informe import Columna, Hoja, Informe, Tipo
 from everest_api.modulos.tablero.servicio import hoy
 from everest_api.modulos.terceros.modelos import Tercero
@@ -43,6 +44,13 @@ P, E, T, PCT, F, FH = (
 )
 TRAMOS_MORA = [(0, "Al día"), (30, "1 a 30 días"), (60, "31 a 60 días"), (90, "61 a 90 días")]
 MAS_DE_90 = "Más de 90 días"
+
+SECCION_GASTO = {
+    SeccionGasto.ADMINISTRACION: "Administración",
+    SeccionGasto.VENTAS: "Ventas",
+    SeccionGasto.FINANCIEROS: "Financieros",
+    SeccionGasto.OTROS: "Otros",
+}
 
 
 class Formato(StrEnum):
@@ -90,24 +98,33 @@ def estado_de_resultados(sesion: Session, c: Contexto) -> Informe:
         titulo="Estado de resultados",
         periodo=c.etiqueta,
         resumen=[
-            ("Ventas brutas (a precio de lista)", er.ventas_brutas, P),
-            ("(−) Descuentos", er.descuentos, P),
-            ("(−) Devoluciones", er.devoluciones, P),
-            ("Ventas netas", er.ventas_netas, P),
+            ("Ingresos de actividades ordinarias", er.ingresos_brutos, P),
+            ("(−) Devoluciones en ventas", er.devoluciones, P),
+            ("(−) Descuentos comerciales", er.descuentos, P),
+            ("Ingresos netos", er.ingresos_netos, P),
             ("(−) Costo de ventas (PEPS, con flete)", er.costo_de_ventas, P),
             ("Utilidad bruta", er.utilidad_bruta, P),
             ("Margen bruto", er.margen_bruto_pct, PCT),
-            ("(−) Gastos operacionales", er.gastos, P),
+            ("(−) Gastos de administración", er.gastos_de_administracion, P),
+            ("(−) Gastos de ventas", er.gastos_de_ventas, P),
             ("Utilidad operacional", er.utilidad_operacional, P),
             ("Margen operacional", er.margen_operacional_pct, PCT),
-            ("Por cobrar al cierre", er.por_cobrar_al_cierre, P),
-            ("Por pagar al cierre", er.por_pagar_al_cierre, P),
+            ("(−) Gastos financieros", er.gastos_financieros, P),
+            ("(−) Otros gastos", er.otros_gastos, P),
+            ("Utilidad antes de impuestos", er.utilidad_antes_de_impuestos, P),
+            ("Margen neto", er.margen_neto_pct, PCT),
+            ("Cuentas por cobrar al cierre", er.por_cobrar_al_cierre, P),
+            ("Cuentas por pagar al cierre", er.por_pagar_al_cierre, P),
         ],
         hojas=[
             Hoja(
                 "Gastos por categoría",
-                [Columna("Categoría", ancho=4), Columna("Valor", P, 2, sumar=True)],
-                [[g.categoria, g.valor] for g in er.gastos_por_categoria],
+                [
+                    Columna("Categoría", ancho=4),
+                    Columna("Sección", ancho=3),
+                    Columna("Valor", P, 2, sumar=True),
+                ],
+                [[g.categoria, SECCION_GASTO[g.seccion], g.valor] for g in er.gastos_por_categoria],
             )
         ],
         nota="Cifras sin IVA. Las devoluciones restan en el mes en que ocurren.",
@@ -139,36 +156,45 @@ def flujo_de_caja(sesion: Session, c: Contexto) -> Informe:
 
 def balance(sesion: Session, c: Contexto) -> Informe:
     b = estados.balance(sesion)
+    columnas = [
+        Columna("Partida", ancho=4),
+        Columna("Valor", P, 2, sumar=True),
+        Columna("% del activo", PCT),
+    ]
     return Informe(
         codigo=_codigo("BG", c),
-        titulo="Balance",
+        titulo="Estado de situación financiera",
         periodo=f"Al {b.fecha:%d/%m/%Y}",
         resumen=[
+            ("Activo corriente", b.total_activo_corriente, P),
+            ("Activo no corriente", b.total_activo_no_corriente, P),
             ("Total activos", b.total_activos, P),
+            ("Pasivo corriente", b.total_pasivo_corriente, P),
             ("Total pasivos", b.total_pasivos, P),
-            ("Patrimonio", b.patrimonio, P),
+            ("Total patrimonio", b.total_patrimonio, P),
+            ("Capital de trabajo", b.capital_de_trabajo, P),
+            ("Endeudamiento", b.endeudamiento_pct, PCT),
         ],
         hojas=[
             Hoja(
-                "Activos",
-                [
-                    Columna("Partida", ancho=4),
-                    Columna("Valor", P, 2, sumar=True),
-                    Columna("%", PCT),
-                ],
-                [[a.nombre, a.valor, a.participacion_pct] for a in b.activos],
+                "Activo corriente",
+                columnas,
+                [[a.nombre, a.valor, a.participacion_pct] for a in b.activo_corriente],
             ),
             Hoja(
-                "Pasivos",
-                [
-                    Columna("Partida", ancho=4),
-                    Columna("Valor", P, 2, sumar=True),
-                    Columna("%", PCT),
-                ],
-                [[p.nombre, p.valor, p.participacion_pct] for p in b.pasivos],
+                "Pasivo corriente",
+                columnas,
+                [[p.nombre, p.valor, p.participacion_pct] for p in b.pasivo_corriente],
+            ),
+            Hoja(
+                "Patrimonio",
+                columnas,
+                [[p.nombre, p.valor, p.participacion_pct] for p in b.patrimonio],
             ),
         ],
-        nota=None if b.caja_contada else "La caja no se ha contado: el activo está incompleto.",
+        nota=None
+        if b.caja_contada
+        else "El efectivo no se ha contado: el activo corriente está incompleto.",
     )
 
 

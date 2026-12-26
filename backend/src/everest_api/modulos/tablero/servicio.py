@@ -22,6 +22,7 @@ from everest_api.modulos.finanzas.resultado import BOGOTA, CERO, Periodo, porcen
 from everest_api.modulos.gastos import servicio as gastos
 from everest_api.modulos.inventario.modelos import Lote
 from everest_api.modulos.tablero.esquemas import (
+    AvanceEquilibrio,
     IndicadorCaja,
     IndicadorCartera,
     IndicadorMargen,
@@ -29,7 +30,6 @@ from everest_api.modulos.tablero.esquemas import (
     MesCaja,
     MesVentas,
     MetaDelMes,
-    ParaNoPerder,
     ParticipacionCategoria,
     ProductoQueMueve,
     PuntoSerie,
@@ -167,7 +167,7 @@ def resumen(sesion: Session, tipo: TipoPeriodo, ver_costos: bool) -> Resumen:
         ).where(cartera.PENDIENTE)
     ).one()
 
-    margen = para_no_perder = None
+    margen = equilibrio_del_mes = None
     if ver_costos:
         objetivo = obtener_empresa(sesion).margen_objetivo_pct
         margen = IndicadorMargen(
@@ -179,9 +179,9 @@ def resumen(sesion: Session, tipo: TipoPeriodo, ver_costos: bool) -> Resumen:
         equilibrio = resultado.punto_de_equilibrio(gastos.total_fijos(sesion), mes.margen_bruto_pct)
         falta = max(equilibrio - mes.ventas, CERO) if equilibrio else None
         ticket = mes.ventas / mes.numero_ventas if mes.numero_ventas else None
-        para_no_perder = ParaNoPerder(
+        equilibrio_del_mes = AvanceEquilibrio(
             punto_de_equilibrio=equilibrio,
-            vendido=mes.ventas,
+            ventas=mes.ventas,
             cubierto_pct=porcentaje(mes.ventas, equilibrio) if equilibrio else None,
             falta=falta,
             ventas_que_faltan=math.ceil(falta / ticket) if falta and ticket else None,
@@ -207,7 +207,7 @@ def resumen(sesion: Session, tipo: TipoPeriodo, ver_costos: bool) -> Resumen:
             cuentas_vencidas=vencidas,
             en_mora=estado_cartera.vencido,
         ),
-        para_no_perder=para_no_perder,
+        equilibrio=equilibrio_del_mes,
         meta=meta_del_mes(sesion, dia),
     )
 

@@ -46,9 +46,9 @@ class IndicadorCartera(BaseModel):
     en_mora: Decimal
 
 
-class ParaNoPerder(BaseModel):
+class AvanceEquilibrio(BaseModel):
     punto_de_equilibrio: Decimal | None
-    vendido: Decimal
+    ventas: Decimal
     cubierto_pct: Decimal | None
     falta: Decimal | None
     ventas_que_faltan: int | None = Field(description="Al ticket promedio del mes")
@@ -74,7 +74,7 @@ class Resumen(BaseModel):
     # Lo que depende del costo solo llega con el permiso costos.ver
     margen: IndicadorMargen | None
     cartera: IndicadorCartera
-    para_no_perder: ParaNoPerder | None
+    equilibrio: AvanceEquilibrio | None
     meta: MetaDelMes
 
 

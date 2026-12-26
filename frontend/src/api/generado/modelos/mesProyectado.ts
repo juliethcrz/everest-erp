@@ -8,11 +8,16 @@
 export interface MesProyectado {
   mes: string;
   indice: string;
-  vendido: string;
+  /** Escenario base */
+  ventas: string;
+  /** Percentil 10 */
+  ventas_conservador: string;
+  /** Percentil 90 */
+  ventas_optimista: string;
   costo: string;
-  ganancia_bruta: string;
+  utilidad_bruta: string;
   gastos: string;
-  ganancia_operativa: string;
-  cubre_vivir_pct: string | null;
+  utilidad_operacional: string;
+  cobertura_objetivo_pct: string | null;
   caja_al_cierre: string | null;
 }

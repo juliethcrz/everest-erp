@@ -7,7 +7,7 @@
 import type { GastoPorCategoria } from "./gastoPorCategoria";
 
 /**
- * La versión formal, la que pide un banco o un contador. Todo sin IVA.
+ * Estado de resultados por función, sin IVA.
  */
 export interface EstadoDeResultados {
   mes: string;
@@ -15,16 +15,23 @@ export interface EstadoDeResultados {
   numero_ventas: number;
   clientes: number;
   /** A precio de lista */
-  ventas_brutas: string;
-  descuentos: string;
+  ingresos_brutos: string;
+  ventas_de_contado: string;
+  ventas_a_credito: string;
   devoluciones: string;
-  ventas_netas: string;
+  descuentos: string;
+  ingresos_netos: string;
   costo_de_ventas: string;
   utilidad_bruta: string;
   margen_bruto_pct: string;
-  gastos: string;
+  gastos_de_administracion: string;
+  gastos_de_ventas: string;
   utilidad_operacional: string;
   margen_operacional_pct: string;
+  gastos_financieros: string;
+  otros_gastos: string;
+  utilidad_antes_de_impuestos: string;
+  margen_neto_pct: string;
   por_cobrar_al_cierre: string;
   por_pagar_al_cierre: string;
   gastos_por_categoria: GastoPorCategoria[];

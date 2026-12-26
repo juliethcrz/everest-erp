@@ -5,13 +5,14 @@
  * OpenAPI spec version: 0.5.0
  */
 import type { FuenteIndices } from "./fuenteIndices";
+import type { Impulsor } from "./impulsor";
 import type { MesDelModelo } from "./mesDelModelo";
 
 /**
- * De dónde salen los números: lo que viene del ERP y no se edita aquí.
+ * De dónde salen los números: la historia del ERP y los impulsores vigentes.
  */
 export interface Base {
-  /** Lo que vendería un mes sin temporada */
+  /** Clientes × frecuencia × ticket, un mes sin temporada */
   base_mensual: string;
   meses_usados: number;
   margen_bruto_pct: string;
@@ -22,15 +23,21 @@ export interface Base {
   ventas_por_mes: string;
   clientes_por_mes: string;
   dias_con_ventas_por_mes: string;
+  tendencia_mensual_pct: string;
+  /** Desviación típica de la venta alrededor de su tendencia */
+  error_estandar_pct: string | null;
   gastos_fijos: string;
   gastos_fijos_adicionales: string;
-  para_no_perder: string | null;
-  para_vivir: string | null;
+  /** Ventas que cubren los gastos */
+  punto_de_equilibrio: string | null;
+  /** Ventas que cubren gastos, retiro y reinversión */
+  ventas_objetivo: string | null;
   /** Nula hasta que se cuente la caja una vez */
   caja_hoy: string | null;
   /** 12 índices, de enero a diciembre */
   indices: string[];
   fuente_indices: FuenteIndices;
+  impulsores: Impulsor[];
   meses: MesDelModelo[];
   /** Con menos de 3 meses usables la proyección no es fiable */
   suficiente: boolean;

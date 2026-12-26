@@ -10,6 +10,6 @@ export interface FlujoDeCajaMensual {
   meses: MesDeCaja[];
   /** De la cartera de hoy, lo que se espera cobrar en los meses proyectados */
   cartera_esperada: string;
-  /** Lo que se espera más allá, de las que tardan en pagar */
+  /** Lo que se espera más allá, de los clientes que tardan en pagar */
   cartera_lenta: string;
 }

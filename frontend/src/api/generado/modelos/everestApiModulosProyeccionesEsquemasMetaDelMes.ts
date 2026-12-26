@@ -8,9 +8,9 @@
 export interface EverestApiModulosProyeccionesEsquemasMetaDelMes {
   mes: string;
   indice: string;
-  /** Para no perder ese mes, según su temporada */
-  minimo: string;
-  /** Para vivir de esto ese mes */
-  meta: string;
-  con_colchon: string;
+  /** Ventas que cubren los gastos ese mes */
+  punto_de_equilibrio: string;
+  /** Cubren gastos, retiro y reinversión */
+  ventas_objetivo: string;
+  con_margen_de_seguridad: string;
 }
