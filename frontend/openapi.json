@@ -3374,6 +3374,73 @@
         }
       }
     },
+    "/api/compras/ultimos-costos": {
+      "get": {
+        "tags": [
+          "compras"
+        ],
+        "summary": "Ultimos Costos",
+        "description": "Lo último que se le pagó al proveedor por cada producto: llena el costo al registrar.",
+        "operationId": "compras_ultimos_costos",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proveedor_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Proveedor Id"
+            }
+          },
+          {
+            "name": "variante_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "maxItems": 100,
+              "title": "Variante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UltimoCosto"
+                  },
+                  "title": "Response Compras Ultimos Costos"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/compras/{compra_id}": {
       "get": {
         "tags": [
@@ -22009,6 +22076,37 @@
         ],
         "title": "Ubicacion",
         "description": "Cómo se muestra el lugar de un tercero: «Chiscas, Boyacá»."
+      },
+      "UltimoCosto": {
+        "properties": {
+          "variante_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Variante Id"
+          },
+          "costo_unitario": {
+            "type": "string",
+            "title": "Costo Unitario"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha"
+          },
+          "compra": {
+            "type": "string",
+            "title": "Compra"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variante_id",
+          "costo_unitario",
+          "fecha",
+          "compra"
+        ],
+        "title": "UltimoCosto",
+        "description": "Lo último que se le pagó a un proveedor por un producto, antes del flete (RF-107)."
       },
       "UsuarioActual": {
         "properties": {

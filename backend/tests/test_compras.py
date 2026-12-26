@@ -1,5 +1,6 @@
 import uuid
 from dataclasses import dataclass
+from datetime import timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -10,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from everest_api.modulos.catalogo.modelos import Categoria, Producto, Variante
 from everest_api.modulos.compras.esquemas import ItemCompraCrear
+from everest_api.modulos.compras.modelos import Compra
 from everest_api.modulos.compras.servicio import costos_con_transporte
 from everest_api.modulos.inventario.modelos import Lote
 from everest_api.modulos.nucleo.modelos import Secuencia, Sede
@@ -332,3 +334,36 @@ def test_la_lista_trae_el_proveedor_y_el_detalle_el_nombre_de_cada_producto(
 
     assert pagina["elementos"][0]["proveedor_nombre"] == escenario.proveedor.nombre
     assert [i["descripcion"] for i in detalle["items"]] == ["Sábana", "Edredón"]
+
+
+def test_ultimo_costo_por_proveedor(
+    cliente: TestClient, encabezados: Encabezados, escenario: Escenario, sesion: Session
+) -> None:
+    cabecera = encabezados(*COMPRADOR)
+    primera = _registrar(cliente, cabecera, escenario).json()
+    # La primera compra queda diez días atrás, para que haya una más reciente
+    compra = sesion.get(Compra, uuid.UUID(primera["id"]))
+    assert compra is not None
+    compra.fecha = compra.fecha - timedelta(days=10)
+    sesion.flush()
+    items = [{"variante_id": str(escenario.sabana.id), "cantidad": 4, "costo_unitario": "21500"}]
+    _registrar(cliente, cabecera, escenario, items=items, transporte="0")
+
+    def costos(proveedor: uuid.UUID) -> dict[str, str]:
+        respuesta = cliente.get(
+            "/api/compras/ultimos-costos",
+            params={
+                "proveedor_id": str(proveedor),
+                "variante_id": [str(escenario.sabana.id), str(escenario.edredon.id)],
+            },
+            headers=cabecera,
+        )
+        assert respuesta.status_code == 200, respuesta.text
+        return {c["variante_id"]: c["costo_unitario"] for c in respuesta.json()}
+
+    # La sábana toma el de la compra más reciente; el edredón, el único que hay. Sin flete.
+    assert costos(escenario.proveedor.id) == {
+        str(escenario.sabana.id): "21500.00",
+        str(escenario.edredon.id): "40000.00",
+    }
+    assert costos(uuid.uuid4()) == {}

@@ -20,6 +20,15 @@ from everest_api.modulos.compras.modelos import (
 )
 
 
+class UltimoCosto(BaseModel):
+    """Lo último que se le pagó a un proveedor por un producto, antes del flete (RF-107)."""
+
+    variante_id: uuid.UUID
+    costo_unitario: Decimal
+    fecha: date
+    compra: str
+
+
 class ItemCompraCrear(BaseModel):
     variante_id: uuid.UUID
     cantidad: int = Field(gt=0, le=10_000)

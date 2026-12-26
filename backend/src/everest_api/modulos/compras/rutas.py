@@ -21,6 +21,7 @@ from everest_api.modulos.compras.esquemas import (
     PagoProveedorCrear,
     ResumenPorPagar,
     SaldoProveedor,
+    UltimoCosto,
 )
 from everest_api.modulos.compras.modelos import EstadoCuentaPorPagar
 from everest_api.modulos.ventas.rutas import ClaveIdempotencia
@@ -52,6 +53,17 @@ def listar_compras(
 @router.post("", status_code=status.HTTP_201_CREATED)
 def registrar_compra(datos: CompraCrear, sesion: SesionBD, actor: PuedeRegistrar) -> CompraSalida:
     return servicio.describir(servicio.registrar_compra(sesion, datos, actor))
+
+
+@router.get("/ultimos-costos")
+def ultimos_costos(
+    sesion: SesionBD,
+    _: PuedeRegistrar,
+    proveedor_id: uuid.UUID,
+    variante_id: Annotated[list[uuid.UUID], Query(max_length=100)],
+) -> list[UltimoCosto]:
+    """Lo último que se le pagó al proveedor por cada producto: llena el costo al registrar."""
+    return servicio.ultimos_costos(sesion, proveedor_id, variante_id)
 
 
 @router.get("/{compra_id}")

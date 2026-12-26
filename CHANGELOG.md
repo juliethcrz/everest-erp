@@ -57,6 +57,9 @@ catálogo de requisitos del proyecto.
   llegan, vuelven y se van, grupos con qué hacer, permanencia por mes de llegada y valor de
   cada cliente; dónde se vende y pueblos cercanos sin ventas; medios de pago, fiado y qué
   tan rápido pagan.
+- Sugerencia de llenado en compras (RF-107): al agregar un producto, el costo se llena con
+  el último costo pagado a ese proveedor, sin flete; si nunca se le compró, con el costo
+  promedio del inventario. La línea indica de dónde salió el valor.
 - Pantalla de Reportes: indicadores del período con la evolución de seis meses, los once
   informes agrupados por tipo con vista previa en pantalla y descarga en PDF o Excel, paquete
   contable en ZIP con selección de informes y registro de descargas y envíos.

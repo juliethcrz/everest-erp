@@ -27,6 +27,7 @@ import type {
   ComprasListarComprasParams,
   ComprasListarOrdenesParams,
   ComprasSugerenciasDeCompraParams,
+  ComprasUltimosCostosParams,
   DevolucionCrear,
   DevolucionSalida,
   EverestApiModulosComprasEsquemasResumenCompras,
@@ -38,6 +39,7 @@ import type {
   PaginaOrdenSalida,
   RecepcionCrear,
   Sugerencia,
+  UltimoCosto,
 } from "../modelos";
 
 import { pedir } from "../../cliente";
@@ -1265,6 +1267,186 @@ export const useComprasRegistrarCompra = <TError = HTTPValidationError, TContext
 > => {
   return useMutation(getComprasRegistrarCompraMutationOptions(options), queryClient);
 };
+export const getComprasUltimosCostosUrl = (params: ComprasUltimosCostosParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["variante_id"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? "null" : String(v));
+      });
+      return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/compras/ultimos-costos?${stringifiedParams}`
+    : `/api/compras/ultimos-costos`;
+};
+
+/**
+ * Lo último que se le pagó al proveedor por cada producto: llena el costo al registrar.
+ * @summary Ultimos Costos
+ */
+export const comprasUltimosCostos = async (
+  params: ComprasUltimosCostosParams,
+  options?: Parameters<typeof pedir>[1],
+): Promise<UltimoCosto[]> => {
+  return pedir<UltimoCosto[]>(getComprasUltimosCostosUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getComprasUltimosCostosQueryKey = (params?: ComprasUltimosCostosParams) => {
+  const queryKey = [`/api/compras/ultimos-costos`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof comprasUltimosCostos>>,
+    HTTPValidationError
+  >;
+};
+
+export const getComprasUltimosCostosQueryOptions = <
+  TData = Awaited<ReturnType<typeof comprasUltimosCostos>>,
+  TError = HTTPValidationError,
+>(
+  params: ComprasUltimosCostosParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof comprasUltimosCostos>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getComprasUltimosCostosQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof comprasUltimosCostos>>> = ({ signal }) =>
+    comprasUltimosCostos(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof comprasUltimosCostos>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprasUltimosCostos>>, TError> };
+};
+
+export type ComprasUltimosCostosQueryResult = NonNullable<
+  Awaited<ReturnType<typeof comprasUltimosCostos>>
+>;
+export type ComprasUltimosCostosQueryError = HTTPValidationError;
+
+/**
+ * Lo último que se le pagó al proveedor por cada producto: llena el costo al registrar.
+ * @summary Ultimos Costos
+ */
+export function useComprasUltimosCostos<
+  TData = Awaited<ReturnType<typeof comprasUltimosCostos>>,
+  TError = HTTPValidationError,
+>(
+  params: ComprasUltimosCostosParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof comprasUltimosCostos>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof comprasUltimosCostos>>,
+          TError,
+          Awaited<ReturnType<typeof comprasUltimosCostos>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprasUltimosCostos>>, TError>;
+};
+/**
+ * Lo último que se le pagó al proveedor por cada producto: llena el costo al registrar.
+ * @summary Ultimos Costos
+ */
+export function useComprasUltimosCostos<
+  TData = Awaited<ReturnType<typeof comprasUltimosCostos>>,
+  TError = HTTPValidationError,
+>(
+  params: ComprasUltimosCostosParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof comprasUltimosCostos>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof comprasUltimosCostos>>,
+          TError,
+          Awaited<ReturnType<typeof comprasUltimosCostos>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprasUltimosCostos>>, TError>;
+};
+/**
+ * Lo último que se le pagó al proveedor por cada producto: llena el costo al registrar.
+ * @summary Ultimos Costos
+ */
+export function useComprasUltimosCostos<
+  TData = Awaited<ReturnType<typeof comprasUltimosCostos>>,
+  TError = HTTPValidationError,
+>(
+  params: ComprasUltimosCostosParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof comprasUltimosCostos>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprasUltimosCostos>>, TError>;
+};
+/**
+ * Lo último que se le pagó al proveedor por cada producto: llena el costo al registrar.
+ * @summary Ultimos Costos
+ */
+export function useComprasUltimosCostos<
+  TData = Awaited<ReturnType<typeof comprasUltimosCostos>>,
+  TError = HTTPValidationError,
+>(
+  params: ComprasUltimosCostosParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof comprasUltimosCostos>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprasUltimosCostos>>, TError>;
+} {
+  const queryOptions = getComprasUltimosCostosQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprasUltimosCostos>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getComprasObtenerCompraUrl = (compraId: string) => {
   return `/api/compras/${compraId}`;
 };

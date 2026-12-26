@@ -573,6 +573,27 @@ export const ComprasRegistrarCompraResponse = zod.object({
 });
 
 /**
+ * Lo último que se le pagó al proveedor por cada producto: llena el costo al registrar.
+ * @summary Ultimos Costos
+ */
+export const comprasUltimosCostosQueryVarianteIdMax = 100;
+
+export const ComprasUltimosCostosQueryParams = zod.object({
+  proveedor_id: zod.uuid(),
+  variante_id: zod.array(zod.uuid()).max(comprasUltimosCostosQueryVarianteIdMax),
+});
+
+export const ComprasUltimosCostosResponseItem = zod
+  .object({
+    variante_id: zod.uuid(),
+    costo_unitario: zod.string(),
+    fecha: zod.iso.date(),
+    compra: zod.string(),
+  })
+  .describe("Lo último que se le pagó a un proveedor por un producto, antes del flete (RF-107).");
+export const ComprasUltimosCostosResponse = zod.array(ComprasUltimosCostosResponseItem);
+
+/**
  * @summary Obtener Compra
  */
 export const ComprasObtenerCompraParams = zod.object({

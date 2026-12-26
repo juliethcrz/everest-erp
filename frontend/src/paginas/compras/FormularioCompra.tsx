@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { ErrorApi } from "@/api/errores";
 import {
+  comprasUltimosCostos,
   useComprasCrearOrden,
   useComprasRegistrarCompra,
   useComprasRegistrarLlegada,
@@ -30,6 +31,9 @@ export interface LineaCompra {
   costo: number;
   /** En una recepción: lo que faltaba por llegar de la orden. */
   pedida?: number;
+  /** De dónde salió el costo sugerido; se borra si se escribe a mano. */
+  referencia?: string;
+  manual?: boolean;
 }
 
 interface Props {
@@ -109,6 +113,32 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
   );
   const cambiar = (i: number, c: Partial<LineaCompra>) => {
     setLineas((ls) => ls.map((l, k) => (k === i ? { ...l, ...c } : l)));
+  };
+
+  // RF-107: el costo se llena con lo último que se le pagó a ese proveedor por el producto.
+  // Lo escrito a mano y lo acordado en la orden no se tocan.
+  const sugerirCostos = (proveedor: string, ids: string[]) => {
+    if (!proveedor || ids.length === 0) return;
+    const nombre = proveedores.data?.elementos.find((p) => p.id === proveedor)?.nombre;
+    comprasUltimosCostos({ proveedor_id: proveedor, variante_id: ids })
+      .then((ultimos) => {
+        const porVariante = new Map(ultimos.map((u) => [u.variante_id, u]));
+        setLineas((ls) =>
+          ls.map((l) => {
+            const u = porVariante.get(l.varianteId);
+            if (!u || l.manual || l.pedida !== undefined) return l;
+            const fecha = new Date(`${u.fecha}T12:00:00`).toLocaleDateString("es-CO");
+            return {
+              ...l,
+              costo: Math.round(aNumero(u.costo_unitario)),
+              referencia: `Último costo${nombre ? ` con ${nombre}` : ""} · ${fecha}`,
+            };
+          }),
+        );
+      })
+      .catch(() => {
+        // Sin la sugerencia queda el costo promedio: el formulario sigue funcionando
+      });
   };
 
   const falta = !proveedorId
@@ -237,6 +267,17 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
                     value={proveedorId}
                     onChange={(e) => {
                       setProveedorId(e.target.value);
+                      setLineas((ls) =>
+                        ls.map((l) =>
+                          l.manual || l.pedida !== undefined
+                            ? l
+                            : { ...l, referencia: "Costo promedio del inventario" },
+                        ),
+                      );
+                      sugerirCostos(
+                        e.target.value,
+                        lineas.filter((l) => !l.manual).map((l) => l.varianteId),
+                      );
                     }}
                     className={CAMPO}
                   >
@@ -319,8 +360,12 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
                                   sku: p.sku,
                                   cantidad: 1,
                                   costo: Math.round(aNumero(p.costo_promedio)),
+                                  ...(p.costo_promedio && {
+                                    referencia: "Costo promedio del inventario",
+                                  }),
                                 },
                               ]);
+                              sugerirCostos(proveedorId, [p.variante_id]);
                               setTexto("");
                             }}
                             className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-muted disabled:opacity-50"
@@ -397,10 +442,19 @@ export function FormularioCompra({ modo, sedeId, orden, inicial, alCerrar }: Pro
                               value={l.costo ? l.costo.toLocaleString("es-CO") : ""}
                               placeholder="0"
                               onChange={(e) => {
-                                cambiar(i, { costo: numero(e.target.value) });
+                                cambiar(i, {
+                                  costo: numero(e.target.value),
+                                  manual: true,
+                                  referencia: undefined,
+                                });
                               }}
                               className="h-9 w-28 rounded-lg border bg-background px-2 text-right outline-none focus:border-primary"
                             />
+                            {l.referencia && (
+                              <span className="mt-0.5 block text-[10px] whitespace-nowrap text-muted-foreground">
+                                {l.referencia}
+                              </span>
+                            )}
                           </td>
                           {conFlete && (
                             <td className="py-2.5 text-right text-muted-foreground">

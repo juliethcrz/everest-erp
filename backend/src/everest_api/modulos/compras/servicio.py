@@ -27,6 +27,7 @@ from everest_api.modulos.compras.esquemas import (
     ItemCompraCrear,
     ItemCompraSalida,
     ResumenCompras,
+    UltimoCosto,
 )
 from everest_api.modulos.compras.modelos import (
     Compra,
@@ -88,6 +89,50 @@ def porcentaje_flete(transporte: Decimal, mercancia: Decimal) -> Decimal:
     if not mercancia:
         return Decimal("0.0")
     return (100 * transporte / mercancia).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+
+
+def ultimos_costos(
+    sesion: Session, proveedor_id: uuid.UUID, variantes: list[uuid.UUID]
+) -> list[UltimoCosto]:
+    """El costo unitario de la compra más reciente a ese proveedor, por producto.
+
+    Sale del costo acordado (sin flete), que es lo que se escribe al registrar. Un producto
+    que nunca se le compró a ese proveedor no aparece: el formulario usa el costo promedio.
+    """
+    if not variantes:
+        return []
+    reciente = (
+        select(
+            ItemCompra.variante_id,
+            ItemCompra.costo_unitario,
+            Compra.fecha,
+            Compra.numero,
+            func.row_number()
+            .over(partition_by=ItemCompra.variante_id, order_by=Compra.fecha.desc())
+            .label("orden"),
+        )
+        .join(Compra, Compra.id == ItemCompra.compra_id)
+        .where(
+            Compra.proveedor_id == proveedor_id,
+            Compra.estado == EstadoCompra.REGISTRADA,
+            ItemCompra.variante_id.in_(variantes),
+        )
+        .subquery()
+    )
+    filas = sesion.execute(
+        select(
+            reciente.c.variante_id, reciente.c.costo_unitario, reciente.c.fecha, reciente.c.numero
+        ).where(reciente.c.orden == 1)
+    ).all()
+    return [
+        UltimoCosto(
+            variante_id=v,
+            costo_unitario=c,
+            fecha=f.astimezone(BOGOTA).date(),
+            compra=n,
+        )
+        for v, c, f, n in filas
+    ]
 
 
 def describir(compra: Compra) -> CompraSalida:
