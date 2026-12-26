@@ -57,6 +57,15 @@ catálogo de requisitos del proyecto.
   llegan, vuelven y se van, grupos con qué hacer, permanencia por mes de llegada y valor de
   cada cliente; dónde se vende y pueblos cercanos sin ventas; medios de pago, fiado y qué
   tan rápido pagan.
+- Pantalla de Usuarios: alta con contraseña temporal generada, edición de nombre, sede y
+  roles, restablecimiento de contraseña, desactivación y reactivación del acceso, y consulta
+  de los permisos de cada rol por módulo.
+- Pantalla de Proveedores: directorio con lo comprado en 12 meses, cuentas por pagar y flete;
+  indicadores de concentración; ficha con contacto, últimas compras y notas; alta y edición.
+- Pantalla de Bitácora: consulta paginada por usuario, módulo, acción y fechas, detalle de
+  cada registro con los campos que cambiaron y reversión con motivo cuando aplica.
+- Configuración completa: datos de la empresa y parámetros del negocio (meta mensual,
+  margen y ticket objetivo, descuento máximo), además del logo y el correo del contador.
 - Sugerencia de llenado en compras (RF-107): al agregar un producto, el costo se llena con
   el último costo pagado a ese proveedor, sin flete; si nunca se le compró, con el costo
   promedio del inventario. La línea indica de dónde salió el valor.

@@ -12,11 +12,13 @@ import {
   getConfiguracionObtenerQueryKey,
   useConfiguracionObtener,
 } from "@/api/generado/configuracion/configuracion";
-import type { EntidadAdjunto } from "@/api/generado/modelos";
+import type { EmpresaActualizar, EmpresaSalida, EntidadAdjunto } from "@/api/generado/modelos";
 import { MontanaEverest } from "@/componentes/marca/LogoEmpresa";
 import { type Fondo, useMarca } from "@/componentes/marca/useMarca";
 import { Button } from "@/componentes/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/componentes/ui/card";
+import { Tarjeta } from "@/componentes/tarjetas/Tarjeta";
+import { CAMPO } from "@/componentes/ui/Ventana";
+import { aNumero } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 import { tienePermiso } from "@/sesion/acciones";
 import { useSesion } from "@/sesion/useSesion";
@@ -69,12 +71,8 @@ function SubirLogo({ fondo, entidad, titulo, ayuda }: (typeof VERSIONES)[number]
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{titulo}</CardTitle>
-        <CardDescription>{ayuda}</CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-5">
+    <Tarjeta titulo={titulo} subtitulo={ayuda}>
+      <div className="mt-4 grid gap-5">
         {/* La vista previa va sobre el mismo fondo donde se usará el logo */}
         <div
           className={cn(
@@ -113,99 +111,303 @@ function SubirLogo({ fondo, entidad, titulo, ayuda }: (typeof VERSIONES)[number]
           {subir.isPending ? <Loader2 className="animate-spin" /> : <ImageUp />}
           {actual ? "Cambiar logo" : "Cargar logo"}
         </Button>
-      </CardContent>
-    </Card>
+      </div>
+    </Tarjeta>
+  );
+}
+
+function useGuardarEmpresa(mensaje: string, alGuardar?: () => void) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (datos: EmpresaActualizar) => configuracionActualizar(datos),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: getConfiguracionObtenerQueryKey() });
+      await queryClient.invalidateQueries({ queryKey: getConfiguracionMarcaQueryKey() });
+      alGuardar?.();
+      toast.success(mensaje);
+    },
+    onError: (error) => {
+      toast.error(
+        error instanceof ErrorApi ? error.message : "No fue posible guardar los cambios.",
+      );
+    },
+  });
+}
+
+type CamposEmpresa = "nombre" | "nit" | "direccion" | "ciudad" | "telefono" | "correo";
+const CAMPOS_EMPRESA: {
+  campo: CamposEmpresa;
+  etiqueta: string;
+  ayuda?: string;
+  ancho?: boolean;
+}[] = [
+  { campo: "nombre", etiqueta: "Razón social o nombre comercial", ancho: true },
+  { campo: "nit", etiqueta: "NIT" },
+  { campo: "telefono", etiqueta: "Teléfono de contacto" },
+  { campo: "direccion", etiqueta: "Dirección" },
+  { campo: "ciudad", etiqueta: "Ciudad" },
+  {
+    campo: "correo",
+    etiqueta: "Correo de contacto",
+    ayuda: "Aparece en la ayuda de la pantalla de ingreso y en los documentos.",
+    ancho: true,
+  },
+];
+
+/** Datos que identifican a la empresa en los documentos y en la pantalla de ingreso. */
+function DatosEmpresa({ empresa, puede }: { empresa: EmpresaSalida; puede: boolean }) {
+  const original = (c: CamposEmpresa) => empresa[c] ?? "";
+  const [valores, setValores] = useState<Partial<Record<CamposEmpresa, string>>>({});
+  const valor = (c: CamposEmpresa) => valores[c] ?? original(c);
+  const cambiados = CAMPOS_EMPRESA.filter(({ campo }) => valor(campo).trim() !== original(campo));
+  const guardar = useGuardarEmpresa("Datos de la empresa actualizados.", () => {
+    setValores({});
+  });
+  const valido = valor("nombre").trim().length >= 2;
+  return (
+    <Tarjeta
+      titulo="Datos de la empresa"
+      subtitulo="Encabezan los comprobantes, recibos e informes."
+    >
+      <form
+        className="mt-4 grid gap-3 sm:grid-cols-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          guardar.mutate(
+            Object.fromEntries(cambiados.map(({ campo }) => [campo, valor(campo).trim() || null])),
+          );
+        }}
+      >
+        {CAMPOS_EMPRESA.map(({ campo, etiqueta, ayuda, ancho }) => (
+          <label
+            key={campo}
+            className={cn("grid gap-1.5 text-[13px] font-medium", ancho && "sm:col-span-2")}
+          >
+            {etiqueta}
+            <input
+              value={valor(campo)}
+              disabled={!puede}
+              type={campo === "correo" ? "email" : "text"}
+              onChange={(e) => {
+                setValores((v) => ({ ...v, [campo]: e.target.value }));
+              }}
+              className={CAMPO}
+            />
+            {ayuda && (
+              <span className="text-[11px] font-normal text-muted-foreground">{ayuda}</span>
+            )}
+          </label>
+        ))}
+        {puede && (
+          <div className="sm:col-span-2">
+            <Button
+              type="submit"
+              variant="oscuro"
+              disabled={!valido || cambiados.length === 0 || guardar.isPending}
+            >
+              {guardar.isPending && <Loader2 className="animate-spin" />}
+              Guardar datos
+            </Button>
+          </div>
+        )}
+      </form>
+    </Tarjeta>
+  );
+}
+
+type CamposParametro =
+  "meta_ventas_mensual" | "margen_objetivo_pct" | "ticket_objetivo" | "descuento_maximo_pct";
+const PARAMETROS: {
+  campo: CamposParametro;
+  etiqueta: string;
+  ayuda: string;
+  pesos: boolean;
+}[] = [
+  {
+    campo: "meta_ventas_mensual",
+    etiqueta: "Meta de ventas mensual",
+    ayuda: "Avance del mes en el tablero e Inteligencia.",
+    pesos: true,
+  },
+  {
+    campo: "margen_objetivo_pct",
+    etiqueta: "Margen bruto objetivo (%)",
+    ayuda: "Referencia del indicador de margen del tablero.",
+    pesos: false,
+  },
+  {
+    campo: "ticket_objetivo",
+    etiqueta: "Ticket promedio objetivo",
+    ayuda: "Opcional. Valor de referencia por venta.",
+    pesos: true,
+  },
+  {
+    campo: "descuento_maximo_pct",
+    etiqueta: "Descuento máximo por venta (%)",
+    ayuda: "Tope que el sistema permite al vender. Superarlo exige un permiso especial.",
+    pesos: false,
+  },
+];
+
+/** Los números con los que el sistema mide el negocio. */
+function Parametros({ empresa, puede }: { empresa: EmpresaSalida; puede: boolean }) {
+  const original = (c: CamposParametro) => (empresa[c] === null ? "" : String(aNumero(empresa[c])));
+  const [valores, setValores] = useState<Partial<Record<CamposParametro, string>>>({});
+  const valor = (c: CamposParametro) => valores[c] ?? original(c);
+  const cambiados = PARAMETROS.filter(({ campo }) => valor(campo) !== original(campo));
+  const fueraDeRango = PARAMETROS.some(
+    ({ campo, pesos }) =>
+      !pesos && valor(campo) !== "" && (Number(valor(campo)) < 0 || Number(valor(campo)) > 100),
+  );
+  const guardar = useGuardarEmpresa("Parámetros del negocio actualizados.", () => {
+    setValores({});
+  });
+  return (
+    <Tarjeta
+      titulo="Parámetros del negocio"
+      subtitulo="Metas y límites que usan el tablero, las ventas y los análisis."
+    >
+      <form
+        className="mt-4 grid gap-3 sm:grid-cols-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          guardar.mutate(
+            Object.fromEntries(
+              cambiados.map(({ campo }) => [campo, valor(campo) === "" ? null : valor(campo)]),
+            ),
+          );
+        }}
+      >
+        {PARAMETROS.map(({ campo, etiqueta, ayuda, pesos }) => (
+          <label key={campo} className="grid gap-1.5 text-[13px] font-medium">
+            {etiqueta}
+            <input
+              inputMode={pesos ? "numeric" : "decimal"}
+              disabled={!puede}
+              value={
+                pesos && valor(campo)
+                  ? Number(valor(campo)).toLocaleString("es-CO")
+                  : valor(campo).replace(".", ",")
+              }
+              onChange={(e) => {
+                const limpio = pesos
+                  ? e.target.value.replace(/\D/g, "").slice(0, 12)
+                  : e.target.value
+                      .replace(/[^\d,]/g, "")
+                      .replace(",", ".")
+                      .slice(0, 6);
+                setValores((v) => ({ ...v, [campo]: limpio }));
+              }}
+              className={cn(CAMPO, "text-right")}
+            />
+            <span className="text-[11px] font-normal text-muted-foreground">{ayuda}</span>
+          </label>
+        ))}
+        {fueraDeRango && (
+          <p className="text-xs text-destructive sm:col-span-2">Los porcentajes van de 0 a 100.</p>
+        )}
+        {puede && (
+          <div className="sm:col-span-2">
+            <Button
+              type="submit"
+              variant="oscuro"
+              disabled={fueraDeRango || cambiados.length === 0 || guardar.isPending}
+            >
+              {guardar.isPending && <Loader2 className="animate-spin" />}
+              Guardar parámetros
+            </Button>
+          </div>
+        )}
+      </form>
+    </Tarjeta>
   );
 }
 
 /** El correo al que Reportes envía el paquete contable de cada mes. */
-function CorreoDelContador() {
-  const { usuario } = useSesion();
-  const puede = tienePermiso(usuario, "configuracion.gestionar");
-  const empresa = useConfiguracionObtener();
-  const actual = empresa.data?.correo_contador ?? "";
+function CorreoDelContador({ empresa, puede }: { empresa: EmpresaSalida; puede: boolean }) {
+  const actual = empresa.correo_contador ?? "";
   const [valor, setValor] = useState<string | null>(null);
   const correo = valor ?? actual;
-  const queryClient = useQueryClient();
-  const guardar = useMutation({
-    mutationFn: () => configuracionActualizar({ correo_contador: correo.trim() || null }),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: getConfiguracionObtenerQueryKey() });
-      setValor(null);
-      toast.success("Correo del contador guardado.");
-    },
-    onError: (error) => {
-      toast.error(error instanceof ErrorApi ? error.message : "No fue posible guardar el correo.");
-    },
+  const guardar = useGuardarEmpresa("Correo del contador guardado.", () => {
+    setValor(null);
   });
   const valido = correo.trim() === "" || PATRON_CORREO.test(correo.trim());
-
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Correo del contador</CardTitle>
-        <CardDescription>
-          Destino predeterminado del paquete contable que se envía desde Reportes.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form
-          className="flex flex-col gap-3 sm:flex-row"
-          onSubmit={(e) => {
-            e.preventDefault();
-            guardar.mutate();
+    <Tarjeta
+      titulo="Correo del contador"
+      subtitulo="Destino predeterminado del paquete contable que se envía desde Reportes."
+    >
+      <form
+        className="mt-4 flex flex-col gap-3 sm:flex-row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          guardar.mutate({ correo_contador: correo.trim() || null });
+        }}
+      >
+        <input
+          type="email"
+          aria-label="Correo del contador"
+          placeholder="contador@estudio.co"
+          disabled={!puede}
+          value={correo}
+          onChange={(e) => {
+            setValor(e.target.value);
           }}
-        >
-          <input
-            type="email"
-            aria-label="Correo del contador"
-            placeholder="contador@estudio.co"
-            disabled={!puede}
-            value={correo}
-            onChange={(e) => {
-              setValor(e.target.value);
-            }}
-            className="h-10 min-w-0 flex-1 rounded-lg border bg-background px-3 text-sm outline-none focus:border-primary disabled:opacity-60"
-          />
-          {puede && (
-            <Button
-              type="submit"
-              variant="oscuro"
-              disabled={!valido || correo.trim() === actual || guardar.isPending}
-            >
-              {guardar.isPending && <Loader2 className="animate-spin" />}
-              Guardar
-            </Button>
-          )}
-        </form>
-        {!valido && (
-          <p className="mt-2 text-xs text-destructive">Verifique el formato del correo.</p>
+          className={cn(CAMPO, "flex-1")}
+        />
+        {puede && (
+          <Button
+            type="submit"
+            variant="oscuro"
+            disabled={!valido || correo.trim() === actual || guardar.isPending}
+          >
+            {guardar.isPending && <Loader2 className="animate-spin" />}
+            Guardar
+          </Button>
         )}
-      </CardContent>
-    </Card>
+      </form>
+      {!valido && <p className="mt-2 text-xs text-destructive">Verifique el formato del correo.</p>}
+    </Tarjeta>
   );
 }
 
-/** Configuración de la empresa: el logo y el correo del contador. */
+/** Configuración: datos de la empresa, parámetros del negocio, logo y contabilidad. */
 export function Configuracion() {
+  const { usuario } = useSesion();
+  const puede = tienePermiso(usuario, "configuracion.gestionar");
+  const empresa = useConfiguracionObtener();
+  const e = empresa.data;
   return (
-    <div className="mx-auto max-w-6xl">
-      <h1 className="font-titulo text-2xl font-semibold tracking-tight md:text-3xl">
-        Configuración
-      </h1>
-      <h2 className="mt-8 text-lg font-semibold">Logo de la empresa</h2>
-      <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-        PNG con fondo transparente se ve mejor. El sistema recorta solo el espacio vacío que rodea
-        el dibujo, para que el logo se vea grande.
-      </p>
-      <div className="mt-5 grid gap-6 md:grid-cols-2">
+    <div className="mx-auto flex max-w-[1400px] flex-col gap-4">
+      <div>
+        <h1 className="text-[28px] leading-tight font-normal tracking-tight md:text-[34px] xl:text-[40px]">
+          Configuración
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground md:text-[15px]">
+          Datos de la empresa, parámetros del negocio e identidad visual.
+          {!puede && " Solo el administrador puede modificarlos."}
+        </p>
+      </div>
+      {e && (
+        <div className="grid grid-cols-1 gap-3 md:gap-3.5 xl:grid-cols-2 xl:gap-4">
+          <DatosEmpresa empresa={e} puede={puede} />
+          <div className="flex flex-col gap-3 md:gap-3.5 xl:gap-4">
+            <Parametros empresa={e} puede={puede} />
+            <CorreoDelContador empresa={e} puede={puede} />
+          </div>
+        </div>
+      )}
+      <div>
+        <h2 className="mt-2 text-[15px] font-medium">Logo de la empresa</h2>
+        <p className="mt-1 max-w-2xl text-xs text-muted-foreground">
+          PNG con fondo transparente se ve mejor. El sistema recorta solo el espacio vacío que rodea
+          el dibujo, para que el logo se vea grande.
+        </p>
+      </div>
+      <div className="grid gap-3 md:grid-cols-2 xl:gap-4">
         {VERSIONES.map((version) => (
           <SubirLogo key={version.fondo} {...version} />
         ))}
-      </div>
-      <h2 className="mt-10 text-lg font-semibold">Contabilidad</h2>
-      <div className="mt-5 grid gap-6 md:grid-cols-2">
-        <CorreoDelContador />
       </div>
     </div>
   );

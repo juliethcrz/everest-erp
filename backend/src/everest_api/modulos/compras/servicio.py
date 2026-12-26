@@ -23,6 +23,7 @@ from everest_api.modulos.compras.esquemas import (
     Anulacion,
     CompraCrear,
     CompraSalida,
+    ComprasDeProveedor,
     DevolucionCrear,
     ItemCompraCrear,
     ItemCompraSalida,
@@ -52,6 +53,7 @@ from everest_api.modulos.terceros.modelos import Tercero
 
 CENTAVO = Decimal("0.01")
 BOGOTA = ZoneInfo("America/Bogota")
+CERO_COMPRAS = Decimal(0)
 DOCUMENTO = "COMPRA"
 DEVOLUCION = "DEVOLUCION_COMPRA"
 
@@ -89,6 +91,51 @@ def porcentaje_flete(transporte: Decimal, mercancia: Decimal) -> Decimal:
     if not mercancia:
         return Decimal("0.0")
     return (100 * transporte / mercancia).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+
+
+def por_proveedor(sesion: Session) -> list[ComprasDeProveedor]:
+    """Lo comprado en 12 meses, la deuda y el saldo a favor de cada proveedor con movimiento."""
+    desde = datetime.now(UTC) - timedelta(days=365)
+    compras = sesion.execute(
+        select(
+            Compra.proveedor_id,
+            func.coalesce(func.sum(Compra.total).filter(Compra.fecha >= desde), 0),
+            func.coalesce(func.sum(Compra.subtotal).filter(Compra.fecha >= desde), 0),
+            func.coalesce(func.sum(Compra.transporte).filter(Compra.fecha >= desde), 0),
+            func.count().filter(Compra.fecha >= desde),
+            func.max(Compra.fecha),
+        )
+        .where(Compra.estado == EstadoCompra.REGISTRADA)
+        .group_by(Compra.proveedor_id)
+    ).all()
+    deudas = {d.proveedor_id: d for d in pagar.resumen(sesion).por_proveedor}
+    a_favor = dict(
+        sesion.execute(
+            select(
+                MovimientoSaldoProveedor.proveedor_id, func.sum(MovimientoSaldoProveedor.valor)
+            ).group_by(MovimientoSaldoProveedor.proveedor_id)
+        ).all()
+    )
+    ids = {c[0] for c in compras} | set(deudas) | set(a_favor)
+    datos = {c[0]: c for c in compras}
+    salida = []
+    for proveedor_id in ids:
+        fila = datos.get(proveedor_id)
+        deuda = deudas.get(proveedor_id)
+        mercancia = Decimal(fila[2]) if fila else CERO_COMPRAS
+        salida.append(
+            ComprasDeProveedor(
+                proveedor_id=proveedor_id,
+                comprado_12_meses=Decimal(fila[1]) if fila else CERO_COMPRAS,
+                numero_compras=fila[4] if fila else 0,
+                ultima_compra=fila[5].astimezone(BOGOTA).date() if fila and fila[5] else None,
+                flete_pct=porcentaje_flete(Decimal(fila[3]), mercancia) if fila else CERO_COMPRAS,
+                por_pagar=deuda.saldo if deuda else CERO_COMPRAS,
+                vencido=deuda.vencido if deuda else CERO_COMPRAS,
+                saldo_a_favor=Decimal(a_favor.get(proveedor_id) or 0),
+            )
+        )
+    return sorted(salida, key=lambda p: p.comprado_12_meses, reverse=True)
 
 
 def ultimos_costos(

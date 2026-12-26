@@ -24,6 +24,7 @@ import type {
   Anulacion,
   CompraCrear,
   CompraSalida,
+  ComprasDeProveedor,
   ComprasListarComprasParams,
   ComprasListarOrdenesParams,
   ComprasSugerenciasDeCompraParams,
@@ -1267,6 +1268,160 @@ export const useComprasRegistrarCompra = <TError = HTTPValidationError, TContext
 > => {
   return useMutation(getComprasRegistrarCompraMutationOptions(options), queryClient);
 };
+export const getComprasComprasPorProveedorUrl = () => {
+  return `/api/compras/por-proveedor`;
+};
+
+/**
+ * Lo comprado, lo que se debe y el flete de cada proveedor (pantalla de Proveedores).
+ * @summary Compras Por Proveedor
+ */
+export const comprasComprasPorProveedor = async (
+  options?: Parameters<typeof pedir>[1],
+): Promise<ComprasDeProveedor[]> => {
+  return pedir<ComprasDeProveedor[]>(getComprasComprasPorProveedorUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getComprasComprasPorProveedorQueryKey = () => {
+  const queryKey = [`/api/compras/por-proveedor`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof comprasComprasPorProveedor>>,
+    unknown
+  >;
+};
+
+export const getComprasComprasPorProveedorQueryOptions = <
+  TData = Awaited<ReturnType<typeof comprasComprasPorProveedor>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof comprasComprasPorProveedor>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof pedir>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getComprasComprasPorProveedorQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof comprasComprasPorProveedor>>> = ({
+    signal,
+  }) => comprasComprasPorProveedor({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof comprasComprasPorProveedor>>,
+    TError,
+    TData
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprasComprasPorProveedor>>, TError>;
+  };
+};
+
+export type ComprasComprasPorProveedorQueryResult = NonNullable<
+  Awaited<ReturnType<typeof comprasComprasPorProveedor>>
+>;
+export type ComprasComprasPorProveedorQueryError = unknown;
+
+/**
+ * Lo comprado, lo que se debe y el flete de cada proveedor (pantalla de Proveedores).
+ * @summary Compras Por Proveedor
+ */
+export function useComprasComprasPorProveedor<
+  TData = Awaited<ReturnType<typeof comprasComprasPorProveedor>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof comprasComprasPorProveedor>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof comprasComprasPorProveedor>>,
+          TError,
+          Awaited<ReturnType<typeof comprasComprasPorProveedor>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprasComprasPorProveedor>>, TError>;
+};
+/**
+ * Lo comprado, lo que se debe y el flete de cada proveedor (pantalla de Proveedores).
+ * @summary Compras Por Proveedor
+ */
+export function useComprasComprasPorProveedor<
+  TData = Awaited<ReturnType<typeof comprasComprasPorProveedor>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof comprasComprasPorProveedor>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof comprasComprasPorProveedor>>,
+          TError,
+          Awaited<ReturnType<typeof comprasComprasPorProveedor>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprasComprasPorProveedor>>, TError>;
+};
+/**
+ * Lo comprado, lo que se debe y el flete de cada proveedor (pantalla de Proveedores).
+ * @summary Compras Por Proveedor
+ */
+export function useComprasComprasPorProveedor<
+  TData = Awaited<ReturnType<typeof comprasComprasPorProveedor>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof comprasComprasPorProveedor>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprasComprasPorProveedor>>, TError>;
+};
+/**
+ * Lo comprado, lo que se debe y el flete de cada proveedor (pantalla de Proveedores).
+ * @summary Compras Por Proveedor
+ */
+export function useComprasComprasPorProveedor<
+  TData = Awaited<ReturnType<typeof comprasComprasPorProveedor>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof comprasComprasPorProveedor>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprasComprasPorProveedor>>, TError>;
+} {
+  const queryOptions = getComprasComprasPorProveedorQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprasComprasPorProveedor>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getComprasUltimosCostosUrl = (params: ComprasUltimosCostosParams) => {
   const normalizedParams = new URLSearchParams();
 

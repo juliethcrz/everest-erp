@@ -20,6 +20,19 @@ from everest_api.modulos.compras.modelos import (
 )
 
 
+class ComprasDeProveedor(BaseModel):
+    """Cómo va la relación con un proveedor: lo comprado, lo que se debe y el flete."""
+
+    proveedor_id: uuid.UUID
+    comprado_12_meses: Decimal
+    numero_compras: int
+    ultima_compra: date | None
+    flete_pct: Decimal = Field(description="Flete sobre la mercancía en los últimos 12 meses")
+    por_pagar: Decimal
+    vencido: Decimal
+    saldo_a_favor: Decimal
+
+
 class UltimoCosto(BaseModel):
     """Lo último que se le pagó a un proveedor por un producto, antes del flete (RF-107)."""
 

@@ -3374,6 +3374,37 @@
         }
       }
     },
+    "/api/compras/por-proveedor": {
+      "get": {
+        "tags": [
+          "compras"
+        ],
+        "summary": "Compras Por Proveedor",
+        "description": "Lo comprado, lo que se debe y el flete de cada proveedor (pantalla de Proveedores).",
+        "operationId": "compras_compras_por_proveedor",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ComprasDeProveedor"
+                  },
+                  "type": "array",
+                  "title": "Response Compras Compras Por Proveedor"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/compras/ultimos-costos": {
       "get": {
         "tags": [
@@ -12357,6 +12388,65 @@
           "items"
         ],
         "title": "CompraSalida"
+      },
+      "ComprasDeProveedor": {
+        "properties": {
+          "proveedor_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Proveedor Id"
+          },
+          "comprado_12_meses": {
+            "type": "string",
+            "title": "Comprado 12 Meses"
+          },
+          "numero_compras": {
+            "type": "integer",
+            "title": "Numero Compras"
+          },
+          "ultima_compra": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultima Compra"
+          },
+          "flete_pct": {
+            "type": "string",
+            "title": "Flete Pct",
+            "description": "Flete sobre la mercancía en los últimos 12 meses"
+          },
+          "por_pagar": {
+            "type": "string",
+            "title": "Por Pagar"
+          },
+          "vencido": {
+            "type": "string",
+            "title": "Vencido"
+          },
+          "saldo_a_favor": {
+            "type": "string",
+            "title": "Saldo A Favor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "proveedor_id",
+          "comprado_12_meses",
+          "numero_compras",
+          "ultima_compra",
+          "flete_pct",
+          "por_pagar",
+          "vencido",
+          "saldo_a_favor"
+        ],
+        "title": "ComprasDeProveedor",
+        "description": "Cómo va la relación con un proveedor: lo comprado, lo que se debe y el flete."
       },
       "Concentracion": {
         "properties": {

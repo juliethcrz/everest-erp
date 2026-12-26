@@ -573,6 +573,24 @@ export const ComprasRegistrarCompraResponse = zod.object({
 });
 
 /**
+ * Lo comprado, lo que se debe y el flete de cada proveedor (pantalla de Proveedores).
+ * @summary Compras Por Proveedor
+ */
+export const ComprasComprasPorProveedorResponseItem = zod
+  .object({
+    proveedor_id: zod.uuid(),
+    comprado_12_meses: zod.string(),
+    numero_compras: zod.int(),
+    ultima_compra: zod.union([zod.iso.date(), zod.null()]),
+    flete_pct: zod.string().describe("Flete sobre la mercancía en los últimos 12 meses"),
+    por_pagar: zod.string(),
+    vencido: zod.string(),
+    saldo_a_favor: zod.string(),
+  })
+  .describe("Cómo va la relación con un proveedor: lo comprado, lo que se debe y el flete.");
+export const ComprasComprasPorProveedorResponse = zod.array(ComprasComprasPorProveedorResponseItem);
+
+/**
  * Lo último que se le pagó al proveedor por cada producto: llena el costo al registrar.
  * @summary Ultimos Costos
  */

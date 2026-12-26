@@ -367,3 +367,18 @@ def test_ultimo_costo_por_proveedor(
         str(escenario.edredon.id): "40000.00",
     }
     assert costos(uuid.uuid4()) == {}
+
+
+def test_resumen_por_proveedor(
+    cliente: TestClient, encabezados: Encabezados, escenario: Escenario
+) -> None:
+    cabecera = encabezados(*COMPRADOR)
+    _registrar(cliente, cabecera, escenario)
+
+    resumen = cliente.get("/api/compras/por-proveedor", headers=cabecera).json()
+
+    fila = next(p for p in resumen if p["proveedor_id"] == str(escenario.proveedor.id))
+    assert (fila["comprado_12_meses"], fila["numero_compras"]) == ("440000.00", 1)
+    assert fila["flete_pct"] == "10.0"  # $40.000 de flete sobre $400.000 de mercancía
+    assert fila["por_pagar"] == "440000.00"  # a crédito: se debe todo
+    assert fila["ultima_compra"] is not None

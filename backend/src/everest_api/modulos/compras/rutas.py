@@ -13,6 +13,7 @@ from everest_api.modulos.compras.esquemas import (
     CompraCrear,
     CompraResumen,
     CompraSalida,
+    ComprasDeProveedor,
     CuentaPorPagarDetalle,
     CuentaPorPagarSalida,
     DevolucionCrear,
@@ -53,6 +54,12 @@ def listar_compras(
 @router.post("", status_code=status.HTTP_201_CREATED)
 def registrar_compra(datos: CompraCrear, sesion: SesionBD, actor: PuedeRegistrar) -> CompraSalida:
     return servicio.describir(servicio.registrar_compra(sesion, datos, actor))
+
+
+@router.get("/por-proveedor")
+def compras_por_proveedor(sesion: SesionBD, _: PuedeRegistrar) -> list[ComprasDeProveedor]:
+    """Lo comprado, lo que se debe y el flete de cada proveedor (pantalla de Proveedores)."""
+    return servicio.por_proveedor(sesion)
 
 
 @router.get("/ultimos-costos")

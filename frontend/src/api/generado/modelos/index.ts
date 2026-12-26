@@ -67,6 +67,7 @@ export * from "./compraCrear";
 export * from "./compraDelCliente";
 export * from "./compraResumen";
 export * from "./compraSalida";
+export * from "./comprasDeProveedor";
 export * from "./comprasListarComprasParams";
 export * from "./comprasListarOrdenesParams";
 export * from "./comprasListarPorPagarParams";
