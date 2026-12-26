@@ -22,6 +22,7 @@ export function MetaDelMes({
   const avance = aNumero(meta.avance_pct);
   const fin = finDelArco(avance);
   const ritmoNecesario = meta.ritmo_necesario_diario;
+  const cumplida = aNumero(meta.falta) <= 0;
   const atrasada =
     ritmoNecesario !== null && aNumero(meta.ritmo_actual_diario) < aNumero(ritmoNecesario);
   return (
@@ -103,8 +104,8 @@ export function MetaDelMes({
         <dl className="rounded-[14px] bg-white px-3.5 text-xs text-[#13254a] dark:bg-[#15213a] dark:text-[#dbe6fb]">
           <Fila
             titulo="Ritmo necesario"
-            valor={ritmoNecesario === null ? "—" : pesos(ritmoNecesario)}
-            porDia={ritmoNecesario !== null}
+            valor={cumplida ? "Cubierto" : ritmoNecesario === null ? "—" : pesos(ritmoNecesario)}
+            porDia={!cumplida && ritmoNecesario !== null}
           />
           <Fila
             titulo="Ritmo actual"
@@ -112,13 +113,21 @@ export function MetaDelMes({
             porDia
             atrasada={atrasada}
           />
-          <Fila
-            titulo="Equivale a"
-            valor={
-              meta.ventas_que_faltan === null ? "—" : `${String(meta.ventas_que_faltan)} ventas`
-            }
-            ultima
-          />
+          {cumplida ? (
+            <Fila
+              titulo="Excedente sobre la meta"
+              valor={pesos(aNumero(meta.vendido) - aNumero(meta.meta))}
+              ultima
+            />
+          ) : (
+            <Fila
+              titulo="Equivale a"
+              valor={
+                meta.ventas_que_faltan === null ? "—" : `${String(meta.ventas_que_faltan)} ventas`
+              }
+              ultima
+            />
+          )}
         </dl>
       </div>
     </section>

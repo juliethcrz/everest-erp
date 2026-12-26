@@ -21,7 +21,7 @@ from everest_api.modulos.clientes import metricas, rfm
 from everest_api.modulos.compras.modelos import Compra, EstadoCompra
 from everest_api.modulos.configuracion.servicio import obtener_empresa
 from everest_api.modulos.documentos import servicio as documentos
-from everest_api.modulos.documentos.pdf import pesos
+from everest_api.modulos.documentos.pdf import pesos as pesos_exactos
 from everest_api.modulos.estadisticas import productos as estadisticas
 from everest_api.modulos.estadisticas.clientes import historias
 from everest_api.modulos.estadisticas.esquemas import EstadoRotacion, OrdenProductos
@@ -59,6 +59,11 @@ CONCENTRACION_CLIENTES = Decimal(35)
 CONCENTRACION_PRODUCTOS = Decimal(50)
 CONCENTRACION_PROVEEDOR = Decimal(70)
 ORDEN_PRIORIDAD = {Prioridad.ALTA: 0, Prioridad.MEDIA: 1, Prioridad.BAJA: 2}
+
+
+def pesos(valor: Decimal) -> str:
+    """Las recomendaciones son estimaciones: se leen en pesos enteros."""
+    return pesos_exactos(Decimal(valor).quantize(Decimal(1), ROUND_HALF_UP))
 
 
 def _rango(desde: datetime, hasta: datetime | None = None) -> Rango:
@@ -315,8 +320,8 @@ def _recuperar(sesion: Session) -> list[Recomendacion]:
             tipo=TipoRecomendacion.CLIENTES_POR_RECUPERAR,
             prioridad=Prioridad.ALTA,
             titulo=f"{len(lista)} clientes superaron su frecuencia habitual de compra",
-            dato=f"Compraban {pesos(al_mes)} al mes entre todas y ya pasaron su ritmo "
-            "habitual. Todavía te tienen presente.",
+            dato=f"Compra mensual conjunta: {pesos(al_mes)}. Superaron su frecuencia habitual "
+            "de compra: es el momento oportuno para contactarlos.",
             impacto=al_mes,
             accion="Ver clientes inactivos",
             enlace="/inteligencia?seccion=inactivos",
@@ -351,19 +356,33 @@ def _estancados(sesion: Session) -> list[Recomendacion]:
         for p in estadisticas.inventario(sesion).productos
         if p.estado == EstadoRotacion.SIN_ROTACION and p.inventario_inmovilizado > 0
     ]
-    return [
-        Recomendacion(
-            tipo=TipoRecomendacion.PRODUCTO_ESTANCADO,
-            prioridad=Prioridad.MEDIA,
-            titulo=f"Liquidar {p.nombre}",
-            dato=f"{pesos(p.inventario_inmovilizado)} con más de 90 días en inventario sin "
-            "rotación.",
-            impacto=p.inventario_inmovilizado,
-            accion="Ver en inventario",
-            enlace="/inventario?estado=SIN_VENTAS",
+    salida = []
+    for p in quietos[:3]:
+        if p.dias_de_inventario is None:
+            # Nadie lo compró en 90 días: coincide con la pestaña «Sin ventas» del inventario.
+            titulo = f"Liquidar {p.nombre}"
+            dato = f"{pesos(p.inventario_inmovilizado)} en existencias sin ventas en 90 días."
+            enlace = "/inventario?estado=SIN_VENTAS"
+        else:
+            # Se vende, pero tan despacio que la existencia supera la cobertura sana.
+            titulo = f"Reducir existencias de {p.nombre}"
+            dato = (
+                f"{pesos(p.inventario_inmovilizado)} en lotes con más de 90 días en bodega. "
+                f"Al ritmo de venta actual, la existencia cubre {p.dias_de_inventario} días."
+            )
+            enlace = f"/inventario?buscar={p.nombre}"
+        salida.append(
+            Recomendacion(
+                tipo=TipoRecomendacion.PRODUCTO_ESTANCADO,
+                prioridad=Prioridad.MEDIA,
+                titulo=titulo,
+                dato=dato,
+                impacto=p.inventario_inmovilizado,
+                accion="Ver en inventario",
+                enlace=enlace,
+            )
         )
-        for p in quietos[:3]
-    ]
+    return salida
 
 
 def _caida_de_margen(sesion: Session) -> list[Recomendacion]:
@@ -455,17 +474,17 @@ def _ajustes_de_precio(sesion: Session) -> list[Recomendacion]:
 
 def _efecto_de_precios(sesion: Session) -> list[Recomendacion]:
     salida = []
-    vistos: set[uuid.UUID] = set()
+    vistos: set[str] = set()
     for c in cambios_de_precio(sesion):
-        if c.variante_id in vistos:
-            continue  # solo el cambio más reciente de cada producto
-        vistos.add(c.variante_id)
+        if c.nombre in vistos:
+            continue  # una sola lectura por producto: la del cambio más reciente
+        vistos.add(c.nombre)
         if c.efecto == EfectoPrecio.MARGEN_SIN_APROVECHAR:
             salida.append(
                 Recomendacion(
                     tipo=TipoRecomendacion.ESPACIO_PARA_SUBIR,
                     prioridad=Prioridad.BAJA,
-                    titulo=f"Margen de aumento en {c.nombre}",
+                    titulo=f"Margen de aumento en {c.nombre} ({c.sku})",
                     dato=f"Tras un aumento de {c.cambio_pct} %, el volumen pasó de "
                     f"{c.unidades_mes_antes} "
                     f"a {c.unidades_mes_despues} unidades al mes: demanda poco sensible al precio.",
@@ -479,7 +498,7 @@ def _efecto_de_precios(sesion: Session) -> list[Recomendacion]:
                 Recomendacion(
                     tipo=TipoRecomendacion.PRECIO_DEMASIADO_ALTO,
                     prioridad=Prioridad.MEDIA,
-                    titulo=f"Caída de volumen en {c.nombre} tras el aumento",
+                    titulo=f"Caída de volumen en {c.nombre} ({c.sku}) tras el aumento",
                     dato=f"Aumento de {c.cambio_pct} % con una caída de volumen de "
                     f"{abs(c.volumen_pct or 0)} %: demanda sensible al precio.",
                     impacto=None,

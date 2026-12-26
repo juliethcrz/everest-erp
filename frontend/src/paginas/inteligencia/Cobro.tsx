@@ -2,7 +2,7 @@ import { MessageCircle } from "lucide-react";
 
 import { useInteligenciaCobroPrioritario } from "@/api/generado/inteligencia/inteligencia";
 import { Cargando, ErrorDeCarga, SinDatos, Tarjeta } from "@/componentes/tarjetas/Tarjeta";
-import { pesos } from "@/lib/formato";
+import { aNumero, pesos } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
 import { probabilidad } from "./textos";
@@ -17,7 +17,7 @@ export function Cobro({ className }: { className?: string }) {
   return (
     <Tarjeta
       titulo="Gestión de cobro"
-      subtitulo="Cartera vencida ordenada por saldo, días de mora y probabilidad de pago"
+      subtitulo="Cartera pendiente ordenada por saldo, días de mora y probabilidad de pago"
       className={className}
     >
       {consulta.isPending ? (
@@ -25,21 +25,28 @@ export function Cobro({ className }: { className?: string }) {
       ) : consulta.error ? (
         <ErrorDeCarga error={consulta.error} />
       ) : lista.length === 0 ? (
-        <SinDatos>Sin cartera vencida.</SinDatos>
+        <SinDatos>Sin cartera pendiente.</SinDatos>
       ) : (
         <ol className="mt-3 flex flex-col">
           {lista.map((c, i) => {
             const prob = probabilidad(c.probabilidad_de_pago);
+            const alDia = aNumero(c.vencido) === 0;
             return (
               <li key={c.cliente_id} className="flex items-center gap-3 border-t py-3">
                 <span className="w-5 text-right text-xs text-muted-foreground">{i + 1}</span>
                 <div className="min-w-0 flex-1">
                   <p className="flex items-baseline justify-between gap-2">
                     <span className="truncate text-sm font-medium">{c.nombre}</span>
-                    <span className="text-sm whitespace-nowrap">{pesos(c.vencido)}</span>
+                    <span
+                      className={cn("text-sm whitespace-nowrap", alDia && "text-muted-foreground")}
+                    >
+                      {pesos(alDia ? c.saldo : c.vencido)}
+                    </span>
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    {c.dias_de_mora} días de mora · saldo total {pesos(c.saldo)}
+                    {alDia
+                      ? "Al día · saldo por vencer"
+                      : `${String(c.dias_de_mora)} días de mora · saldo total ${pesos(c.saldo)}`}
                   </p>
                   <span className="mt-1.5 flex items-center gap-2">
                     <span

@@ -111,9 +111,9 @@ export function FichaProveedor({
           </li>
           <li className="flex items-center gap-2 sm:col-span-2">
             <MapPin className="size-4 text-muted-foreground" aria-hidden="true" />
-            {[p.direccion, p.ubicacion && lugar(p.ubicacion)]
-              .filter(Boolean)
-              .join(" · ") || <span className="text-muted-foreground">Sin dirección</span>}
+            {[p.direccion, p.ubicacion && lugar(p.ubicacion)].filter(Boolean).join(" · ") || (
+              <span className="text-muted-foreground">Sin dirección</span>
+            )}
           </li>
         </ul>
 

@@ -109,7 +109,8 @@ CLIENTES = [
 ]
 
 
-def _cargar(sesion: Session, correo_admin: str, contrasena_admin: str) -> None:
+def crear_base(sesion: Session, correo_admin: str, contrasena_admin: str) -> tuple[Sede, Usuario]:
+    """Empresa, sede, permisos, roles, consecutivos y el usuario administrador."""
     sesion.add(Empresa(nombre="Everest D'Home", ciudad="Chiscas", moneda="COP"))
     chiscas = Sede(nombre="Chiscas", ciudad="Chiscas")
     sesion.add(chiscas)
@@ -143,15 +144,20 @@ def _cargar(sesion: Session, correo_admin: str, contrasena_admin: str) -> None:
     )
     sesion.flush()
 
-    sesion.add(
-        Usuario(
-            correo=correo_admin,
-            hash_contrasena=hashear_contrasena(contrasena_admin),
-            nombre="Administración Everest",
-            sede_id=chiscas.id,
-            roles=[administrador],
-        )
+    admin = Usuario(
+        correo=correo_admin,
+        hash_contrasena=hashear_contrasena(contrasena_admin),
+        nombre="Administración Everest",
+        sede_id=chiscas.id,
+        roles=[administrador],
     )
+    sesion.add(admin)
+    sesion.flush()
+    return chiscas, admin
+
+
+def _cargar(sesion: Session, correo_admin: str, contrasena_admin: str) -> None:
+    chiscas, _ = crear_base(sesion, correo_admin, contrasena_admin)
 
     for nombre, direccion, municipio in PROVEEDORES:
         sesion.add(

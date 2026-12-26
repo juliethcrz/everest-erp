@@ -26,6 +26,8 @@ export function Historial({ className }: { className?: string }) {
     if (!data?.length) return null;
     const ventas = data.map((m) => aNumero(m.ventas));
     const mejor = ventas.indexOf(Math.max(...ventas));
+    // En los extremos la etiqueta se corre hacia adentro para no salirse de la gráfica
+    const corrimiento = mejor === 0 ? 40 : mejor === ventas.length - 1 ? -40 : 0;
     const ejes = { color: p.texto, fontSize: 11, fontFamily: "Inter Variable, sans-serif" };
     return {
       grid: { left: 44, right: 8, top: 34, bottom: 24 },
@@ -59,7 +61,7 @@ export function Historial({ className }: { className?: string }) {
           markPoint: {
             symbol: "roundRect",
             symbolSize: [96, 24],
-            symbolOffset: [0, -22],
+            symbolOffset: [corrimiento, -22],
             itemStyle: { color: p.azul },
             label: { color: "#fff", fontSize: 11, formatter: "Mejor mes" },
             data: [{ coord: [mejor, ventas[mejor]] }],
@@ -143,9 +145,8 @@ export function Historial({ className }: { className?: string }) {
                 valor: pesosCortos(ventas.reduce((a, b) => a + b, 0) / ventas.length),
               },
               {
-                titulo: "Mejor mes",
-                valor: `${mesCorto(mejor.mes)} · ${pesosCortos(mejor.ventas)}`,
-                valorCorto: mesCorto(mejor.mes),
+                titulo: `Mejor mes · ${mesCorto(mejor.mes)}`,
+                valor: pesosCortos(mejor.ventas),
               },
               {
                 titulo: "Margen",

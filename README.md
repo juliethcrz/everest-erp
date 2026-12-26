@@ -39,4 +39,20 @@ Si nadie recuerda la contraseña de administración, desde `backend`:
 `uv run python -m everest_api.restablecer_acceso` muestra los correos de los administradores
 y permite poner una contraseña nueva.
 
+### Datos de demostración
+
+Para ver la aplicación con un negocio completo, sobre una base vacía (por ejemplo, una rama
+`demo` de Neon con su propia cadena de conexión en `DATABASE_URL`), desde `backend`:
+
+```
+uv run alembic upgrade head
+uv run python -m everest_api.demostracion
+```
+
+El comando pide el correo y la contraseña de administración y la contraseña de los usuarios
+de prueba (`camila.torres@everest.demo`, vendedora, y `marcela.rincon@estudio.demo`,
+contadora). Si la base ya tiene datos, se detiene sin tocar nada. Para regenerar el archivo
+de la simulación: `uv run python -m everest_api.demostracion --exportar` sobre una base
+local vacía.
+
 Las decisiones de arquitectura están documentadas en [`docs/decisiones/`](docs/decisiones/README.md).

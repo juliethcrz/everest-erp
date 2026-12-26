@@ -122,8 +122,19 @@ catálogo de requisitos del proyecto.
 - API `GET /api/ventas/panorama` y filtros `situacion` y `buscar` en `GET /api/ventas`.
 - Buscador del sistema en la barra superior (Ctrl + K): lleva a cualquier pantalla por su
   nombre o por otras palabras, como «deudores» para Cartera.
+- Datos de demostración: `python -m everest_api.demostracion` carga en una base vacía
+  catorce meses de un negocio de textiles en el norte de Boyacá (unas 700 ventas, 110
+  clientes, compras, abonos, gastos, presupuestos, devoluciones y cambios de precio). La
+  historia se simula con los servicios reales y queda guardada en un archivo comprimido, así
+  que la carga en Neon tarda segundos. Pide el correo y la contraseña de administración y
+  la contraseña de los usuarios de prueba; nunca se ejecuta sobre una base con datos.
 
 ### Cambiado
+- Tablero: con la meta cumplida, la tarjeta muestra el excedente en lugar de «0 ventas»;
+  el mejor mes ya no se corta y las alertas no dejan huecos.
+- Inteligencia: valores de las recomendaciones en pesos enteros, una sola lectura de precio
+  por producto, «Reducir existencias» para lo que rota despacio (distinto de «Liquidar», que
+  queda para lo que no se vende) y la gestión de cobro distingue los saldos al día.
 - Lenguaje profesional en toda la aplicación según la nueva guía (`docs/guia-de-lenguaje.md`):
   trato impersonal, terminología contable y comercial estándar y «clientes» en lugar de
   «clientas». Aplica a pantallas, mensajes de error del API, recomendaciones, alertas,

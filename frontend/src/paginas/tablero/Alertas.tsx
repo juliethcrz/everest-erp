@@ -43,7 +43,7 @@ export function Alertas({ className }: { className?: string }) {
           </span>
         </SinDatos>
       ) : (
-        <ul className="mt-2.5 flex flex-1 flex-col justify-between">
+        <ul className="mt-2.5 flex flex-col">
           {alertas.slice(0, 4).map((a) => {
             const { Icono, clase } = ESTILO[a.severidad];
             return (

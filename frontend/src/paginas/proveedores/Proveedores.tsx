@@ -210,9 +210,7 @@ export function Proveedores() {
                           </span>
                         </td>
                         <td className="text-muted-foreground">
-                          {p.ubicacion
-                            ? lugar(p.ubicacion)
-                            : "—"}
+                          {p.ubicacion ? lugar(p.ubicacion) : "—"}
                         </td>
                         <td>{p.dias_credito ? `${String(p.dias_credito)} días` : "Contado"}</td>
                         {verCompras && (
