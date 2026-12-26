@@ -12,6 +12,7 @@ export interface EmpresaSalida {
   ciudad: string | null;
   telefono: string | null;
   correo: string | null;
+  correo_contador: string | null;
   moneda: string;
   zona_horaria: string;
   meta_ventas_mensual: string;

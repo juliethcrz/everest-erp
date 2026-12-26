@@ -32,6 +32,8 @@ class Empresa(ConId, ConFechas, Base):
     ciudad: Mapped[str | None] = mapped_column(String(80))
     telefono: Mapped[str | None] = mapped_column(String(30))
     correo: Mapped[str | None] = mapped_column(String(120))
+    # A quien se envía el paquete contable de cada mes desde Reportes
+    correo_contador: Mapped[str | None] = mapped_column(String(120))
     moneda: Mapped[str] = mapped_column(String(3), default="COP")
     zona_horaria: Mapped[str] = mapped_column(String(40), default="America/Bogota")
 

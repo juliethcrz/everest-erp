@@ -12,6 +12,7 @@ export interface EmpresaActualizar {
   ciudad?: string | null;
   telefono?: string | null;
   correo?: string | null;
+  correo_contador?: string | null;
   meta_ventas_mensual?: number | string | null;
   margen_objetivo_pct?: number | string | null;
   ticket_objetivo?: number | string | null;

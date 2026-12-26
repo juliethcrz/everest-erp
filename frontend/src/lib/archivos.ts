@@ -15,3 +15,22 @@ export async function abrirArchivo(ruta: string): Promise<void> {
     URL.revokeObjectURL(url);
   }, 60_000);
 }
+
+/** Descarga un archivo que exige la sesión (Excel, ZIP) con el nombre dado. */
+export async function descargarArchivo(
+  ruta: string,
+  nombre: string,
+  opciones: RequestInit = { method: "GET" },
+): Promise<void> {
+  const archivo = await pedir<Blob>(ruta, opciones);
+  const url = URL.createObjectURL(archivo);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = nombre;
+  document.body.append(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 60_000);
+}

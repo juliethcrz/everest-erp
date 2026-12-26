@@ -127,6 +127,7 @@ const CONSTRUIDAS: Record<string, ReturnType<typeof lazyRouteComponent>> = {
     () => import("@/paginas/proyecciones/Proyecciones"),
     "Proyecciones",
   ),
+  "/reportes": lazyRouteComponent(() => import("@/paginas/reportes/Reportes"), "Reportes"),
   "/estadisticas": lazyRouteComponent(
     () => import("@/paginas/estadisticas/Estadisticas"),
     "Estadisticas",

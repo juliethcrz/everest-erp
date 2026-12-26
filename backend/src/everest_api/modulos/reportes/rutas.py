@@ -9,10 +9,12 @@ from everest_api.modulos.auth.esquemas import UsuarioActual
 from everest_api.modulos.reportes import servicio
 from everest_api.modulos.reportes.catalogo import Formato
 from everest_api.modulos.reportes.esquemas import (
+    EnvioPaquete,
     InformeDisponible,
     PaquetePedido,
     ReporteGeneradoSalida,
     ResumenDelMes,
+    VistaPrevia,
 )
 
 router = APIRouter(
@@ -54,6 +56,19 @@ def historial(
 @router.post("/paquete", response_class=Response)
 def paquete(datos: PaquetePedido, sesion: SesionBD, actor: PuedeGenerar) -> Response:
     return _descarga(servicio.paquete(sesion, datos.mes, datos.informes, actor))
+
+
+@router.post("/paquete/enviar")
+def enviar_paquete(
+    datos: EnvioPaquete, sesion: SesionBD, actor: PuedeGenerar
+) -> ReporteGeneradoSalida:
+    """Envía el paquete por correo con el ZIP adjunto; queda en el historial con su destino."""
+    return servicio.enviar_paquete(sesion, datos, actor)
+
+
+@router.get("/{codigo}/vista")
+def vista_previa(codigo: str, sesion: SesionBD, _: PuedeGenerar, mes: Mes = None) -> VistaPrevia:
+    return servicio.vista_previa(sesion, codigo, mes)
 
 
 @router.get("/{codigo}", response_class=Response)

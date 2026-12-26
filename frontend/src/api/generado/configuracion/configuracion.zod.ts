@@ -16,6 +16,7 @@ export const ConfiguracionObtenerResponse = zod.object({
   ciudad: zod.union([zod.string(), zod.null()]),
   telefono: zod.union([zod.string(), zod.null()]),
   correo: zod.union([zod.string(), zod.null()]),
+  correo_contador: zod.union([zod.string(), zod.null()]),
   moneda: zod.string(),
   zona_horaria: zod.string(),
   meta_ventas_mensual: zod.string(),
@@ -40,6 +41,11 @@ export const configuracionActualizarBodyTelefonoOneMax = 30;
 
 export const configuracionActualizarBodyCorreoOneMax = 120;
 
+export const configuracionActualizarBodyCorreoContadorOneMax = 120;
+
+export const configuracionActualizarBodyCorreoContadorOneRegExp = new RegExp(
+  "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+);
 export const configuracionActualizarBodyMetaVentasMensualOneMin = 0;
 
 export const configuracionActualizarBodyMargenObjetivoPctOneMin = 0;
@@ -72,6 +78,15 @@ export const ConfiguracionActualizarBody = zod.object({
     .optional(),
   correo: zod
     .union([zod.string().max(configuracionActualizarBodyCorreoOneMax), zod.null()])
+    .optional(),
+  correo_contador: zod
+    .union([
+      zod
+        .string()
+        .max(configuracionActualizarBodyCorreoContadorOneMax)
+        .regex(configuracionActualizarBodyCorreoContadorOneRegExp),
+      zod.null(),
+    ])
     .optional(),
   meta_ventas_mensual: zod
     .union([
@@ -116,6 +131,7 @@ export const ConfiguracionActualizarResponse = zod.object({
   ciudad: zod.union([zod.string(), zod.null()]),
   telefono: zod.union([zod.string(), zod.null()]),
   correo: zod.union([zod.string(), zod.null()]),
+  correo_contador: zod.union([zod.string(), zod.null()]),
   moneda: zod.string(),
   zona_horaria: zod.string(),
   meta_ventas_mensual: zod.string(),

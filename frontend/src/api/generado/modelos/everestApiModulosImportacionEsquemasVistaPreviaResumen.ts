@@ -5,4 +5,4 @@
  * OpenAPI spec version: 0.5.0
  */
 
-export type VistaPreviaMuestraItem = { [key: string]: string };
+export type EverestApiModulosImportacionEsquemasVistaPreviaResumen = { [key: string]: string };

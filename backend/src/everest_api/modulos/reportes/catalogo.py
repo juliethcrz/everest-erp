@@ -133,24 +133,36 @@ def estado_de_resultados(sesion: Session, c: Contexto) -> Informe:
 
 def flujo_de_caja(sesion: Session, c: Contexto) -> Informe:
     f = resultado.flujo_de_caja(sesion, c.periodo)
+    pagos = f.compras_de_contado + f.pagos_a_proveedores
+    reembolsos = f.reembolsos_de_proveedores - f.reembolsos_a_clientes
     return Informe(
         codigo=_codigo("FC", c),
-        titulo="Flujo de caja",
+        titulo="Estado de flujos de efectivo",
         periodo=c.etiqueta,
         resumen=[
-            ("(+) Cobrado de contado", f.cobrado_de_contado, P),
-            ("(+) Abonos de cartera", f.abonos_de_cartera, P),
-            ("(+) Reembolsos de proveedores", f.reembolsos_de_proveedores, P),
-            ("Entró", f.entro, P),
-            ("(−) Compras de contado", f.compras_de_contado, P),
-            ("(−) Pagos a proveedores", f.pagos_a_proveedores, P),
-            ("(−) Gastos", f.gastos, P),
-            ("(−) Reembolsos a clientes", f.reembolsos_a_clientes, P),
-            ("Salió", f.salio, P),
-            ("Flujo del mes", f.neto, P),
+            ("(+) Cobros por ventas de contado", f.cobrado_de_contado, P),
+            ("(+) Cobros de cartera", f.abonos_de_cartera, P),
+            ("(−) Pagos a proveedores", pagos, P),
+            ("(−) Pagos de gastos operacionales", f.gastos, P),
+            ("(±) Reembolsos netos", reembolsos, P),
+            ("Flujo de actividades de operación", f.neto, P),
+            ("Actividades de inversión", Decimal(0), P),
+            ("Actividades de financiación", Decimal(0), P),
+            ("Variación neta del efectivo", f.neto, P),
         ],
-        nota="Solo movimientos efectivos de caja: las ventas a crédito se registran al recibir "
-        "el abono.",
+        hojas=[
+            Hoja(
+                "Detalle de pagos a proveedores",
+                [Columna("Concepto", ancho=4), Columna("Valor", P, 2, sumar=True)],
+                [
+                    ["Compras de contado", f.compras_de_contado],
+                    ["Pagos de cuentas por pagar", f.pagos_a_proveedores],
+                ],
+            )
+        ],
+        nota="Método directo (NIIF para las Pymes, sección 7). Solo movimientos efectivos: las "
+        "ventas a crédito entran al recibir el abono. El ERP no registra todavía actividades "
+        "de inversión ni de financiación.",
     )
 
 
@@ -595,7 +607,7 @@ INFORMES: dict[str, Definicion] = {
             "estado-de-resultados",
             "ER",
             "Estado de resultados",
-            "Ventas, costos, gastos y utilidad",
+            "Ingresos, costo de ventas, gastos y utilidad por función",
             Formato.PDF,
             True,
             estado_de_resultados,
@@ -603,8 +615,8 @@ INFORMES: dict[str, Definicion] = {
         Definicion(
             "flujo-de-caja",
             "FC",
-            "Flujo de caja",
-            "Ingresos y egresos efectivos",
+            "Estado de flujos de efectivo",
+            "Cobros y pagos efectivos por actividades",
             Formato.PDF,
             False,
             flujo_de_caja,
@@ -613,7 +625,7 @@ INFORMES: dict[str, Definicion] = {
             "cartera-por-edades",
             "CE",
             "Cartera por edades",
-            "Saldos por cliente y antigüedad",
+            "Saldos por cliente y antigüedad de la deuda",
             Formato.EXCEL,
             True,
             cartera_por_edades,
@@ -658,7 +670,7 @@ INFORMES: dict[str, Definicion] = {
             "gastos-del-mes",
             "GM",
             "Gastos del mes",
-            "Por categoría",
+            "Gastos por categoría y sección",
             Formato.PDF,
             True,
             gastos_del_mes,
@@ -675,8 +687,8 @@ INFORMES: dict[str, Definicion] = {
         Definicion(
             "balance",
             "BG",
-            "Balance",
-            "Activos, pasivos y patrimonio",
+            "Estado de situación financiera",
+            "Activos, pasivos y patrimonio a la fecha de corte",
             Formato.PDF,
             False,
             balance,
@@ -685,10 +697,25 @@ INFORMES: dict[str, Definicion] = {
             "auditoria",
             "AU",
             "Auditoría",
-            "Acciones de los usuarios con fecha y hora",
+            "Acciones de los usuarios con fecha, hora y detalle",
             Formato.PDF,
             False,
             auditoria,
         ),
     ]
+}
+
+# Cómo se agrupan en la pantalla de Reportes
+GRUPOS = {
+    "estado-de-resultados": "FINANCIEROS",
+    "balance": "FINANCIEROS",
+    "flujo-de-caja": "FINANCIEROS",
+    "libro-de-ventas": "OPERACION",
+    "compras-y-proveedores": "OPERACION",
+    "gastos-del-mes": "OPERACION",
+    "inventario-valorizado": "INVENTARIO",
+    "kardex": "INVENTARIO",
+    "cartera-por-edades": "CLIENTES",
+    "clientes-por-grupo": "CLIENTES",
+    "auditoria": "CONTROL",
 }

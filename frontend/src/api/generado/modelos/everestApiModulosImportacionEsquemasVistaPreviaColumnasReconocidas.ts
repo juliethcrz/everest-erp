@@ -8,4 +8,6 @@
 /**
  * Campo del sistema → columna del archivo
  */
-export type VistaPreviaColumnasReconocidas = { [key: string]: string };
+export type EverestApiModulosImportacionEsquemasVistaPreviaColumnasReconocidas = {
+  [key: string]: string;
+};

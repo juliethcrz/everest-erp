@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
-from everest_api.core.esquemas import EsquemaSalida
+from everest_api.core.esquemas import PATRON_CORREO, EsquemaSalida
 from everest_api.modulos.catalogo.esquemas import Precio
 from everest_api.modulos.ventas.esquemas import Porcentaje
 
@@ -14,6 +14,7 @@ class EmpresaSalida(EsquemaSalida):
     ciudad: str | None
     telefono: str | None
     correo: str | None
+    correo_contador: str | None
     moneda: str
     zona_horaria: str
     meta_ventas_mensual: Decimal
@@ -42,6 +43,7 @@ class EmpresaActualizar(BaseModel):
     ciudad: str | None = Field(default=None, max_length=80)
     telefono: str | None = Field(default=None, max_length=30)
     correo: str | None = Field(default=None, max_length=120)
+    correo_contador: str | None = Field(default=None, max_length=120, pattern=PATRON_CORREO)
     meta_ventas_mensual: Precio | None = None
     margen_objetivo_pct: Porcentaje | None = None
     ticket_objetivo: Precio | None = None

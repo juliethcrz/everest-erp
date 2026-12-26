@@ -13,6 +13,7 @@ export const ReportesDisponiblesResponseItem = zod.object({
   codigo: zod.string(),
   nombre: zod.string(),
   descripcion: zod.string(),
+  grupo: zod.enum(["FINANCIEROS", "OPERACION", "INVENTARIO", "CLIENTES", "CONTROL"]),
   formatos: zod.array(zod.enum(["PDF", "EXCEL"])),
   formato_del_paquete: zod.enum(["PDF", "EXCEL"]),
   en_el_paquete: zod.boolean(),
@@ -31,18 +32,29 @@ export const ReportesResumenQueryParams = zod.object({
 export const ReportesResumenResponse = zod.object({
   mes: zod.string(),
   etiqueta: zod.string(),
-  vendido: zod.string(),
+  en_curso: zod.boolean(),
+  ventas: zod.string(),
   numero_ventas: zod.int(),
   clientes: zod.int(),
-  contra_mes_anterior_pct: zod.union([zod.string(), zod.null()]),
-  costo_de_mercancia: zod.string(),
+  variacion_mes_anterior_pct: zod.union([zod.string(), zod.null()]),
+  costo_de_ventas: zod.string(),
   costo_sobre_ventas_pct: zod.string(),
   flete_del_mes: zod.string(),
-  ganancia_bruta: zod.string(),
+  utilidad_bruta: zod.string(),
   margen_bruto_pct: zod.string(),
-  despues_de_gastos: zod.string(),
-  entro_a_caja: zod.string().describe("Lo que de verdad quedó en caja: entró menos salió"),
-  vendido_a_credito: zod.string(),
+  gastos: zod.string(),
+  utilidad_operacional: zod.string(),
+  flujo_neto_de_caja: zod.string().describe("Cobros menos pagos efectivos del mes"),
+  ventas_a_credito_pendientes: zod.string(),
+  ultimos_meses: zod
+    .array(
+      zod.object({
+        mes: zod.string(),
+        ventas: zod.string(),
+        utilidad_operacional: zod.string(),
+      }),
+    )
+    .describe("Los 6 meses hasta el elegido"),
 });
 
 /**
@@ -88,6 +100,93 @@ export const ReportesPaqueteBody = zod.object({
 });
 
 export const ReportesPaqueteResponse = zod.unknown();
+
+/**
+ * Envía el paquete por correo con el ZIP adjunto; queda en el historial con su destino.
+ * @summary Enviar Paquete
+ */
+export const reportesEnviarPaqueteBodyMesOneRegExp = new RegExp("^\\d{4}-(0[1-9]|1[0-2])$");
+export const reportesEnviarPaqueteBodyInformesMin = 1;
+export const reportesEnviarPaqueteBodyInformesMax = 11;
+
+export const reportesEnviarPaqueteBodyParaMax = 120;
+
+export const reportesEnviarPaqueteBodyParaRegExp = new RegExp("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+export const reportesEnviarPaqueteBodyMensajeOneMax = 500;
+
+export const ReportesEnviarPaqueteBody = zod.object({
+  mes: zod
+    .union([zod.string().regex(reportesEnviarPaqueteBodyMesOneRegExp), zod.null()])
+    .optional(),
+  informes: zod
+    .array(zod.string())
+    .min(reportesEnviarPaqueteBodyInformesMin)
+    .max(reportesEnviarPaqueteBodyInformesMax),
+  para: zod
+    .string()
+    .max(reportesEnviarPaqueteBodyParaMax)
+    .regex(reportesEnviarPaqueteBodyParaRegExp),
+  mensaje: zod
+    .union([zod.string().max(reportesEnviarPaqueteBodyMensajeOneMax), zod.null()])
+    .optional(),
+});
+
+export const ReportesEnviarPaqueteResponse = zod.object({
+  informe: zod.string(),
+  periodo: zod.string(),
+  formato: zod.string(),
+  archivos: zod.int(),
+  detalle: zod.union([zod.string(), zod.null()]),
+  generado_por_correo: zod.string(),
+  generado_en: zod.iso.datetime({ offset: true }),
+  enviado_a: zod.union([zod.string(), zod.null()]),
+});
+
+/**
+ * @summary Vista Previa
+ */
+export const ReportesVistaPreviaParams = zod.object({
+  codigo: zod.string(),
+});
+
+export const reportesVistaPreviaQueryMesOneRegExp = new RegExp("^\\d{4}-(0[1-9]|1[0-2])$");
+
+export const ReportesVistaPreviaQueryParams = zod.object({
+  mes: zod.union([zod.string().regex(reportesVistaPreviaQueryMesOneRegExp), zod.null()]).optional(),
+});
+
+export const ReportesVistaPreviaResponse = zod.object({
+  codigo: zod.string(),
+  titulo: zod.string(),
+  periodo: zod.string(),
+  resumen: zod.array(
+    zod.object({
+      concepto: zod.string(),
+      valor: zod.union([zod.string(), zod.null()]),
+      tipo: zod.enum(["TEXTO", "PESOS", "ENTERO", "PORCENTAJE", "FECHA", "FECHA_HORA"]),
+    }),
+  ),
+  hojas: zod.array(
+    zod.object({
+      titulo: zod.string(),
+      columnas: zod.array(
+        zod.object({
+          nombre: zod.string(),
+          tipo: zod.enum(["TEXTO", "PESOS", "ENTERO", "PORCENTAJE", "FECHA", "FECHA_HORA"]),
+          sumar: zod.boolean(),
+        }),
+      ),
+      filas: zod
+        .array(zod.array(zod.union([zod.string(), zod.null()])))
+        .describe("Las primeras filas, como texto"),
+      total_filas: zod.int(),
+      totales: zod
+        .union([zod.array(zod.union([zod.string(), zod.null()])), zod.null()])
+        .describe("Suma de las columnas que se suman"),
+    }),
+  ),
+  nota: zod.union([zod.string(), zod.null()]),
+});
 
 /**
  * @summary Generar

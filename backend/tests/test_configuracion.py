@@ -43,3 +43,17 @@ def test_el_tope_de_descuento_sale_de_la_configuracion(
 
     assert respuesta.status_code == 422
     assert "máximo permitido (10.00 %)" in respuesta.json()["detail"]
+
+
+def test_correo_del_contador(cliente: TestClient, encabezados: Encabezados) -> None:
+    cabecera = encabezados("configuracion.gestionar")
+
+    invalido = cliente.patch(
+        "/api/configuracion", json={"correo_contador": "contadora"}, headers=cabecera
+    )
+    valido = cliente.patch(
+        "/api/configuracion", json={"correo_contador": "contadora@estudio.co"}, headers=cabecera
+    )
+
+    assert invalido.status_code == 422
+    assert valido.json()["correo_contador"] == "contadora@estudio.co"

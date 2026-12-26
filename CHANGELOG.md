@@ -57,6 +57,11 @@ catálogo de requisitos del proyecto.
   llegan, vuelven y se van, grupos con qué hacer, permanencia por mes de llegada y valor de
   cada cliente; dónde se vende y pueblos cercanos sin ventas; medios de pago, fiado y qué
   tan rápido pagan.
+- Pantalla de Reportes: indicadores del período con la evolución de seis meses, los once
+  informes agrupados por tipo con vista previa en pantalla y descarga en PDF o Excel, paquete
+  contable en ZIP con selección de informes y registro de descargas y envíos.
+- Envío del paquete contable al correo del contador con el ZIP adjunto: queda en el registro
+  con su destino solo si el correo salió. El correo del contador se guarda en Configuración.
 - Pantalla de Proyecciones: modelo por impulsores (clientes compradores, compras por cliente,
   ticket promedio, margen y tendencia) con su rango observado; ajustes con justificación
   auditada; escenarios conservador y optimista del intervalo de predicción (percentiles 10 y
@@ -117,6 +122,9 @@ catálogo de requisitos del proyecto.
   `financiacion`, y `cobro-prioritario` y `clientes-inactivos`; campos y enumeraciones
   equivalentes (`inventario_inmovilizado`, `vendido_a_credito`, `credito_pendiente`,
   `VIABLE`, `PerfilDeRiesgo`, `EstadoRotacion` ALTA/MEDIA/BAJA/SIN_ROTACION…).
+- Los informes de flujo de caja y balance pasan a llamarse estado de flujos de efectivo
+  (método directo) y estado de situación financiera; el resumen del mes usa nombres contables
+  (`utilidad_bruta`, `utilidad_operacional`, `flujo_neto_de_caja`).
 - Los escenarios de proyección dejan de ser porcentajes fijos de crecimiento: los campos
   `crecimiento_*_pct` se eliminan de los supuestos.
 - Nombres contables en la API de proyecciones, el tablero y la capacidad de retiro:

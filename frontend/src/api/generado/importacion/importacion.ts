@@ -23,10 +23,10 @@ import type {
 import type {
   BodyImportacionConfirmar,
   BodyImportacionVistaPrevia,
+  EverestApiModulosImportacionEsquemasVistaPrevia,
   HTTPValidationError,
   ResultadoImportacion,
   TipoImportacion,
-  VistaPrevia,
 } from "../modelos";
 
 import { pedir } from "../../cliente";
@@ -208,18 +208,21 @@ export const importacionVistaPrevia = async (
   tipo: TipoImportacion,
   bodyImportacionVistaPrevia: BodyImportacionVistaPrevia,
   options?: Parameters<typeof pedir>[1],
-): Promise<VistaPrevia> => {
+): Promise<EverestApiModulosImportacionEsquemasVistaPrevia> => {
   const formData = new FormData();
   formData.append(`archivo`, bodyImportacionVistaPrevia.archivo);
   if (bodyImportacionVistaPrevia.hoja !== undefined && bodyImportacionVistaPrevia.hoja !== null) {
     formData.append(`hoja`, bodyImportacionVistaPrevia.hoja);
   }
 
-  return pedir<VistaPrevia>(getImportacionVistaPreviaUrl(tipo), {
-    ...options,
-    method: "POST",
-    body: formData,
-  });
+  return pedir<EverestApiModulosImportacionEsquemasVistaPrevia>(
+    getImportacionVistaPreviaUrl(tipo),
+    {
+      ...options,
+      method: "POST",
+      body: formData,
+    },
+  );
 };
 
 export const getImportacionVistaPreviaMutationKey = () => ["importacionVistaPrevia"] as const;

@@ -10,3 +10,7 @@ class EsquemaSalida(BaseModel):
 class Pagina[T](BaseModel):
     elementos: list[T]
     total: int
+
+
+# Suficiente para atajar errores de digitación; la entrega real la confirma el servidor de correo
+PATRON_CORREO = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"

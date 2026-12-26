@@ -1,18 +1,27 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImageUp, Loader2 } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type * as React from "react";
 import { toast } from "sonner";
 
 import { ErrorApi } from "@/api/errores";
 import { useAdjuntosSubir } from "@/api/generado/adjuntos/adjuntos";
-import { getConfiguracionMarcaQueryKey } from "@/api/generado/configuracion/configuracion";
+import {
+  configuracionActualizar,
+  getConfiguracionMarcaQueryKey,
+  getConfiguracionObtenerQueryKey,
+  useConfiguracionObtener,
+} from "@/api/generado/configuracion/configuracion";
 import type { EntidadAdjunto } from "@/api/generado/modelos";
 import { MontanaEverest } from "@/componentes/marca/LogoEmpresa";
 import { type Fondo, useMarca } from "@/componentes/marca/useMarca";
 import { Button } from "@/componentes/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/componentes/ui/card";
 import { cn } from "@/lib/utils";
+import { tienePermiso } from "@/sesion/acciones";
+import { useSesion } from "@/sesion/useSesion";
+
+const PATRON_CORREO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 const TIPOS = "image/png,image/jpeg,image/webp";
 
@@ -109,7 +118,75 @@ function SubirLogo({ fondo, entidad, titulo, ayuda }: (typeof VERSIONES)[number]
   );
 }
 
-/** Configuración de la empresa. Por ahora, el logo; el resto de parámetros llega con P12. */
+/** El correo al que Reportes envía el paquete contable de cada mes. */
+function CorreoDelContador() {
+  const { usuario } = useSesion();
+  const puede = tienePermiso(usuario, "configuracion.gestionar");
+  const empresa = useConfiguracionObtener();
+  const actual = empresa.data?.correo_contador ?? "";
+  const [valor, setValor] = useState<string | null>(null);
+  const correo = valor ?? actual;
+  const queryClient = useQueryClient();
+  const guardar = useMutation({
+    mutationFn: () => configuracionActualizar({ correo_contador: correo.trim() || null }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: getConfiguracionObtenerQueryKey() });
+      setValor(null);
+      toast.success("Correo del contador guardado.");
+    },
+    onError: (error) => {
+      toast.error(error instanceof ErrorApi ? error.message : "No fue posible guardar el correo.");
+    },
+  });
+  const valido = correo.trim() === "" || PATRON_CORREO.test(correo.trim());
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Correo del contador</CardTitle>
+        <CardDescription>
+          Destino predeterminado del paquete contable que se envía desde Reportes.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form
+          className="flex flex-col gap-3 sm:flex-row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            guardar.mutate();
+          }}
+        >
+          <input
+            type="email"
+            aria-label="Correo del contador"
+            placeholder="contador@estudio.co"
+            disabled={!puede}
+            value={correo}
+            onChange={(e) => {
+              setValor(e.target.value);
+            }}
+            className="h-10 min-w-0 flex-1 rounded-lg border bg-background px-3 text-sm outline-none focus:border-primary disabled:opacity-60"
+          />
+          {puede && (
+            <Button
+              type="submit"
+              variant="oscuro"
+              disabled={!valido || correo.trim() === actual || guardar.isPending}
+            >
+              {guardar.isPending && <Loader2 className="animate-spin" />}
+              Guardar
+            </Button>
+          )}
+        </form>
+        {!valido && (
+          <p className="mt-2 text-xs text-destructive">Verifique el formato del correo.</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Configuración de la empresa: el logo y el correo del contador. */
 export function Configuracion() {
   return (
     <div className="mx-auto max-w-6xl">
@@ -125,6 +202,10 @@ export function Configuracion() {
         {VERSIONES.map((version) => (
           <SubirLogo key={version.fondo} {...version} />
         ))}
+      </div>
+      <h2 className="mt-10 text-lg font-semibold">Contabilidad</h2>
+      <div className="mt-5 grid gap-6 md:grid-cols-2">
+        <CorreoDelContador />
       </div>
     </div>
   );

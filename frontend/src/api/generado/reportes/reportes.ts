@@ -21,6 +21,8 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  EnvioPaquete,
+  EverestApiModulosReportesEsquemasVistaPrevia,
   HTTPValidationError,
   InformeDisponible,
   PaquetePedido,
@@ -28,6 +30,7 @@ import type {
   ReportesGenerarParams,
   ReportesHistorialParams,
   ReportesResumenParams,
+  ReportesVistaPreviaParams,
   ResumenDelMes,
 } from "../modelos";
 
@@ -599,6 +602,267 @@ export const useReportesPaquete = <TError = HTTPValidationError, TContext = unkn
 > => {
   return useMutation(getReportesPaqueteMutationOptions(options), queryClient);
 };
+export const getReportesEnviarPaqueteUrl = () => {
+  return `/api/reportes/paquete/enviar`;
+};
+
+/**
+ * Envía el paquete por correo con el ZIP adjunto; queda en el historial con su destino.
+ * @summary Enviar Paquete
+ */
+export const reportesEnviarPaquete = async (
+  envioPaquete: EnvioPaquete,
+  options?: Parameters<typeof pedir>[1],
+): Promise<ReporteGeneradoSalida> => {
+  return pedir<ReporteGeneradoSalida>(getReportesEnviarPaqueteUrl(), {
+    ...options,
+    method: "POST",
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
+    body: JSON.stringify(envioPaquete),
+  });
+};
+
+export const getReportesEnviarPaqueteMutationKey = () => ["reportesEnviarPaquete"] as const;
+
+export const getReportesEnviarPaqueteMutationOptions = <
+  TError = HTTPValidationError,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof reportesEnviarPaquete>>,
+    TError,
+    ReportesEnviarPaqueteMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof pedir>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof reportesEnviarPaquete>>,
+  TError,
+  ReportesEnviarPaqueteMutationVariables,
+  TContext
+> => {
+  const mutationKey = getReportesEnviarPaqueteMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof reportesEnviarPaquete>>,
+    ReportesEnviarPaqueteMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return reportesEnviarPaquete(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReportesEnviarPaqueteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof reportesEnviarPaquete>>
+>;
+export type ReportesEnviarPaqueteMutationBody = EnvioPaquete;
+export type ReportesEnviarPaqueteMutationError = HTTPValidationError;
+export type ReportesEnviarPaqueteMutationVariables = { data: EnvioPaquete };
+
+/**
+ * Envía el paquete por correo con el ZIP adjunto; queda en el historial con su destino.
+ * @summary Enviar Paquete
+ */
+export const useReportesEnviarPaquete = <TError = HTTPValidationError, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof reportesEnviarPaquete>>,
+      TError,
+      ReportesEnviarPaqueteMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof reportesEnviarPaquete>>,
+  TError,
+  ReportesEnviarPaqueteMutationVariables,
+  TContext
+> => {
+  return useMutation(getReportesEnviarPaqueteMutationOptions(options), queryClient);
+};
+export const getReportesVistaPreviaUrl = (codigo: string, params?: ReportesVistaPreviaParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/reportes/${codigo}/vista?${stringifiedParams}`
+    : `/api/reportes/${codigo}/vista`;
+};
+
+/**
+ * @summary Vista Previa
+ */
+export const reportesVistaPrevia = async (
+  codigo: string,
+  params?: ReportesVistaPreviaParams,
+  options?: Parameters<typeof pedir>[1],
+): Promise<EverestApiModulosReportesEsquemasVistaPrevia> => {
+  return pedir<EverestApiModulosReportesEsquemasVistaPrevia>(
+    getReportesVistaPreviaUrl(codigo, params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getReportesVistaPreviaQueryKey = (
+  codigo: string,
+  params?: ReportesVistaPreviaParams,
+) => {
+  const queryKey = [`/api/reportes/${codigo}/vista`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof reportesVistaPrevia>>,
+    HTTPValidationError
+  >;
+};
+
+export const getReportesVistaPreviaQueryOptions = <
+  TData = Awaited<ReturnType<typeof reportesVistaPrevia>>,
+  TError = HTTPValidationError,
+>(
+  codigo: string,
+  params?: ReportesVistaPreviaParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportesVistaPrevia>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getReportesVistaPreviaQueryKey(codigo, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof reportesVistaPrevia>>> = ({ signal }) =>
+    reportesVistaPrevia(codigo, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: codigo !== null && codigo !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof reportesVistaPrevia>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reportesVistaPrevia>>, TError>;
+  };
+};
+
+export type ReportesVistaPreviaQueryResult = NonNullable<
+  Awaited<ReturnType<typeof reportesVistaPrevia>>
+>;
+export type ReportesVistaPreviaQueryError = HTTPValidationError;
+
+/** @summary Vista Previa */
+export function useReportesVistaPrevia<
+  TData = Awaited<ReturnType<typeof reportesVistaPrevia>>,
+  TError = HTTPValidationError,
+>(
+  codigo: string,
+  params: undefined | ReportesVistaPreviaParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportesVistaPrevia>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportesVistaPrevia>>,
+          TError,
+          Awaited<ReturnType<typeof reportesVistaPrevia>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reportesVistaPrevia>>, TError>;
+};
+/** @summary Vista Previa */
+export function useReportesVistaPrevia<
+  TData = Awaited<ReturnType<typeof reportesVistaPrevia>>,
+  TError = HTTPValidationError,
+>(
+  codigo: string,
+  params?: ReportesVistaPreviaParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportesVistaPrevia>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportesVistaPrevia>>,
+          TError,
+          Awaited<ReturnType<typeof reportesVistaPrevia>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reportesVistaPrevia>>, TError>;
+};
+/** @summary Vista Previa */
+export function useReportesVistaPrevia<
+  TData = Awaited<ReturnType<typeof reportesVistaPrevia>>,
+  TError = HTTPValidationError,
+>(
+  codigo: string,
+  params?: ReportesVistaPreviaParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportesVistaPrevia>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reportesVistaPrevia>>, TError>;
+};
+/** @summary Vista Previa */
+export function useReportesVistaPrevia<
+  TData = Awaited<ReturnType<typeof reportesVistaPrevia>>,
+  TError = HTTPValidationError,
+>(
+  codigo: string,
+  params?: ReportesVistaPreviaParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportesVistaPrevia>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof pedir>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reportesVistaPrevia>>, TError>;
+} {
+  const queryOptions = getReportesVistaPreviaQueryOptions(codigo, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reportesVistaPrevia>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getReportesGenerarUrl = (codigo: string, params?: ReportesGenerarParams) => {
   const normalizedParams = new URLSearchParams();
 

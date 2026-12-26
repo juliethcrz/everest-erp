@@ -5,11 +5,13 @@
  * OpenAPI spec version: 0.5.0
  */
 import type { Formato } from "./formato";
+import type { GrupoInforme } from "./grupoInforme";
 
 export interface InformeDisponible {
   codigo: string;
   nombre: string;
   descripcion: string;
+  grupo: GrupoInforme;
   formatos: Formato[];
   formato_del_paquete: Formato;
   en_el_paquete: boolean;

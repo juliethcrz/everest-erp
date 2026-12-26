@@ -22,6 +22,12 @@ class Conflicto(ErrorDeNegocio):
     codigo_http = status.HTTP_409_CONFLICT
 
 
+class ServicioExterno(ErrorDeNegocio):
+    """Falló un servicio de afuera, como el correo: el pedido estaba bien, se puede reintentar."""
+
+    codigo_http = status.HTTP_502_BAD_GATEWAY
+
+
 def registrar_manejadores(app: FastAPI) -> None:
     @app.exception_handler(ErrorDeNegocio)
     def manejar(_: Request, error: ErrorDeNegocio) -> JSONResponse:

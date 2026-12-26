@@ -18,11 +18,19 @@ SEGUNDOS_DE_ESPERA = 15
 
 
 @dataclass(frozen=True)
+class Adjunto:
+    nombre: str
+    contenido: bytes
+    tipo: str  # MIME, como «application/zip»
+
+
+@dataclass(frozen=True)
 class Correo:
     para: str
     asunto: str
     texto: str
     html: str
+    adjuntos: tuple[Adjunto, ...] = ()
 
 
 # En modo «registro» los correos quedan aquí: así las pruebas pueden leer el enlace
@@ -44,6 +52,11 @@ def enviar(correo: Correo) -> bool:
     mensaje["Subject"] = correo.asunto
     mensaje.set_content(correo.texto)
     mensaje.add_alternative(correo.html, subtype="html")
+    for adjunto in correo.adjuntos:
+        principal, secundario = adjunto.tipo.split("/", 1)
+        mensaje.add_attachment(
+            adjunto.contenido, maintype=principal, subtype=secundario, filename=adjunto.nombre
+        )
     try:
         with smtplib.SMTP(
             config.smtp_servidor, config.smtp_puerto, timeout=SEGUNDOS_DE_ESPERA

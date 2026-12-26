@@ -5850,6 +5850,117 @@
         ]
       }
     },
+    "/api/reportes/paquete/enviar": {
+      "post": {
+        "tags": [
+          "reportes"
+        ],
+        "summary": "Enviar Paquete",
+        "description": "Envía el paquete por correo con el ZIP adjunto; queda en el historial con su destino.",
+        "operationId": "reportes_enviar_paquete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnvioPaquete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReporteGeneradoSalida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/reportes/{codigo}/vista": {
+      "get": {
+        "tags": [
+          "reportes"
+        ],
+        "summary": "Vista Previa",
+        "operationId": "reportes_vista_previa",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo"
+            }
+          },
+          {
+            "name": "mes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mes"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/everest_api__modulos__reportes__esquemas__VistaPrevia"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/reportes/{codigo}": {
       "get": {
         "tags": [
@@ -6235,7 +6346,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VistaPrevia"
+                  "$ref": "#/components/schemas/everest_api__modulos__importacion__esquemas__VistaPrevia"
                 }
               }
             }
@@ -11719,6 +11830,28 @@
         ],
         "title": "Cohorte"
       },
+      "ColumnaVista": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/Tipo"
+          },
+          "sumar": {
+            "type": "boolean",
+            "title": "Sumar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "tipo",
+          "sumar"
+        ],
+        "title": "ColumnaVista"
+      },
       "ComoCompran": {
         "properties": {
           "periodo": {
@@ -13242,6 +13375,19 @@
             ],
             "title": "Correo"
           },
+          "correo_contador": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correo Contador"
+          },
           "meta_ventas_mensual": {
             "anyOf": [
               {
@@ -13369,6 +13515,17 @@
             ],
             "title": "Correo"
           },
+          "correo_contador": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correo Contador"
+          },
           "moneda": {
             "type": "string",
             "title": "Moneda"
@@ -13409,6 +13566,7 @@
           "ciudad",
           "telefono",
           "correo",
+          "correo_contador",
           "moneda",
           "zona_horaria",
           "meta_ventas_mensual",
@@ -13428,6 +13586,55 @@
           "RESPALDO"
         ],
         "title": "EntidadAdjunto"
+      },
+      "EnvioPaquete": {
+        "properties": {
+          "mes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mes"
+          },
+          "informes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 11,
+            "minItems": 1,
+            "title": "Informes"
+          },
+          "para": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Para"
+          },
+          "mensaje": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mensaje"
+          }
+        },
+        "type": "object",
+        "required": [
+          "informes",
+          "para"
+        ],
+        "title": "EnvioPaquete"
       },
       "ErrorDeFila": {
         "properties": {
@@ -14658,6 +14865,17 @@
         "title": "GrupoGasto",
         "description": "Los grupos de RF-078, para el estado de resultados."
       },
+      "GrupoInforme": {
+        "type": "string",
+        "enum": [
+          "FINANCIEROS",
+          "OPERACION",
+          "INVENTARIO",
+          "CLIENTES",
+          "CONTROL"
+        ],
+        "title": "GrupoInforme"
+      },
       "GrupoRFM": {
         "properties": {
           "segmento": {
@@ -14715,6 +14933,74 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HojaVista": {
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "columnas": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnaVista"
+            },
+            "type": "array",
+            "title": "Columnas"
+          },
+          "filas": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Filas",
+            "description": "Las primeras filas, como texto"
+          },
+          "total_filas": {
+            "type": "integer",
+            "title": "Total Filas"
+          },
+          "totales": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Totales",
+            "description": "Suma de las columnas que se suman"
+          }
+        },
+        "type": "object",
+        "required": [
+          "titulo",
+          "columnas",
+          "filas",
+          "total_filas",
+          "totales"
+        ],
+        "title": "HojaVista"
       },
       "Impulsor": {
         "properties": {
@@ -15125,6 +15411,9 @@
             "type": "string",
             "title": "Descripcion"
           },
+          "grupo": {
+            "$ref": "#/components/schemas/GrupoInforme"
+          },
           "formatos": {
             "items": {
               "$ref": "#/components/schemas/Formato"
@@ -15145,6 +15434,7 @@
           "codigo",
           "nombre",
           "descripcion",
+          "grupo",
           "formatos",
           "formato_del_paquete",
           "en_el_paquete"
@@ -15847,6 +16137,35 @@
           "valor"
         ],
         "title": "LineaPresupuesto"
+      },
+      "LineaResumen": {
+        "properties": {
+          "concepto": {
+            "type": "string",
+            "title": "Concepto"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/Tipo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "concepto",
+          "valor",
+          "tipo"
+        ],
+        "title": "LineaResumen"
       },
       "LoteEnBodega": {
         "properties": {
@@ -16616,6 +16935,29 @@
           "caja_al_cierre"
         ],
         "title": "MesProyectado"
+      },
+      "MesResumido": {
+        "properties": {
+          "mes": {
+            "type": "string",
+            "title": "Mes"
+          },
+          "ventas": {
+            "type": "string",
+            "title": "Ventas"
+          },
+          "utilidad_operacional": {
+            "type": "string",
+            "title": "Utilidad Operacional"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mes",
+          "ventas",
+          "utilidad_operacional"
+        ],
+        "title": "MesResumido"
       },
       "MesVentas": {
         "properties": {
@@ -20454,9 +20796,13 @@
             "type": "string",
             "title": "Etiqueta"
           },
-          "vendido": {
+          "en_curso": {
+            "type": "boolean",
+            "title": "En Curso"
+          },
+          "ventas": {
             "type": "string",
-            "title": "Vendido"
+            "title": "Ventas"
           },
           "numero_ventas": {
             "type": "integer",
@@ -20466,7 +20812,7 @@
             "type": "integer",
             "title": "Clientes"
           },
-          "contra_mes_anterior_pct": {
+          "variacion_mes_anterior_pct": {
             "anyOf": [
               {
                 "type": "string"
@@ -20475,11 +20821,11 @@
                 "type": "null"
               }
             ],
-            "title": "Contra Mes Anterior Pct"
+            "title": "Variacion Mes Anterior Pct"
           },
-          "costo_de_mercancia": {
+          "costo_de_ventas": {
             "type": "string",
-            "title": "Costo De Mercancia"
+            "title": "Costo De Ventas"
           },
           "costo_sobre_ventas_pct": {
             "type": "string",
@@ -20489,44 +20835,59 @@
             "type": "string",
             "title": "Flete Del Mes"
           },
-          "ganancia_bruta": {
+          "utilidad_bruta": {
             "type": "string",
-            "title": "Ganancia Bruta"
+            "title": "Utilidad Bruta"
           },
           "margen_bruto_pct": {
             "type": "string",
             "title": "Margen Bruto Pct"
           },
-          "despues_de_gastos": {
+          "gastos": {
             "type": "string",
-            "title": "Despues De Gastos"
+            "title": "Gastos"
           },
-          "entro_a_caja": {
+          "utilidad_operacional": {
             "type": "string",
-            "title": "Entro A Caja",
-            "description": "Lo que de verdad quedó en caja: entró menos salió"
+            "title": "Utilidad Operacional"
           },
-          "vendido_a_credito": {
+          "flujo_neto_de_caja": {
             "type": "string",
-            "title": "Vendido A Credito"
+            "title": "Flujo Neto De Caja",
+            "description": "Cobros menos pagos efectivos del mes"
+          },
+          "ventas_a_credito_pendientes": {
+            "type": "string",
+            "title": "Ventas A Credito Pendientes"
+          },
+          "ultimos_meses": {
+            "items": {
+              "$ref": "#/components/schemas/MesResumido"
+            },
+            "type": "array",
+            "title": "Ultimos Meses",
+            "description": "Los 6 meses hasta el elegido"
           }
         },
         "type": "object",
         "required": [
           "mes",
           "etiqueta",
-          "vendido",
+          "en_curso",
+          "ventas",
           "numero_ventas",
           "clientes",
-          "contra_mes_anterior_pct",
-          "costo_de_mercancia",
+          "variacion_mes_anterior_pct",
+          "costo_de_ventas",
           "costo_sobre_ventas_pct",
           "flete_del_mes",
-          "ganancia_bruta",
+          "utilidad_bruta",
           "margen_bruto_pct",
-          "despues_de_gastos",
-          "entro_a_caja",
-          "vendido_a_credito"
+          "gastos",
+          "utilidad_operacional",
+          "flujo_neto_de_caja",
+          "ventas_a_credito_pendientes",
+          "ultimos_meses"
         ],
         "title": "ResumenDelMes"
       },
@@ -21483,6 +21844,18 @@
           "vecinos_sin_tocar"
         ],
         "title": "TerritorioEstadistica"
+      },
+      "Tipo": {
+        "type": "string",
+        "enum": [
+          "TEXTO",
+          "PESOS",
+          "ENTERO",
+          "PORCENTAJE",
+          "FECHA",
+          "FECHA_HORA"
+        ],
+        "title": "Tipo"
       },
       "TipoAjuste": {
         "type": "string",
@@ -22658,101 +23031,6 @@
         ],
         "title": "Vista"
       },
-      "VistaPrevia": {
-        "properties": {
-          "tipo": {
-            "$ref": "#/components/schemas/TipoImportacion"
-          },
-          "hoja": {
-            "type": "string",
-            "title": "Hoja"
-          },
-          "fila_encabezado": {
-            "type": "integer",
-            "title": "Fila Encabezado"
-          },
-          "columnas_reconocidas": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "type": "object",
-            "title": "Columnas Reconocidas",
-            "description": "Campo del sistema → columna del archivo"
-          },
-          "columnas_ignoradas": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Columnas Ignoradas"
-          },
-          "filas_leidas": {
-            "type": "integer",
-            "title": "Filas Leidas"
-          },
-          "filas_validas": {
-            "type": "integer",
-            "title": "Filas Validas"
-          },
-          "filas_con_error": {
-            "type": "integer",
-            "title": "Filas Con Error"
-          },
-          "registros": {
-            "type": "integer",
-            "title": "Registros",
-            "description": "Lo que se crearía: productos, clientes o ventas"
-          },
-          "resumen": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "type": "object",
-            "title": "Resumen"
-          },
-          "errores": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDeFila"
-            },
-            "type": "array",
-            "title": "Errores",
-            "description": "Los primeros 200"
-          },
-          "errores_totales": {
-            "type": "integer",
-            "title": "Errores Totales"
-          },
-          "muestra": {
-            "items": {
-              "additionalProperties": {
-                "type": "string"
-              },
-              "type": "object"
-            },
-            "type": "array",
-            "title": "Muestra",
-            "description": "Las primeras filas ya interpretadas"
-          }
-        },
-        "type": "object",
-        "required": [
-          "tipo",
-          "hoja",
-          "fila_encabezado",
-          "columnas_reconocidas",
-          "columnas_ignoradas",
-          "filas_leidas",
-          "filas_validas",
-          "filas_con_error",
-          "registros",
-          "resumen",
-          "errores",
-          "errores_totales",
-          "muestra"
-        ],
-        "title": "VistaPrevia",
-        "description": "Qué pasaría si se confirma (RF-064). Nada de esto se ha guardado."
-      },
       "everest_api__modulos__clientes__esquemas__ResumenCompras": {
         "properties": {
           "total_comprado": {
@@ -22919,6 +23197,101 @@
         ],
         "title": "ResumenCompras"
       },
+      "everest_api__modulos__importacion__esquemas__VistaPrevia": {
+        "properties": {
+          "tipo": {
+            "$ref": "#/components/schemas/TipoImportacion"
+          },
+          "hoja": {
+            "type": "string",
+            "title": "Hoja"
+          },
+          "fila_encabezado": {
+            "type": "integer",
+            "title": "Fila Encabezado"
+          },
+          "columnas_reconocidas": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Columnas Reconocidas",
+            "description": "Campo del sistema → columna del archivo"
+          },
+          "columnas_ignoradas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Columnas Ignoradas"
+          },
+          "filas_leidas": {
+            "type": "integer",
+            "title": "Filas Leidas"
+          },
+          "filas_validas": {
+            "type": "integer",
+            "title": "Filas Validas"
+          },
+          "filas_con_error": {
+            "type": "integer",
+            "title": "Filas Con Error"
+          },
+          "registros": {
+            "type": "integer",
+            "title": "Registros",
+            "description": "Lo que se crearía: productos, clientes o ventas"
+          },
+          "resumen": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Resumen"
+          },
+          "errores": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorDeFila"
+            },
+            "type": "array",
+            "title": "Errores",
+            "description": "Los primeros 200"
+          },
+          "errores_totales": {
+            "type": "integer",
+            "title": "Errores Totales"
+          },
+          "muestra": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Muestra",
+            "description": "Las primeras filas ya interpretadas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "hoja",
+          "fila_encabezado",
+          "columnas_reconocidas",
+          "columnas_ignoradas",
+          "filas_leidas",
+          "filas_validas",
+          "filas_con_error",
+          "registros",
+          "resumen",
+          "errores",
+          "errores_totales",
+          "muestra"
+        ],
+        "title": "VistaPrevia",
+        "description": "Qué pasaría si se confirma (RF-064). Nada de esto se ha guardado."
+      },
       "everest_api__modulos__proyecciones__esquemas__MetaDelMes": {
         "properties": {
           "mes": {
@@ -22953,6 +23326,57 @@
           "con_margen_de_seguridad"
         ],
         "title": "MetaDelMes"
+      },
+      "everest_api__modulos__reportes__esquemas__VistaPrevia": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "periodo": {
+            "type": "string",
+            "title": "Periodo"
+          },
+          "resumen": {
+            "items": {
+              "$ref": "#/components/schemas/LineaResumen"
+            },
+            "type": "array",
+            "title": "Resumen"
+          },
+          "hojas": {
+            "items": {
+              "$ref": "#/components/schemas/HojaVista"
+            },
+            "type": "array",
+            "title": "Hojas"
+          },
+          "nota": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "titulo",
+          "periodo",
+          "resumen",
+          "hojas",
+          "nota"
+        ],
+        "title": "VistaPrevia"
       },
       "everest_api__modulos__tablero__esquemas__MetaDelMes": {
         "properties": {

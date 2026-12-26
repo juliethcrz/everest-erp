@@ -4,21 +4,26 @@
  * Everest ERP
  * OpenAPI spec version: 0.5.0
  */
+import type { MesResumido } from "./mesResumido";
 
 export interface ResumenDelMes {
   mes: string;
   etiqueta: string;
-  vendido: string;
+  en_curso: boolean;
+  ventas: string;
   numero_ventas: number;
   clientes: number;
-  contra_mes_anterior_pct: string | null;
-  costo_de_mercancia: string;
+  variacion_mes_anterior_pct: string | null;
+  costo_de_ventas: string;
   costo_sobre_ventas_pct: string;
   flete_del_mes: string;
-  ganancia_bruta: string;
+  utilidad_bruta: string;
   margen_bruto_pct: string;
-  despues_de_gastos: string;
-  /** Lo que de verdad quedó en caja: entró menos salió */
-  entro_a_caja: string;
-  vendido_a_credito: string;
+  gastos: string;
+  utilidad_operacional: string;
+  /** Cobros menos pagos efectivos del mes */
+  flujo_neto_de_caja: string;
+  ventas_a_credito_pendientes: string;
+  /** Los 6 meses hasta el elegido */
+  ultimos_meses: MesResumido[];
 }
